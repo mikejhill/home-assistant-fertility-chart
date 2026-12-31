@@ -27,18 +27,21 @@ from custom_components.fertility_chart.chart import (
     Observation,
     ReviewItem,
     Revision,
-    RuleSet,
+    RuleOptions,
 )
 from custom_components.fertility_chart.const import (
+    COLORS,
     CONF_ALLOWED_USERS,
+    CONF_COLORS,
+    CONF_COUNT_DAYS,
     CONF_SLUG,
-    CONF_STICKY_IS_PEAK_TYPE,
     DOMAIN,
     EVENT_CYCLE_STARTED,
     EVENT_DAY_SAVED,
     EXPORT_FOLDER,
     IMPORT_FOLDER,
     LOGGER,
+    RULE_SWITCHES,
 )
 
 type ChartConfigEntry = ConfigEntry[ChartCoordinator]
@@ -123,13 +126,23 @@ class ChartCoordinator(DataUpdateCoordinator[ChartState]):
         folder = Path(hass.config.path(DOMAIN))
         self.store = ChartStore(folder / f"{entry.data[CONF_SLUG]}.db")
         self.files = ChartFiles(self.store)
-        self._builder = CycleBuilder(
-            RuleSet(sticky_is_peak_type=entry.options.get(CONF_STICKY_IS_PEAK_TYPE, False))
-        )
+        self._builder = CycleBuilder(self._rule_options(entry.options))
+        self.colors: str = entry.options.get(CONF_COLORS, COLORS[0])
         self._allowed_users = frozenset[str](entry.options.get(CONF_ALLOWED_USERS, ()))
         self._days: dict[date, Observation] = {}
         self._starts: frozenset[date] = frozenset()
         self._lock = asyncio.Lock()
+
+    @staticmethod
+    def _rule_options(options: Mapping[str, object]) -> RuleOptions:
+        """Return the chosen rules, with the published rule wherever nothing was chosen."""
+        published = RuleOptions()
+        days = options.get(CONF_COUNT_DAYS)
+        return RuleOptions(
+            # The form sends whole numbers as floats.
+            count_days=int(days) if isinstance(days, int | float) else published.count_days,
+            **{key: bool(options.get(key, getattr(published, key))) for key in RULE_SWITCHES},
+        )
 
     @override
     async def _async_update_data(self) -> ChartState:

@@ -82,11 +82,11 @@ var p = /* @__PURE__*/ new Set([
 	"number",
 	"symbol"
 ]);
-function m(e, t, n) {
+function ee(e, t, n) {
 	let r = new e._zod.constr(t ?? e._zod.def);
 	return (!t || n?.parent) && (r._zod.parent = e), r;
 }
-function h(e) {
+function m(e) {
 	let t = e;
 	if (!t) return {};
 	if (typeof t == "string") return { error: () => t };
@@ -99,38 +99,38 @@ function h(e) {
 		error: () => t.error
 	} : t;
 }
-function ee(e, t) {
+function te(e, t) {
 	if (!f(t)) throw Error("Invalid input to extend: expected a plain object");
 	let n = e._zod.def.checks;
 	if (n && n.length > 0) {
 		let n = i(e);
 		for (let e of Reflect.ownKeys(t)) if (Object.getOwnPropertyDescriptor(n, e) !== void 0) throw Error("Cannot overwrite keys on object schemas containing refinements. Use `.safeExtend()` instead.");
 	}
-	return m(e, l(e._zod.def, { shape: function(e, t) {
+	return ee(e, l(e._zod.def, { shape: function(e, t) {
 		let n = {};
 		return s(n, e, Reflect.ownKeys(i(e))), c(n, t), n;
 	}(e, t) }));
 }
-function g(e, t = 0) {
+function h(e, t = 0) {
 	if (e.aborted === !0) return !0;
 	for (let n = t; n < e.issues.length; n++) if (e.issues[n]?.continue !== !0) return !0;
 	return !1;
 }
-function te(e, t = 0) {
+function ne(e, t = 0) {
 	if (e.aborted === !0) return !0;
 	for (let n = t; n < e.issues.length; n++) if (e.issues[n]?.continue === !1) return !0;
 	return !1;
 }
-function _(e, t) {
+function g(e, t) {
 	return t.map((t) => {
 		var n;
 		return (n = t).path ?? (n.path = []), t.path.unshift(e), t;
 	});
 }
-function v(e) {
+function _(e) {
 	return typeof e == "string" ? e : e?.message;
 }
-function ne(e) {
+function re(e) {
 	let t = [];
 	for (let n of e ?? []) {
 		let e = n._zod.def;
@@ -140,28 +140,28 @@ function ne(e) {
 	}
 	return t;
 }
-function y(e, t, n) {
+function v(e, t, n) {
 	var r;
 	for (let i = t; i < e.length; i++) (r = e[i]).schema ?? (r.schema = n);
 }
-function b(e, t, n) {
+function y(e, t, n) {
 	var r;
 	let i = e.inst?._zod?.traits;
 	i?.has("$ZodType") && (i.has("$ZodCheck") ? (r = e).schema ?? (r.schema = e.inst) : e.schema = e.inst);
-	let a = e.schema === e.inst ? void 0 : e.schema?._zod.def?.error, o = e.message ? e.message : v(e.inst?._zod.def?.error?.(e)) ?? v(a?.(e)) ?? v(t?.error?.(e)) ?? v(n.customError?.(e)) ?? v(n.localeError?.(e)) ?? "Invalid input", s = {};
+	let a = e.schema === e.inst ? void 0 : e.schema?._zod.def?.error, o = e.message ? e.message : _(e.inst?._zod.def?.error?.(e)) ?? _(a?.(e)) ?? _(t?.error?.(e)) ?? _(n.customError?.(e)) ?? _(n.localeError?.(e)) ?? "Invalid input", s = {};
 	for (let t of Object.keys(e)) t !== "inst" && t !== "schema" && t !== "continue" && t !== "input" && t !== "__proto__" && (s[t] = e[t]);
 	return s.path ??= [], s.message = o, t?.reportInput && (s.input = e.input), s;
 }
-function re(e, t) {
+function ie(e, t) {
 	for (let n in t) {
 		let r = Object.getOwnPropertyDescriptor(t, n);
 		r.get ? Object.defineProperty(e, n, {
 			...r,
 			enumerable: !1
-		}) : ie(e, n, r.value);
+		}) : ae(e, n, r.value);
 	}
 }
-function x(e, t, n, r = !0) {
+function b(e, t, n, r = !0) {
 	return Object.defineProperty(e, t, {
 		configurable: !0,
 		writable: !0,
@@ -169,40 +169,40 @@ function x(e, t, n, r = !0) {
 		value: n
 	}), n;
 }
-function ie(e, t, n) {
+function ae(e, t, n) {
 	Object.defineProperty(e, t, {
 		configurable: !0,
 		get() {
-			return this == null ? n : x(this, t, n.bind(this));
+			return this == null ? n : b(this, t, n.bind(this));
 		},
 		set(e) {
-			x(this, t, e);
+			b(this, t, e);
 		}
 	});
 }
-var S, C = !1, ae = {
+var x, S = !1, oe = {
 	configurable: !0,
 	get() {
-		C = !0;
+		S = !0;
 	}
 };
-function w(e, t, n) {
+function C(e, t, n) {
 	let r = Object.getPrototypeOf(e._zod);
-	t in r && S !== e._zod ? S = void 0 : (S = e._zod, Object.defineProperty(r, t, {
+	t in r && x !== e._zod ? x = void 0 : (x = e._zod, Object.defineProperty(r, t, {
 		configurable: !0,
 		get() {
-			Object.defineProperty(this, t, ae);
-			let e = C;
-			C = !1;
+			Object.defineProperty(this, t, oe);
+			let e = S;
+			S = !1;
 			try {
 				let r = n(this);
-				return C ? delete this[t] : Object.defineProperty(this, t, {
+				return S ? delete this[t] : Object.defineProperty(this, t, {
 					configurable: !0,
 					writable: !0,
 					value: r
-				}), C ||= e, r;
+				}), S ||= e, r;
 			} catch (n) {
-				throw delete this[t], C ||= e, n;
+				throw delete this[t], S ||= e, n;
 			}
 		},
 		set(e) {
@@ -214,7 +214,7 @@ function w(e, t, n) {
 		}
 	}));
 }
-function oe(e, t, n, r) {
+function se(e, t, n, r) {
 	let i = function(e, t) {
 		let n = Object.getPrototypeOf(e);
 		return t in n ? void 0 : n;
@@ -241,19 +241,19 @@ function oe(e, t, n, r) {
 	});
 }
 // node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/core.js
-var T, E = {
+var w, T = {
 	value: void 0,
 	enumerable: !1
-}, se = "captureStackTrace" in Error ? Error : null;
+}, E = "captureStackTrace" in Error ? Error : null;
 function ce(e) {
-	let t = se;
+	let t = E;
 	if (t) {
 		let n = t.stackTraceLimit;
 		if (typeof n == "number") {
 			try {
 				t.stackTraceLimit = 0;
 			} catch {
-				return se = null, new e();
+				return E = null, new e();
 			}
 			try {
 				return new e();
@@ -273,18 +273,18 @@ function D(e, t, n, r) {
 	let a = n, o = a && /* @__PURE__ */ new WeakSet();
 	function s(n, r) {
 		if (!n._zod) {
-			E.value = new i(r);
+			T.value = new i(r);
 			try {
-				Object.defineProperty(n, "_zod", E);
+				Object.defineProperty(n, "_zod", T);
 			} finally {
-				E.value = void 0;
+				T.value = void 0;
 			}
 		} else if (n._zod.traits.has(e)) return;
 		if (n._zod.traits.add(e), t(n, r), o) {
 			let e = Object.getPrototypeOf(n), t = n._zod.constr.prototype, r = e;
 			for (; r && r !== t;) r = Object.getPrototypeOf(r);
 			let i = r ?? e;
-			o.has(i) || (o.add(i), re(i, a));
+			o.has(i) || (o.add(i), ie(i, a));
 		}
 		let s = u.prototype;
 		for (let e in s) Object.prototype.hasOwnProperty.call(s, e) && (e in n || (n[e] = s[e].bind(n)));
@@ -310,7 +310,7 @@ var O = class extends Error {
 		super("Encountered Promise during synchronous parse. Use .parseAsync() instead.");
 	}
 };
-(T = globalThis).__zod_globalConfig ?? (T.__zod_globalConfig = {});
+(w = globalThis).__zod_globalConfig ?? (w.__zod_globalConfig = {});
 var k = globalThis.__zod_globalConfig;
 function A(e) {
 	return e && Object.assign(k, e), k;
@@ -363,7 +363,7 @@ var le = {
 		}, o);
 		if (s instanceof Promise) throw new O();
 		if (s.issues.length) {
-			let n = new ((a?.Err) ?? e)(s.issues.map((e) => b(e, o, A())));
+			let n = new ((a?.Err) ?? e)(s.issues.map((e) => y(e, o, A())));
 			throw u(n, a?.callee ?? t), n;
 		}
 		return s.value;
@@ -379,7 +379,7 @@ var le = {
 			issues: []
 		}, o);
 		if (s instanceof Promise && (s = await s), s.issues.length) {
-			let n = new ((a?.Err) ?? e)(s.issues.map((e) => b(e, o, A())));
+			let n = new ((a?.Err) ?? e)(s.issues.map((e) => y(e, o, A())));
 			throw u(n, a?.callee ?? t), n;
 		}
 		return s.value;
@@ -404,7 +404,7 @@ function P(e, t, n) {
 	return {
 		success: !1,
 		get error() {
-			return r || (r = new e(t.map((e) => b(e, n, A()))), n = t = void 0), r;
+			return r || (r = new e(t.map((e) => y(e, n, A()))), n = t = void 0), r;
 		},
 		set error(e) {
 			r = e, n = t = void 0;
@@ -438,24 +438,24 @@ var tt = /* @__PURE__*/ ((e) => async (t, n, r) => {
 	else {
 		let t = (t, n, r) => {
 			if (t.memo) return t;
-			let i = g(t), a;
+			let i = h(t), a;
 			for (let o of n) {
 				if (o._zod.def.when) {
-					if (te(t) || !o._zod.def.when(t)) continue;
+					if (ne(t) || !o._zod.def.when(t)) continue;
 				} else if (i) continue;
 				let n = t.issues.length, s = o._zod.check(t);
 				if (s instanceof Promise && r?.async === !1) throw new O();
 				if (a || s instanceof Promise) a = (a ?? Promise.resolve()).then(async () => {
-					await s, t.issues.length !== n && (y(t.issues, n, e), i ||= g(t, n));
+					await s, t.issues.length !== n && (v(t.issues, n, e), i ||= h(t, n));
 				});
 				else {
 					if (t.issues.length === n) continue;
-					y(t.issues, n, e), i ||= g(t, n);
+					v(t.issues, n, e), i ||= h(t, n);
 				}
 			}
 			return a ? a.then(() => t) : t;
 		}, n = (n, r, a) => {
-			if (g(n)) return n.aborted = !0, n;
+			if (h(n)) return n.aborted = !0, n;
 			let o = t(r, i, a);
 			if (o instanceof Promise) {
 				if (a.async === !1) throw new O();
@@ -486,21 +486,21 @@ var tt = /* @__PURE__*/ ((e) => async (t, n, r) => {
 }, {
 	get "~standard"() {
 		return function(e, t, n) {
-			return x(e, t, n, !1);
-		}(this, "~standard", ot(this));
+			return b(e, t, n, !1);
+		}(this, "~standard", st(this));
 	},
 	set "~standard"(e) {
-		x(this, "~standard", e);
+		b(this, "~standard", e);
 	}
-}), I = (e, t) => e.issues.length ? { issues: e.issues.map((e) => b(e, t, A())) } : { value: e.value };
-async function at(e, t) {
+}), at = (e, t) => e.issues.length ? { issues: e.issues.map((e) => y(e, t, A())) } : { value: e.value };
+async function ot(e, t) {
 	let n = { async: !0 };
-	return I(await e._zod.run({
+	return at(await e._zod.run({
 		value: t,
 		issues: []
 	}, n), n);
 }
-function ot(e) {
+function st(e) {
 	return {
 		validate: (t) => {
 			let n = { async: !1 };
@@ -509,15 +509,15 @@ function ot(e) {
 					value: t,
 					issues: []
 				}, n);
-				if (!(r instanceof Promise)) return I(r, n);
+				if (!(r instanceof Promise)) return at(r, n);
 			} catch {}
-			return at(e, t);
+			return ot(e, t);
 		},
 		vendor: "zod",
 		version: 1
 	};
 }
-var st = /*@__PURE__*/ D("$ZodString", (e, t) => {
+var ct = /*@__PURE__*/ D("$ZodString", (e, t) => {
 	F.init(e, t), e._zod.pattern = t.pattern ?? nt, e._zod.parse = (n, r) => {
 		if (t.coerce) try {
 			n.value = String(n.value);
@@ -529,7 +529,7 @@ var st = /*@__PURE__*/ D("$ZodString", (e, t) => {
 			inst: e
 		}), n;
 	};
-}), ct = /*@__PURE__*/ D("$ZodNumber", (e, t) => {
+}), lt = /*@__PURE__*/ D("$ZodNumber", (e, t) => {
 	F.init(e, t), e._zod.pattern = rt, e._zod.parse = (n, r) => {
 		if (t.coerce) try {
 			n.value = Number(n.value);
@@ -546,26 +546,26 @@ var st = /*@__PURE__*/ D("$ZodString", (e, t) => {
 		}), n;
 	};
 });
-function lt(e, t) {
-	let n = ne(e._zod.def.checks);
+function ut(e, t) {
+	let n = re(e._zod.def.checks);
 	if (!n.length) return;
 	let r = Math.min(...n.map((e) => e[0])), i = e._zod.parse;
 	e._zod.parse = (n, a) => {
 		let o = t(n.value);
 		if (o > r && !a?.skipChecks && a?.direction !== "backward") {
-			for (let [t, r] of ne(e._zod.def.checks)) if (o > t && r._zod.def.when(n)) {
+			for (let [t, r] of re(e._zod.def.checks)) if (o > t && r._zod.def.when(n)) {
 				let t = n.issues.length;
-				return r._zod.check(n), n.issues[t].continue = !1, y(n.issues, t, e), n;
+				return r._zod.check(n), n.issues[t].continue = !1, v(n.issues, t, e), n;
 			}
 		}
 		return i(n, a);
 	};
 }
-var ut = (e) => Array.isArray(e) ? e.length : -1;
-function L(e, t, n) {
-	e.issues.length && t.issues.push(..._(n, e.issues)), t.value[n] = e.value;
+var dt = (e) => Array.isArray(e) ? e.length : -1;
+function en(e, t, n) {
+	e.issues.length && t.issues.push(...g(n, e.issues)), t.value[n] = e.value;
 }
-var dt = /*@__PURE__*/ D("$ZodArray", (e, t) => {
+var tn = /*@__PURE__*/ D("$ZodArray", (e, t) => {
 	F.init(e, t);
 	let n = k.memoizer;
 	n?.attach(e), e._zod.parse = (r, i) => {
@@ -583,18 +583,18 @@ var dt = /*@__PURE__*/ D("$ZodArray", (e, t) => {
 				value: n,
 				issues: []
 			}, i);
-			if (c instanceof Promise) o.push(c.then((t) => L(t, r, e)));
-			else if (L(c, r, e), s && c.issues.length !== 0 && g(c)) break;
+			if (c instanceof Promise) o.push(c.then((t) => en(t, r, e)));
+			else if (en(c, r, e), s && c.issues.length !== 0 && h(c)) break;
 		}
 		return o.length ? Promise.all(o).then(() => r) : r;
-	}, lt(e, ut);
+	}, ut(e, dt);
 });
-function R(e, t, n, r, i, a) {
+function I(e, t, n, r, i, a) {
 	let o = n in r, s = a === "optional";
 	if (o || !s || i !== "optional") {
 		if (e.issues.length) {
 			if (i !== void 0 && s && !o) return;
-			t.issues.push(..._(n, e.issues));
+			t.issues.push(...g(n, e.issues));
 		}
 		!o && i === void 0 ? e.issues.length || t.issues.push({
 			code: "invalid_type",
@@ -604,9 +604,9 @@ function R(e, t, n, r, i, a) {
 		}) : e.value === void 0 ? (o || i === "defaulted" && !s) && (t.value[n] = void 0) : t.value[n] = e.value;
 	}
 }
-var en = [];
-function tn(e) {
-	let t = Object.keys(e.shape), n = Object.getOwnPropertySymbols(e.shape), r = n.length ? n : en, i = r.length ? [...t, ...r] : t;
+var nn = [];
+function rn(e) {
+	let t = Object.keys(e.shape), n = Object.getOwnPropertySymbols(e.shape), r = n.length ? n : nn, i = r.length ? [...t, ...r] : t;
 	for (let t of i) if (!e.shape?.[t]?._zod?.traits?.has("$ZodType")) throw Error(`Invalid element at key "${String(t)}": expected a Zod schema`);
 	let a = function(e) {
 		return Object.keys(e).filter((t) => e[t]._zod.optin !== void 0 && e[t]._zod.optout === "optional");
@@ -620,11 +620,11 @@ function tn(e) {
 		optionalKeys: new Set(a)
 	};
 }
-function nn(e, t, n, r, i, a, o) {
+function an(e, t, n, r, i, a, o) {
 	let s = [], c = i.keySet, l = i.catchall._zod, u = l.def.type, d = l.optin, f = l.optout, p = 0;
 	for (let i in t) {
 		if (o && n.issues.length !== p) {
-			if (g(n, p)) break;
+			if (h(n, p)) break;
 			p = n.issues.length;
 		}
 		if (c.has(i)) continue;
@@ -640,7 +640,7 @@ function nn(e, t, n, r, i, a, o) {
 			value: t[i],
 			issues: []
 		}, r);
-		a instanceof Promise ? e.push(a.then((e) => R(e, n, i, t, d, f))) : R(a, n, i, t, d, f);
+		a instanceof Promise ? e.push(a.then((e) => I(e, n, i, t, d, f))) : I(a, n, i, t, d, f);
 	}
 	return s.length && n.issues.push({
 		code: "unrecognized_keys",
@@ -650,7 +650,7 @@ function nn(e, t, n, r, i, a, o) {
 		continue: !0
 	}), e.length ? Promise.all(e).then(() => n) : n;
 }
-var rn = /*@__PURE__*/ D("$ZodObject", (e, t) => {
+var on = /*@__PURE__*/ D("$ZodObject", (e, t) => {
 	F.init(e, t);
 	let i = Object.getOwnPropertyDescriptor(t, "shape"), a = i?.get ? i.get.raw : t.shape ?? {};
 	if (a) {
@@ -662,8 +662,8 @@ var rn = /*@__PURE__*/ D("$ZodObject", (e, t) => {
 	}
 	let o = function(e) {
 		return new n(e);
-	}(() => tn(t));
-	w(e, "propValues", (e) => {
+	}(() => rn(t));
+	C(e, "propValues", (e) => {
 		let t = e.def.shape, n = {};
 		for (let e in t) {
 			let i = t[e]._zod;
@@ -689,7 +689,7 @@ var rn = /*@__PURE__*/ D("$ZodObject", (e, t) => {
 		let i = [], a = l.shape, d = n?.abortEarly, f = t.issues.length;
 		for (let e of l.allKeys) {
 			if (d && t.issues.length !== f) {
-				if (g(t, f)) break;
+				if (h(t, f)) break;
 				f = t.issues.length;
 			}
 			if (e === "__proto__") continue;
@@ -697,14 +697,14 @@ var rn = /*@__PURE__*/ D("$ZodObject", (e, t) => {
 				value: r[e],
 				issues: []
 			}, n);
-			l instanceof Promise ? i.push(l.then((n) => R(n, t, e, r, s, c))) : R(l, t, e, r, s, c);
+			l instanceof Promise ? i.push(l.then((n) => I(n, t, e, r, s, c))) : I(l, t, e, r, s, c);
 		}
-		return c ? nn(i, r, t, n, o.value, e, d === !0) : i.length ? Promise.all(i).then(() => t) : t;
+		return c ? an(i, r, t, n, o.value, e, d === !0) : i.length ? Promise.all(i).then(() => t) : t;
 	};
-}), an = /*@__PURE__*/ D("$ZodEnum", (t, n) => {
+}), sn = /*@__PURE__*/ D("$ZodEnum", (t, n) => {
 	F.init(t, n);
 	let r = e(n.entries), i = new Set(r);
-	t._zod.values = i, w(t, "pattern", (t) => {
+	t._zod.values = i, C(t, "pattern", (t) => {
 		let n = e(t.def.entries).filter((e) => p.has(typeof e));
 		return RegExp(n.length ? `^(${n.map((e) => e.toString().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})$` : "^[^\\s\\S]$");
 	}), t._zod.parse = (e, n) => {
@@ -716,21 +716,21 @@ var rn = /*@__PURE__*/ D("$ZodObject", (e, t) => {
 			inst: t
 		}), e;
 	};
-}), on = /*@__PURE__*/ D("$ZodNullable", (e, t) => {
-	F.init(e, t), w(e, "optin", (e) => e.def.innerType._zod.optin), w(e, "optout", (e) => e.def.innerType._zod.optout), w(e, "pattern", (e) => {
+}), cn = /*@__PURE__*/ D("$ZodNullable", (e, t) => {
+	F.init(e, t), C(e, "optin", (e) => e.def.innerType._zod.optin), C(e, "optout", (e) => e.def.innerType._zod.optout), C(e, "pattern", (e) => {
 		let t = e.def.innerType._zod.pattern;
 		return t ? RegExp(`^(${function(e) {
 			let t = +!!e.startsWith("^"), n = e.endsWith("$") ? e.length - 1 : e.length;
 			return e.slice(t, n);
 		}(t.source)}|null)$`) : void 0;
-	}), w(e, "values", (e) => e.def.innerType._zod.values ? /* @__PURE__ */ new Set([...e.def.innerType._zod.values, null]) : void 0), e._zod.parse = (e, n) => e.value === null ? e : t.innerType._zod.run(e, n);
+	}), C(e, "values", (e) => e.def.innerType._zod.values ? /* @__PURE__ */ new Set([...e.def.innerType._zod.values, null]) : void 0), e._zod.parse = (e, n) => e.value === null ? e : t.innerType._zod.run(e, n);
 });
 // node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/api.js
-function z(e) {
+function L(e) {
 	return e.checks &&= [...e.checks], e;
 }
 // node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/mini/schemas.js
-var B = /*@__PURE__*/ D("ZodMiniType", (e, t) => {
+var R = /*@__PURE__*/ D("ZodMiniType", (e, t) => {
 	if (!e._zod) throw Error("Uninitialized schema in ZodMiniType.");
 	F.init(e, t), e.def = t, e.type = t.type;
 }, {
@@ -738,7 +738,7 @@ var B = /*@__PURE__*/ D("ZodMiniType", (e, t) => {
 		return this.check;
 	},
 	set with(e) {
-		x(this, "with", e);
+		b(this, "with", e);
 	},
 	parse(e, t) {
 		return ue(this, e, t, { callee: this.parse });
@@ -764,7 +764,7 @@ var B = /*@__PURE__*/ D("ZodMiniType", (e, t) => {
 		}, { parent: !0 });
 	},
 	clone(e, t) {
-		return m(this, e, t);
+		return ee(this, e, t);
 	},
 	brand() {
 		return this;
@@ -775,81 +775,81 @@ var B = /*@__PURE__*/ D("ZodMiniType", (e, t) => {
 	apply(e, ...t) {
 		return t.length === 0 ? e(this) : e(this, ...t);
 	}
-}), sn = /*@__PURE__*/ D("ZodMiniString", (e, t) => {
-	st.init(e, t), B.init(e, t);
+}), ln = /*@__PURE__*/ D("ZodMiniString", (e, t) => {
+	ct.init(e, t), R.init(e, t);
 });
 // @__NO_SIDE_EFFECTS__
-function V(e) {
+function z(e) {
 	return /* @__PURE__ */ function(e, t) {
-		return new e(z({
+		return new e(L({
 			type: "string",
-			...h(t)
+			...m(t)
 		}));
-	}(sn, e);
+	}(ln, e);
 }
-var cn = /*@__PURE__*/ D("ZodMiniNumber", (e, t) => {
-	ct.init(e, t), B.init(e, t);
+var un = /*@__PURE__*/ D("ZodMiniNumber", (e, t) => {
+	lt.init(e, t), R.init(e, t);
 });
 // @__NO_SIDE_EFFECTS__
-function H(e) {
+function B(e) {
 	return /* @__PURE__ */ function(e, t) {
-		return new e(z({
+		return new e(L({
 			type: "number",
 			checks: [],
-			...h(t)
+			...m(t)
 		}));
-	}(cn, e);
+	}(un, e);
 }
-var ln = /*@__PURE__*/ D("ZodMiniArray", (e, t) => {
-	dt.init(e, t), B.init(e, t);
+var dn = /*@__PURE__*/ D("ZodMiniArray", (e, t) => {
+	tn.init(e, t), R.init(e, t);
 });
 // @__NO_SIDE_EFFECTS__
-function U(e, t) {
-	return new ln({
+function V(e, t) {
+	return new dn({
 		type: "array",
 		element: e,
-		...h(t)
+		...m(t)
 	});
 }
-var un = /*@__PURE__*/ D("ZodMiniObject", (e, t) => {
-	rn.init(e, t), B.init(e, t), oe(e, "shape", (e) => e._zod.def.shape, !1);
+var er = /*@__PURE__*/ D("ZodMiniObject", (e, t) => {
+	on.init(e, t), R.init(e, t), se(e, "shape", (e) => e._zod.def.shape, !1);
+});
+// @__NO_SIDE_EFFECTS__
+function H(e, t) {
+	return new er({
+		type: "object",
+		shape: e ?? {},
+		...m(t)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function U(e, t) {
+	return te(e, t);
+}
+var tr = /*@__PURE__*/ D("ZodMiniEnum", (e, t) => {
+	sn.init(e, t), R.init(e, t), e.options = [...e._zod.values];
 });
 // @__NO_SIDE_EFFECTS__
 function W(e, t) {
-	return new un({
-		type: "object",
-		shape: e ?? {},
-		...h(t)
-	});
-}
-// @__NO_SIDE_EFFECTS__
-function G(e, t) {
-	return ee(e, t);
-}
-var dn = /*@__PURE__*/ D("ZodMiniEnum", (e, t) => {
-	an.init(e, t), B.init(e, t), e.options = [...e._zod.values];
-});
-// @__NO_SIDE_EFFECTS__
-function er(e, t) {
-	return new dn({
+	return new tr({
 		type: "enum",
 		entries: Array.isArray(e) ? Object.fromEntries(e.map((e) => [e, e])) : e,
-		...h(t)
+		...m(t)
 	});
 }
-var tr = /*@__PURE__*/ D("ZodMiniNullable", (e, t) => {
-	on.init(e, t), B.init(e, t);
+var nr = /*@__PURE__*/ D("ZodMiniNullable", (e, t) => {
+	cn.init(e, t), R.init(e, t);
 });
 // @__NO_SIDE_EFFECTS__
-function K(e) {
-	return new tr({
+function G(e) {
+	return new nr({
 		type: "nullable",
 		innerType: e
 	});
 }
 // src/chart/models.ts
-var q = class e {
-	static dayType = /* @__PURE__ */ er([
+var K = class e {
+	static dayType = /* @__PURE__ */ W([
 		"peak",
 		"menses",
 		"yellow_plus",
@@ -859,64 +859,89 @@ var q = class e {
 		"other_mucus",
 		"normal"
 	]);
-	static observation = /* @__PURE__ */ W({
-		type: /* @__PURE__ */ V(),
-		frequency: /* @__PURE__ */ V(),
-		menses: /* @__PURE__ */ V(),
-		pain: /* @__PURE__ */ V(),
-		intercourse: /* @__PURE__ */ V(),
-		peak: /* @__PURE__ */ V(),
-		notes: /* @__PURE__ */ V()
+	static stamp = /* @__PURE__ */ W([
+		"red",
+		"green",
+		"green_baby",
+		"white_baby",
+		"yellow",
+		"yellow_baby"
+	]);
+	static reason = /* @__PURE__ */ W([
+		"flow",
+		"other_bleeding",
+		"dry",
+		"peak_day",
+		"peak_type_mucus",
+		"other_mucus",
+		"marked_yellow",
+		"count_peak",
+		"count_peak_type",
+		"count_mucus",
+		"count_bleeding",
+		"count_marked"
+	]);
+	static observation = /* @__PURE__ */ H({
+		type: /* @__PURE__ */ z(),
+		frequency: /* @__PURE__ */ z(),
+		menses: /* @__PURE__ */ z(),
+		pain: /* @__PURE__ */ z(),
+		intercourse: /* @__PURE__ */ z(),
+		peak: /* @__PURE__ */ z(),
+		notes: /* @__PURE__ */ z()
 	});
-	static day = /* @__PURE__ */ G(e.observation, {
-		date: /* @__PURE__ */ V(),
-		cycle_day: /* @__PURE__ */ H(),
-		day_type: /* @__PURE__ */ K(e.dayType)
+	static day = /* @__PURE__ */ U(e.observation, {
+		date: /* @__PURE__ */ z(),
+		cycle_day: /* @__PURE__ */ B(),
+		day_type: /* @__PURE__ */ G(e.dayType),
+		stamp: /* @__PURE__ */ G(e.stamp),
+		stamp_reason: /* @__PURE__ */ G(e.reason)
 	});
-	static summary = /* @__PURE__ */ W({
-		start: /* @__PURE__ */ V(),
-		length: /* @__PURE__ */ H(),
-		menses_days: /* @__PURE__ */ H(),
-		intercourse_count: /* @__PURE__ */ H(),
-		peak_days: /* @__PURE__ */ H(),
-		final_peak_day: /* @__PURE__ */ K(/* @__PURE__ */ H()),
-		days_post_peak: /* @__PURE__ */ K(/* @__PURE__ */ H())
+	static summary = /* @__PURE__ */ H({
+		start: /* @__PURE__ */ z(),
+		length: /* @__PURE__ */ B(),
+		menses_days: /* @__PURE__ */ B(),
+		intercourse_count: /* @__PURE__ */ B(),
+		peak_days: /* @__PURE__ */ B(),
+		final_peak_day: /* @__PURE__ */ G(/* @__PURE__ */ B()),
+		days_post_peak: /* @__PURE__ */ G(/* @__PURE__ */ B())
 	});
-	static cycle = /* @__PURE__ */ G(e.summary, { days: /* @__PURE__ */ U(e.day) });
-	static revision = /* @__PURE__ */ W({
-		recorded_at: /* @__PURE__ */ V(),
-		observation: /* @__PURE__ */ K(e.observation)
+	static cycle = /* @__PURE__ */ U(e.summary, { days: /* @__PURE__ */ V(e.day) });
+	static revision = /* @__PURE__ */ H({
+		recorded_at: /* @__PURE__ */ z(),
+		observation: /* @__PURE__ */ G(e.observation)
 	});
-	static overview = /* @__PURE__ */ W({
-		today: /* @__PURE__ */ V(),
-		cycles: /* @__PURE__ */ U(e.summary),
-		review: /* @__PURE__ */ U(/* @__PURE__ */ W({
-			date: /* @__PURE__ */ V(),
-			field: /* @__PURE__ */ V(),
-			value: /* @__PURE__ */ V()
+	static overview = /* @__PURE__ */ H({
+		today: /* @__PURE__ */ z(),
+		colors: /* @__PURE__ */ W(["stamps", "day_types"]),
+		cycles: /* @__PURE__ */ V(e.summary),
+		review: /* @__PURE__ */ V(/* @__PURE__ */ H({
+			date: /* @__PURE__ */ z(),
+			field: /* @__PURE__ */ z(),
+			value: /* @__PURE__ */ z()
 		}))
 	});
-	static cyclePage = /* @__PURE__ */ W({
-		total: /* @__PURE__ */ H(),
-		cycles: /* @__PURE__ */ U(e.cycle)
+	static cyclePage = /* @__PURE__ */ H({
+		total: /* @__PURE__ */ B(),
+		cycles: /* @__PURE__ */ V(e.cycle)
 	});
-	static dayRecord = /* @__PURE__ */ W({
+	static dayRecord = /* @__PURE__ */ H({
 		observation: e.observation,
-		history: /* @__PURE__ */ U(e.revision)
+		history: /* @__PURE__ */ V(e.revision)
 	});
-}, nr = 50, rr = class {
+}, rr = 50, ir = class {
 	#e;
 	#t;
 	constructor(e, t) {
 		this.#e = e, this.#t = t;
 	}
 	async overview() {
-		return q.overview.parse(await this.#n("overview"));
+		return K.overview.parse(await this.#n("overview"));
 	}
 	async newestCycles(e) {
 		let t = [], n = 1e400;
 		for (; t.length < Math.min(e, n);) {
-			let r = Math.min(nr, e - t.length), i = q.cyclePage.parse(await this.#n("cycles", {
+			let r = Math.min(rr, e - t.length), i = K.cyclePage.parse(await this.#n("cycles", {
 				offset: t.length,
 				limit: r
 			}));
@@ -928,7 +953,7 @@ var q = class e {
 		};
 	}
 	async day(e) {
-		return q.dayRecord.parse(await this.#n("day", { date: e }));
+		return K.dayRecord.parse(await this.#n("day", { date: e }));
 	}
 	async saveDay(e, t) {
 		await this.#n("save_day", {
@@ -952,7 +977,7 @@ var q = class e {
 			...t
 		};
 	}
-}, ir = class e {
+}, ar = class e {
 	base;
 	parts;
 	#e;
@@ -977,7 +1002,7 @@ var q = class e {
 	#t(e, t) {
 		return e + this.#e.parts.filter((e) => t.has(e)).join("");
 	}
-}, J = [
+}, q = [
 	{
 		key: "type",
 		label: "Type",
@@ -1058,7 +1083,7 @@ var q = class e {
 		],
 		parts: []
 	}
-], ar = {
+], or = {
 	type: "Type",
 	frequency: "Frequency",
 	menses: "Menses",
@@ -1066,7 +1091,7 @@ var q = class e {
 	intercourse: "Intercourse",
 	peak: "Peak",
 	notes: "Notes"
-}, or = {
+}, sr = {
 	peak: "Peak",
 	menses: "Menses",
 	yellow_plus: "Yellow+",
@@ -1075,21 +1100,59 @@ var q = class e {
 	peak_type: "Peak Type",
 	other_mucus: "Other Mucus",
 	normal: "Normal"
-}, Y = class {
+}, cr = {
+	red: {
+		name: "Red",
+		meaning: "Bleeding"
+	},
+	green: {
+		name: "Green",
+		meaning: "Dry"
+	},
+	green_baby: {
+		name: "Green Baby",
+		meaning: "Dry, in a Count"
+	},
+	white_baby: {
+		name: "White Baby",
+		meaning: "Mucus"
+	},
+	yellow: {
+		name: "Yellow",
+		meaning: "Marked Y"
+	},
+	yellow_baby: {
+		name: "Yellow Baby",
+		meaning: "Marked Y, in a Count"
+	}
+}, lr = {
+	flow: "flow that begins the cycle",
+	other_bleeding: "bleeding outside the flow, which starts a count",
+	dry: "dry",
+	peak_day: "marked Peak, which starts a count",
+	peak_type_mucus: "peak-type mucus",
+	other_mucus: "other mucus",
+	marked_yellow: "marked yellow",
+	count_peak: "in the count after Peak",
+	count_peak_type: "in a count after peak-type mucus",
+	count_mucus: "in a count after three or more mucus days",
+	count_bleeding: "in a count after unusual bleeding",
+	count_marked: "in the count that you marked"
+}, J = class {
 	static filled(e) {
-		return [...J.map((e) => e.key), "notes"].filter((t) => e[t] !== "").map((t) => `${ar[t]} ${e[t]}`);
+		return [...q.map((e) => e.key), "notes"].filter((t) => e[t] !== "").map((t) => `${or[t]} ${e[t]}`);
 	}
 	static label(e) {
-		return new Map(Object.entries(ar)).get(e) ?? e;
+		return new Map(Object.entries(or)).get(e) ?? e;
 	}
-}, sr = 864e5, cr = class {
+}, ur = 864e5, dr = class {
 	static add(e, t) {
-		return new Date(Date.parse(e) + t * sr).toISOString().slice(0, 10);
+		return new Date(Date.parse(e) + t * ur).toISOString().slice(0, 10);
 	}
 	static between(e, t) {
-		return (Date.parse(t) - Date.parse(e)) / sr;
+		return (Date.parse(t) - Date.parse(e)) / ur;
 	}
-}, lr = class {
+}, ei = class {
 	#e;
 	#t;
 	constructor(e) {
@@ -1124,7 +1187,7 @@ var q = class e {
 			...n === void 0 ? {} : { timeZone: n }
 		}).format(new Date(e));
 	}
-}, ur = "http://www.w3.org/2000/svg", X = class e {
+}, ti = "http://www.w3.org/2000/svg", Y = class e {
 	static html(t, n = {}, ...r) {
 		let i = document.createElement(t);
 		return Object.assign(i, n.properties), e.#e(i, n, r), i;
@@ -1143,7 +1206,7 @@ var q = class e {
 		}, t);
 	}
 	static svg(t, n = {}, ...r) {
-		let i = document.createElementNS(ur, t);
+		let i = document.createElementNS(ti, t);
 		for (let [e, t] of Object.entries(n)) i.setAttribute(e, String(t));
 		return e.#t(i, r), i;
 	}
@@ -1155,8 +1218,8 @@ var q = class e {
 	static #t(e, t) {
 		e.append(...t.filter((e) => e !== null));
 	}
-}, Z = class e {
-	static #e = /* @__PURE__ */ W({ message: /* @__PURE__ */ V() });
+}, X = class e {
+	static #e = /* @__PURE__ */ H({ message: /* @__PURE__ */ z() });
 	static message(t) {
 		let n = e.#e.safeParse(t);
 		return n.success ? n.data.message : "The chart cannot be loaded";
@@ -1165,7 +1228,7 @@ var q = class e {
 		let t = document.createElement("p");
 		return t.className = "error", t.setAttribute("role", "alert"), t.textContent = e, t;
 	}
-}, dr = "\n  :host { display: block; }\n  ha-card { padding: 16px; }\n  h2 { font-size: 1.15rem; font-weight: 500; margin: 0 0 12px; }\n  button, input, textarea { font: inherit; color: var(--primary-text-color); }\n  button {\n    min-height: 40px; min-width: 40px; padding: 0 12px; border-radius: 10px; cursor: pointer;\n    border: 1px solid var(--divider-color); background: var(--card-background-color);\n  }\n  button:focus-visible, input:focus-visible, textarea:focus-visible, .day:focus-visible {\n    outline: 2px solid var(--primary-color); outline-offset: 1px;\n  }\n  button[aria-pressed=\"true\"], button.primary {\n    background: var(--primary-color); border-color: var(--primary-color);\n    color: var(--text-primary-color, #fff);\n  }\n  [hidden] { display: none; }\n  button:disabled { opacity: .5; cursor: default; }\n  input, textarea {\n    box-sizing: border-box; border: 1px solid var(--divider-color); border-radius: 10px;\n    background: var(--card-background-color); padding: 8px 10px;\n  }\n  textarea { width: 100%; min-height: 60px; resize: vertical; }\n  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }\n  .between { justify-content: space-between; }\n  .muted { color: var(--secondary-text-color); }\n  .small { font-size: .85rem; }\n  .error { color: var(--error-color); margin: 8px 0 0; }\n  .field { margin-top: 14px; }\n  .field-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }\n  .field-head input { width: 96px; text-align: right; }\n  .chips { display: flex; flex-wrap: wrap; gap: 6px; }\n  .actions { margin-top: 16px; }\n  .save {\n    position: sticky; bottom: 0; padding: 10px 0; z-index: 2;\n    background: var(--ha-card-background, var(--card-background-color));\n  }\n  .plot { display: flex; }\n  .plot svg { display: block; flex: none; }\n  details { margin-top: 14px; }\n  summary { cursor: pointer; min-height: 32px; line-height: 32px; }\n  .badge { border-radius: 8px; padding: 2px 10px; color: #000; font-size: .85rem; }\n  .peak { background: #00ffff; }\n  .menses { background: #e06666; }\n  .yellow, .yellow_plus { background: #ffff00; }\n  .peak_plus { background: #b6d7a8; }\n  .peak_type { background: #cdffff; }\n  .other_mucus { background: #ffffff; }\n  .badge.other_mucus { box-shadow: inset 0 0 0 1px var(--divider-color); }\n  .normal { background: #34a853; }\n  .none { background: transparent; color: var(--primary-text-color); }\n  .cycle { margin-top: 18px; }\n  .stats { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 2px 0 6px; }\n  .grid { display: flex; overflow-x: auto; padding-bottom: 6px; }\n  .labels, .day { display: grid; grid-template-rows: repeat(9, 22px); font-size: .75rem; }\n  .labels {\n    position: sticky; left: 0; z-index: 1; padding-right: 8px;\n    background: var(--ha-card-background, var(--card-background-color));\n    color: var(--secondary-text-color); align-items: center; white-space: nowrap;\n  }\n  .day {\n    min-width: 42px; min-height: 0; padding: 0; border-radius: 0; border: 0;\n    border-right: 1px solid var(--divider-color); align-items: center; justify-items: center;\n  }\n  .day > span { white-space: nowrap; }\n  .day .code { color: #000; width: 100%; height: 100%; line-height: 22px; }\n  .day .code.none { color: var(--primary-text-color); }\n  .day[aria-pressed=\"true\"] { box-shadow: inset 0 0 0 2px var(--primary-color); background: none; color: inherit; }\n  .editor { border: 1px solid var(--divider-color); border-radius: 12px; padding: 12px; margin-top: 8px; }\n  .legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }\n  table { border-collapse: collapse; width: 100%; font-size: .85rem; }\n  th, td { text-align: right; padding: 4px 8px; border-bottom: 1px solid var(--divider-color); }\n  th:first-child, td:first-child { text-align: left; }\n  .scroll { overflow-x: auto; }\n  svg text { fill: var(--secondary-text-color); font-size: 11px; }\n  .before { fill: #2a78d6; background: #2a78d6; }\n  .after { fill: #eb6834; background: #eb6834; }\n  .whole { fill: #8a8984; background: #8a8984; }\n  .key { width: 12px; height: 12px; border-radius: 3px; display: inline-block; margin-right: 6px; }\n  .keys { gap: 16px; }\n  .form { margin-top: 12px; }\n  .centered { text-align: center; }\n  .date { justify-content: center; margin-top: 8px; }\n  .more { margin-top: 16px; }\n  .editor > p:first-child { margin-top: 0; }\n  .tip { min-height: 1.4em; }\n", Q = class extends HTMLElement {
+}, ni = "\n  :host { display: block; }\n  ha-card { padding: 16px; }\n  h2 { font-size: 1.15rem; font-weight: 500; margin: 0 0 12px; }\n  button, input, textarea { font: inherit; color: var(--primary-text-color); }\n  button {\n    min-height: 40px; min-width: 40px; padding: 0 12px; border-radius: 10px; cursor: pointer;\n    border: 1px solid var(--divider-color); background: var(--card-background-color);\n  }\n  button:focus-visible, input:focus-visible, textarea:focus-visible, .day:focus-visible {\n    outline: 2px solid var(--primary-color); outline-offset: 1px;\n  }\n  button[aria-pressed=\"true\"], button.primary {\n    background: var(--primary-color); border-color: var(--primary-color);\n    color: var(--text-primary-color, #fff);\n  }\n  [hidden] { display: none; }\n  button:disabled { opacity: .5; cursor: default; }\n  input, textarea {\n    box-sizing: border-box; border: 1px solid var(--divider-color); border-radius: 10px;\n    background: var(--card-background-color); padding: 8px 10px;\n  }\n  textarea { width: 100%; min-height: 60px; resize: vertical; }\n  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }\n  .between { justify-content: space-between; }\n  .muted { color: var(--secondary-text-color); }\n  .small { font-size: .85rem; }\n  .error { color: var(--error-color); margin: 8px 0 0; }\n  .field { margin-top: 14px; }\n  .field-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }\n  .field-head input { width: 96px; text-align: right; }\n  .chips { display: flex; flex-wrap: wrap; gap: 6px; }\n  .actions { margin-top: 16px; }\n  .save {\n    position: sticky; bottom: 0; padding: 10px 0; z-index: 2;\n    background: var(--ha-card-background, var(--card-background-color));\n  }\n  .plot { display: flex; }\n  .plot { margin-top: 12px; }\n  .wide { min-width: 100%; padding: 0 12px; box-sizing: border-box; }\n  details { margin-top: 14px; }\n  summary { cursor: pointer; min-height: 32px; line-height: 32px; }\n  .badge { border-radius: 8px; padding: 2px 10px; color: #000; font-size: .85rem; }\n  .red { background: #e06666; }\n  .green, .green_baby { background: #34a853; }\n  .white_baby { background: #ffffff; }\n  .badge.white_baby { box-shadow: inset 0 0 0 1px var(--divider-color); }\n  .peak { background: #00ffff; }\n  .menses { background: #e06666; }\n  .yellow, .yellow_baby, .yellow_plus { background: #ffff00; }\n  .peak_plus { background: #b6d7a8; }\n  .peak_type { background: #cdffff; }\n  .other_mucus { background: #ffffff; }\n  .badge.other_mucus { box-shadow: inset 0 0 0 1px var(--divider-color); }\n  .normal { background: #34a853; }\n  .none { background: transparent; color: var(--primary-text-color); }\n  .cycle { margin-top: 18px; }\n  .stats { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 2px 0 6px; }\n  .grid { display: flex; overflow-x: auto; padding-bottom: 6px; }\n  .labels, .day { display: grid; grid-template-rows: repeat(10, 22px); font-size: .75rem; }\n  .labels {\n    position: sticky; left: 0; z-index: 1; padding-right: 8px;\n    background: var(--ha-card-background, var(--card-background-color));\n    color: var(--secondary-text-color); align-items: center; white-space: nowrap;\n  }\n  .day {\n    min-width: 42px; min-height: 0; padding: 0; border-radius: 0; border: 0;\n    border-right: 1px solid var(--divider-color); align-items: center; justify-items: center;\n  }\n  .day > span { white-space: nowrap; }\n  .day .code { color: #000; width: 100%; height: 100%; line-height: 22px; }\n  .day .code.none { color: var(--primary-text-color); }\n  .day[aria-pressed=\"true\"] { box-shadow: inset 0 0 0 2px var(--primary-color); background: none; color: inherit; }\n  .editor { border: 1px solid var(--divider-color); border-radius: 12px; padding: 12px; margin-top: 8px; }\n  .legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }\n  table { border-collapse: collapse; width: 100%; font-size: .85rem; }\n  th, td { text-align: right; padding: 4px 8px; border-bottom: 1px solid var(--divider-color); }\n  th:first-child, td:first-child { text-align: left; }\n  .scroll { overflow-x: auto; }\n  svg text { fill: var(--secondary-text-color); font-size: 11px; }\n  .length { --series: light-dark(#257de0, #3987e5); }\n  .menses_days { --series: light-dark(#ec4647, #e34948); }\n  .intercourse_count { --series: light-dark(#f2a600, #c98500); }\n  .peak_days { --series: light-dark(#008a17, #008300); }\n  .final_peak_day { --series: light-dark(#6a4ce2, #9085e9); }\n  .days_post_peak { --series: light-dark(#00b894, #199e70); }\n  .series { display: flex; align-items: center; gap: 6px; min-height: 40px; }\n  button.series[aria-pressed=\"true\"] {\n    background: var(--card-background-color); border-color: var(--series);\n    color: var(--primary-text-color);\n  }\n  button.series[aria-pressed=\"false\"] { opacity: .5; }\n  .swatch { width: 14px; height: 4px; border-radius: 2px; background: var(--series); }\n  .lines { flex: 1; height: 260px; overflow: visible; }\n  .lines:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }\n  .lines polyline { fill: none; stroke: var(--series); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }\n  .lines circle { fill: var(--series); }\n  .cursor { stroke: var(--secondary-text-color); stroke-dasharray: 3 3; }\n  .form { margin-top: 12px; }\n  .centered { text-align: center; }\n  .date { justify-content: center; margin-top: 8px; }\n  .more { margin-top: 16px; }\n  .editor > p:first-child { margin-top: 0; }\n  .tip { min-height: 2.8em; }\n", Z = class extends HTMLElement {
 	body = document.createElement("ha-card");
 	#e = {};
 	#t;
@@ -1173,7 +1236,7 @@ var q = class e {
 	#r;
 	constructor() {
 		super();
-		let e = X.html("style", {}, dr);
+		let e = Y.html("style", {}, ni);
 		this.attachShadow({ mode: "open" }).append(e, this.body);
 	}
 	static getConfigForm() {
@@ -1213,10 +1276,10 @@ var q = class e {
 		return this.#t;
 	}
 	get client() {
-		return new rr(this.hass, this.#e.entry_id);
+		return new ir(this.hass, this.#e.entry_id);
 	}
 	get dates() {
-		return new lr(this.hass);
+		return new ei(this.hass);
 	}
 	connectedCallback() {
 		this.#t !== void 0 && !this.#n && this.#i();
@@ -1228,13 +1291,13 @@ var q = class e {
 		try {
 			await this.load();
 		} catch (e) {
-			this.body.replaceChildren(this.heading(), Z.element(Z.message(e)), X.button("Try Again", () => {
+			this.body.replaceChildren(this.heading(), X.element(X.message(e)), Y.button("Try Again", () => {
 				this.#i();
 			}));
 		}
 	}
 	heading() {
-		return X.html("h2", {}, this.#e.title ?? this.defaultTitle);
+		return Y.html("h2", {}, this.#e.title ?? this.defaultTitle);
 	}
 	#i() {
 		this.#a(), this.#n = !0, this.#r = this.client.subscribe(() => void this.reload()), this.#r.catch(() => void 0), this.reload();
@@ -1242,14 +1305,14 @@ var q = class e {
 	#a() {
 		this.#n = !1, this.#r?.then((e) => e()).catch(() => void 0), this.#r = void 0;
 	}
-}, ei = class {
+}, ri = class {
 	root;
 	#e;
 	#t;
 	#n;
 	#r;
 	constructor(e, t, n) {
-		this.#e = e, this.#r = n, this.#t = X.html("input", {
+		this.#e = e, this.#r = n, this.#t = Y.html("input", {
 			properties: {
 				value: t,
 				maxLength: 100,
@@ -1275,12 +1338,12 @@ var q = class e {
 		};
 	}
 	#o(e, t) {
-		return X.button(e, () => {
+		return Y.button(e, () => {
 			this.#t.value = t(this.#s), this.#c();
 		}, { properties: { type: "button" } });
 	}
 	get #s() {
-		return ir.split(this.#e, this.#t.value);
+		return ar.split(this.#e, this.#t.value);
 	}
 	#c() {
 		this.#l(), this.#r(this.#t.value);
@@ -1289,10 +1352,10 @@ var q = class e {
 		for (let { element: e, isChosen: t } of this.#n) e.setAttribute("aria-pressed", String(t(this.#s)));
 	}
 	#u() {
-		let { label: e } = this.#e, t = X.styled("div", "field", X.styled("div", "field-head", X.html("span", {}, e), this.#t), X.styled("div", "chips", ...this.#n.map((e) => e.element)));
+		let { label: e } = this.#e, t = Y.styled("div", "field", Y.styled("div", "field-head", Y.html("span", {}, e), this.#t), Y.styled("div", "chips", ...this.#n.map((e) => e.element)));
 		return t.role = "group", t.ariaLabel = e, t;
 	}
-}, ti = class {
+}, ii = class {
 	#e;
 	#t;
 	constructor(e) {
@@ -1320,7 +1383,7 @@ var q = class e {
 	undo() {
 		this.#t = this.#e;
 	}
-}, ni = class e {
+}, ai = class e {
 	root = document.createElement("div");
 	#e;
 	#t = "";
@@ -1342,10 +1405,10 @@ var q = class e {
 		try {
 			let t = await this.#e.client.day(e);
 			if (this.#t !== e) return;
-			this.#n = new ti(t.observation), this.#r = t.history;
+			this.#n = new ii(t.observation), this.#r = t.history;
 		} catch (t) {
 			if (this.#t !== e) return;
-			this.#n = void 0, this.#i = Z.message(t);
+			this.#n = void 0, this.#i = X.message(t);
 		}
 		this.#s();
 	}
@@ -1357,34 +1420,34 @@ var q = class e {
 		try {
 			await this.#e.client.saveDay(this.#t, e), this.#a = !1, await this.open(this.#t);
 		} catch (e) {
-			this.#a = !1, this.#i = Z.message(e), this.#s();
+			this.#a = !1, this.#i = X.message(e), this.#s();
 		}
 	}
 	#s() {
-		let t = this.#n, n = this.#i === "" ? [] : [Z.element(this.#i)];
+		let t = this.#n, n = this.#i === "" ? [] : [X.element(this.#i)];
 		if (t === void 0) {
 			this.root.replaceChildren(...n);
 			return;
 		}
-		let r = this.#c(), i = X.button(this.#a ? "Saving…" : "Save", () => void this.#o(t.changes), { properties: { className: "primary" } }), a = X.button("Undo Changes", () => {
+		let r = this.#c(), i = Y.button(this.#a ? "Saving…" : "Save", () => void this.#o(t.changes), { properties: { className: "primary" } }), a = Y.button("Undo Changes", () => {
 			t.undo(), this.#s();
 		}), o = () => {
 			i.disabled = a.disabled = !t.isDirty || this.#a, r.hidden = !t.isNew || t.isDirty;
 		};
-		o(), this.root.replaceChildren(r, ...e.#l(t, o), X.styled("div", "row actions save", i, a), ...n, ...this.#u());
+		o(), this.root.replaceChildren(r, ...e.#l(t, o), Y.styled("div", "row actions save", i, a), ...n, ...this.#u());
 	}
 	#c() {
 		let e = {
 			type: "0",
 			frequency: "AD"
 		};
-		return X.button("Save 0, All Day", () => void this.#o(e), { properties: {
+		return Y.button("Save 0, All Day", () => void this.#o(e), { properties: {
 			className: "primary",
 			disabled: this.#a
 		} });
 	}
 	static #l(e, t) {
-		let n = X.html("textarea", {
+		let n = Y.html("textarea", {
 			properties: {
 				value: e.current.notes,
 				maxLength: 4e3
@@ -1394,21 +1457,21 @@ var q = class e {
 				e.set("notes", n.value), t();
 			} }
 		});
-		return [...J.map((n) => new ei(n, e.current[n.key], (r) => {
+		return [...q.map((n) => new ri(n, e.current[n.key], (r) => {
 			e.set(n.key, r), t();
-		}).root), X.styled("div", "field", X.styled("div", "field-head", "Notes"), n)];
+		}).root), Y.styled("div", "field", Y.styled("div", "field-head", "Notes"), n)];
 	}
 	#u() {
 		if (this.#r.length === 0) return [];
 		let e = String(this.#r.length);
-		return [X.html("details", {}, X.styled("summary", "muted small", `Saved Versions (${e})`), ...this.#r.map((e) => this.#d(e)))];
+		return [Y.html("details", {}, Y.styled("summary", "muted small", `Saved Versions (${e})`), ...this.#r.map((e) => this.#d(e)))];
 	}
 	#d({ recorded_at: e, observation: t }) {
-		return X.styled("p", "small", X.styled("span", "muted", `${this.#e.dates.moment(e)}: `), t === null ? "Cleared" : Y.filled(t).join(", "));
+		return Y.styled("p", "small", Y.styled("span", "muted", `${this.#e.dates.moment(e)}: `), t === null ? "Cleared" : J.filled(t).join(", "));
 	}
-}, ri = class extends Q {
+}, oi = class extends Z {
 	defaultTitle = "Daily Entry";
-	#e = new ni(this);
+	#e = new ai(this);
 	#t;
 	#n = !1;
 	#r = "";
@@ -1438,22 +1501,22 @@ var q = class e {
 		try {
 			await this.client.startCycle(this.#i.date), await this.load();
 		} catch (e) {
-			this.#r = Z.message(e), this.#c();
+			this.#r = X.message(e), this.#c();
 		}
 	}
 	#c() {
 		let { cycle: e } = this.#i;
-		this.body.replaceChildren(this.heading(), this.#l(), this.#u(), ...this.#r === "" ? [] : [Z.element(this.#r)], e === void 0 ? X.html("p", {}, "Start a cycle to record this day.") : X.styled("div", "form", this.#e.root), ...this.#d()), this.#r = "";
+		this.body.replaceChildren(this.heading(), this.#l(), this.#u(), ...this.#r === "" ? [] : [X.element(this.#r)], e === void 0 ? Y.html("p", {}, "Start a cycle to record this day.") : Y.styled("div", "form", this.#e.root), ...this.#d()), this.#r = "";
 	}
 	#l() {
-		let { date: e, cycle: t, overview: n } = this.#i, r = this.dates.long(e), i = t === void 0 ? "Before the first cycle" : `Cycle day ${String(cr.between(t.start, e) + 1)}`, a = (t, r, i) => X.button(t, () => void this.#o(cr.add(e, i)), {
+		let { date: e, cycle: t, overview: n } = this.#i, r = this.dates.long(e), i = t === void 0 ? "Before the first cycle" : `Cycle day ${String(dr.between(t.start, e) + 1)}`, a = (t, r, i) => Y.button(t, () => void this.#o(dr.add(e, i)), {
 			attributes: { "aria-label": r },
 			properties: { disabled: i > 0 && e >= n.today }
 		});
-		return X.styled("div", "row between", a("‹", "Previous Day", -1), X.styled("div", "centered", X.html("div", {}, e === n.today ? `Today, ${r}` : r), X.styled("div", "muted small", i)), a("›", "Next Day", 1));
+		return Y.styled("div", "row between", a("‹", "Previous Day", -1), Y.styled("div", "centered", Y.html("div", {}, e === n.today ? `Today, ${r}` : r), Y.styled("div", "muted small", i)), a("›", "Next Day", 1));
 	}
 	#u() {
-		let { date: e, overview: t } = this.#i, n = X.html("input", {
+		let { date: e, overview: t } = this.#i, n = Y.html("input", {
 			properties: {
 				type: "date",
 				value: e,
@@ -1464,7 +1527,7 @@ var q = class e {
 				n.value !== "" && this.#o(n.value);
 			} }
 		});
-		return X.styled("div", "row date", n, e === t.today ? null : X.button("Go to Today", () => void this.#o(t.today)));
+		return Y.styled("div", "row date", n, e === t.today ? null : Y.button("Go to Today", () => void this.#o(t.today)));
 	}
 	#d() {
 		let { date: e, cycle: t } = this.#i;
@@ -1473,18 +1536,19 @@ var q = class e {
 			this.#n = e, this.#c();
 		};
 		if (!this.#n) {
-			let e = X.button("Start New Cycle…", () => {
+			let e = Y.button("Start New Cycle…", () => {
 				n(!0);
 			});
-			return [X.styled("div", "actions", e)];
+			return [Y.styled("div", "actions", e)];
 		}
-		return [X.styled("div", "actions editor", X.html("p", {}, `Make ${this.dates.long(e)} day 1 of a new cycle?`), X.styled("div", "row", X.button("Cancel", () => {
+		return [Y.styled("div", "actions editor", Y.html("p", {}, `Make ${this.dates.long(e)} day 1 of a new cycle?`), Y.styled("div", "row", Y.button("Cancel", () => {
 			n(!1);
-		}), X.button("Start Cycle", () => void this.#s(), { properties: { className: "primary" } })))];
+		}), Y.button("Start Cycle", () => void this.#s(), { properties: { className: "primary" } })))];
 	}
-}, ii = [
+}, si = [
 	"Day",
 	"Date",
+	"Stamp",
 	"Type",
 	"Frequency",
 	"Menses",
@@ -1492,17 +1556,18 @@ var q = class e {
 	"Intercourse",
 	"Peak",
 	"Notes"
-], ai = class e {
+], ci = class e {
 	#e;
 	#t;
-	constructor(e, t) {
-		this.#e = e, this.#t = t;
+	#n;
+	constructor(e, t, n) {
+		this.#e = e, this.#t = t, this.#n = n;
 	}
 	render(t, n, r) {
-		let i = X.styled("div", "grid", X.styled("div", "labels", ...ii.map((e) => X.html("span", {}, e))), ...t.days.map((e) => this.#r(e, e.date === n)));
-		return i.dataset.start = t.start, X.styled("section", "cycle", X.html("strong", {}, this.#e.long(t.start)), e.#n(t), i, t.days.some((e) => e.date === n) ? r : null);
+		let i = Y.styled("div", "grid", Y.styled("div", "labels", ...si.map((e) => Y.html("span", {}, e))), ...t.days.map((e) => this.#a(e, e.date === n)));
+		return i.dataset.start = t.start, Y.styled("section", "cycle", Y.html("strong", {}, this.#e.long(t.start)), e.#r(t), i, t.days.some((e) => e.date === n) ? r : null);
 	}
-	static #n(e) {
+	static #r(e) {
 		let t = [
 			["Days", e.length],
 			["Menses Days", e.menses_days],
@@ -1511,44 +1576,53 @@ var q = class e {
 			["Final Peak Day", e.final_peak_day],
 			["Days Post Peak", e.days_post_peak]
 		];
-		return X.styled("div", "stats small muted", ...t.map(([e, t]) => X.html("span", {}, `${e}: ${String(t ?? "–")}`)));
+		return Y.styled("div", "stats small muted", ...t.map(([e, t]) => Y.html("span", {}, `${e}: ${String(t ?? "–")}`)));
 	}
-	#r(e, t) {
-		let n = e.day_type ?? "none", r = [
-			this.#e.long(e.date),
-			e.day_type === null ? "No day type" : or[e.day_type],
-			...Y.filled(e)
-		], i = [
-			e.type,
-			e.frequency,
-			e.menses,
-			e.pain,
-			e.intercourse,
-			e.peak
+	static #i({ stamp: e, stamp_reason: t }) {
+		return e === null || t === null ? "No stamp" : `${cr[e].name} stamp (${lr[t]})`;
+	}
+	#a(t, n) {
+		let r = t.stamp ?? "none", i = this.#t === "stamps" ? r : t.day_type ?? "none", a = [
+			this.#e.long(t.date),
+			e.#i(t),
+			...this.#t === "stamps" || t.day_type === null ? [] : [sr[t.day_type]],
+			...J.filled(t)
+		], o = [
+			t.type,
+			t.frequency,
+			t.menses,
+			t.pain,
+			t.intercourse,
+			t.peak
 		];
-		return X.html("button", {
+		return Y.html("button", {
 			properties: {
 				className: "day",
-				title: r.join("\n")
+				title: a.join("\n")
 			},
 			attributes: {
-				"aria-label": r.join(", "),
-				"aria-pressed": String(t)
+				"aria-label": a.join(", "),
+				"aria-pressed": String(n)
 			},
 			on: { click: () => {
-				this.#t(e.date);
+				this.#n(t.date);
 			} }
-		}, X.styled("span", "muted", String(e.cycle_day)), X.html("span", {}, this.#e.short(e.date)), ...i.map((e) => X.styled("span", `code ${n}`, e)), X.html("span", {}, e.notes === "" ? "" : "✎"));
+		}, Y.styled("span", "muted", String(t.cycle_day)), Y.html("span", {}, this.#e.short(t.date)), Y.styled("span", `code ${r}`, r.endsWith("_baby") ? "👶" : ""), ...o.map((e) => Y.styled("span", `code ${i}`, e)), Y.html("span", {}, t.notes === "" ? "" : "✎"));
 	}
-}, oi = 8, si = class e extends Q {
+}, li = 8, ui = {
+	missing: "nothing recorded from this day until the next entry",
+	no_mucus_record: "light bleeding without a mucus record; the rules ask for both",
+	peak_without_mucus: "marked Peak without peak-type mucus"
+}, di = class extends Z {
 	defaultTitle = "Chart";
 	#e = 4;
 	#t = [];
-	#n = {
+	#n = "stamps";
+	#r = {
 		total: 0,
 		cycles: []
 	};
-	#r;
+	#i;
 	getGridOptions() {
 		return {
 			columns: "full",
@@ -1557,200 +1631,248 @@ var q = class e {
 	}
 	async load() {
 		let [e, t] = await Promise.all([this.client.overview(), this.client.newestCycles(this.#e)]);
-		this.#t = e.review, this.#n = t, await this.#r?.refresh(), this.#o();
+		this.#t = e.review, this.#n = e.colors, this.#r = t, await this.#i?.refresh(), this.#s();
 	}
-	async #i(e) {
-		this.#r?.isDirty !== !0 && (this.#r?.date === e ? this.#a() : (this.#r = new ni(this), await this.#r.open(e), this.#o()));
-	}
-	#a() {
-		this.#r = void 0, this.#o();
+	async #a(e) {
+		this.#i?.isDirty !== !0 && (this.#i?.date === e ? this.#o() : (this.#i = new ai(this), await this.#i.open(e), this.#s()));
 	}
 	#o() {
-		let t = new Map(this.#s.map((e) => [e.dataset.start, e.scrollLeft])), { cycles: n } = this.#n, r = new ai(this.dates, (e) => void this.#i(e)), i = this.#l();
-		this.body.replaceChildren(this.heading(), ...n.map((e) => r.render(e, this.#r?.date, i)), ...this.#c(), ...this.#u(), e.#d());
-		for (let [e, n] of this.#s.entries()) n.scrollLeft = t.get(n.dataset.start) ?? (e === 0 ? n.scrollWidth : 0);
+		this.#i = void 0, this.#s();
 	}
-	get #s() {
+	#s() {
+		let e = new Map(this.#c.map((e) => [e.dataset.start, e.scrollLeft])), { cycles: t } = this.#r, n = new ci(this.dates, this.#n, (e) => void this.#a(e)), r = this.#u();
+		this.body.replaceChildren(this.heading(), ...t.map((e) => n.render(e, this.#i?.date, r)), ...this.#l(), ...this.#d(), ...this.#f());
+		for (let [t, n] of this.#c.entries()) n.scrollLeft = e.get(n.dataset.start) ?? (t === 0 ? n.scrollWidth : 0);
+	}
+	get #c() {
 		return [...this.body.querySelectorAll(".grid")];
 	}
-	#c() {
-		let { total: e, cycles: t } = this.#n;
-		if (e === 0) return [X.html("p", {}, "No cycles yet. Start one on the Daily Entry card.")];
+	#l() {
+		let { total: e, cycles: t } = this.#r;
+		if (e === 0) return [Y.html("p", {}, "No cycles yet. Start one on the Daily Entry card.")];
 		let n = e - t.length;
-		return n <= 0 ? [] : [X.button(`Show Older Cycles (${String(n)})`, () => {
-			this.#e += oi, this.reload();
+		return n <= 0 ? [] : [Y.button(`Show Older Cycles (${String(n)})`, () => {
+			this.#e += li, this.reload();
 		}, { properties: { className: "more" } })];
 	}
-	#l() {
-		return this.#r === void 0 ? null : X.styled("div", "editor", X.styled("div", "row between", X.html("strong", {}, this.dates.long(this.#r.date)), X.button("Close", () => {
-			this.#a();
-		})), this.#r.root);
-	}
 	#u() {
+		return this.#i === void 0 ? null : Y.styled("div", "editor", Y.styled("div", "row between", Y.html("strong", {}, this.dates.long(this.#i.date)), Y.button("Close", () => {
+			this.#o();
+		})), this.#i.root);
+	}
+	#d() {
 		if (this.#t.length === 0) return [];
 		let e = String(this.#t.length);
-		return [X.html("details", {}, X.html("summary", {}, `Check These Entries (${e})`), X.styled("p", "muted small", "Unknown codes and missing days. Nothing is changed for you."), ...this.#t.map((e) => X.styled("p", "small", `${this.dates.long(e.date)}: `, e.field === "missing" ? "nothing recorded from this day until the next entry" : `${Y.label(e.field)} “${e.value}”`)))];
+		return [Y.html("details", {}, Y.html("summary", {}, `Check These Entries (${e})`), Y.styled("p", "muted small", "Unknown codes, missing days, and records that the rules do not expect. Nothing is changed for you."), ...this.#t.map((e) => Y.styled("p", "small", `${this.dates.long(e.date)}: `, ui[e.field] ?? `${J.label(e.field)} “${e.value}”`)))];
 	}
-	static #d() {
-		return X.styled("div", "legend", ...Object.entries(or).map(([e, t]) => X.styled("span", `badge ${e}`, t)));
+	#f() {
+		let e = (e) => Y.styled("div", "legend", ...e.map(([e, t]) => Y.styled("span", `badge ${e}`, e.endsWith("_baby") ? `👶 ${t}` : t)));
+		return [
+			e(Object.entries(cr).map(([e, { name: t, meaning: n }]) => [e, `${t}: ${n}`])),
+			...this.#n === "stamps" ? [] : [e(Object.entries(sr))],
+			Y.styled("p", "muted small", "Stamps follow the published charting rules and your options. They do not replace your practitioner.")
+		];
 	}
-}, ci = 200, li = 10, $ = 26, ui = 16, di = class e {
+}, Q = 1e3, ea = 90, ta = 6, na = 9, ra = /* @__PURE__ */ new Map([["ArrowLeft", -1], ["ArrowRight", 1]]), ia = class e {
 	#e;
 	#t;
 	#n;
+	#r = Y.svg("line", {
+		y1: "4%",
+		y2: `${String(ea)}%`,
+		class: "cursor",
+		visibility: "hidden"
+	});
+	#i;
 	constructor(e, t, n) {
-		this.#e = e, this.#t = t, this.#n = n;
+		this.#e = e;
+		let r = t.map((e) => Date.parse(e.start)), i = Math.min(...r), a = Math.max(...r) - i;
+		this.#t = t.map((e, t) => ({
+			cycle: e,
+			x: a === 0 ? 50 : 4 + 92 * ((r[t] ?? i) - i) / a
+		})), this.#n = n, this.#i = t.length;
 	}
 	render(t) {
-		let n = Math.max(...t.map((e) => e.length)), r = Math.ceil(n / 10) * 10, i = t.length * $ + 4, a = X.svg("svg", {
-			width: 26,
-			height: 234,
-			"aria-hidden": "true"
-		}), o = X.svg("svg", {
-			width: i,
-			height: 234,
-			role: "group",
-			"aria-label": "Days per cycle"
-		});
-		for (let t = 0; t <= r; t += r > 50 ? 20 : 10) {
-			let n = e.#r(t, r);
-			o.append(X.svg("line", {
-				x1: 0,
-				x2: i,
-				y1: n,
-				y2: n,
-				stroke: "var(--divider-color)"
-			})), a.append(X.svg("text", {
-				x: 20,
-				y: n + 4,
-				"text-anchor": "end"
-			}, String(t)));
-		}
-		for (let [e, n] of t.entries()) o.append(this.#i(n, e * $ + 5, r)), e % 2 == 0 && o.append(this.#a(n, e * $ + 13));
-		return X.styled("div", "plot", a, X.styled("div", "scroll", o));
-	}
-	static #r(e, t) {
-		return li + ci * (1 - e / t);
-	}
-	#i(t, n, r) {
-		let i = (t, i, a) => {
-			let o = e.#r(i, r), s = Math.max(e.#r(t, r) - o - 1, 0);
-			return X.svg("rect", {
-				x: n,
-				y: o,
-				width: ui,
-				height: s,
-				rx: 2,
-				class: a
-			});
-		}, a = t.final_peak_day, o = this.#t(t), s = X.svg("g", {
+		let n = this.#t.flatMap(({ cycle: e }) => t.map(({ key: t }) => e[t] ?? 0)), r = Math.max(10, Math.ceil(Math.max(0, ...n) / 10) * 10), i = Y.svg("svg", {
+			class: "lines",
 			tabindex: 0,
-			role: "img",
-			"aria-label": o
-		}, X.svg("rect", {
-			x: n - 5,
-			y: 0,
-			width: $,
-			height: 210,
-			fill: "transparent"
-		}), ...a === null ? [i(0, t.length, "whole")] : [i(0, a, "before"), i(a, t.length, "after")]);
-		for (let e of [
-			"pointerenter",
-			"click",
-			"focus"
-		]) s.addEventListener(e, () => {
-			this.#n(o);
-		});
-		return s;
+			role: "application",
+			"aria-label": "Cycle numbers over time. Use the arrow keys to move between cycles.",
+			style: `min-width: ${String(this.#t.length * na)}px`
+		}, ...e.#a(r), ...this.#o(), this.#r, ...this.#s(t, r), ...this.#c(t, r));
+		return i.addEventListener("pointermove", (e) => {
+			this.#u(e, i);
+		}), i.addEventListener("pointerdown", (e) => {
+			this.#u(e, i);
+		}), i.addEventListener("keydown", (e) => {
+			let t = ra.get(e.key);
+			t !== void 0 && (e.preventDefault(), this.#d(this.#i + t));
+		}), Y.styled("div", "scroll", Y.styled("div", "plot wide", i));
 	}
-	#a(e, t) {
-		return X.svg("text", {
-			x: t,
-			y: 226,
+	static #a(t) {
+		let n = t > 50 ? 20 : 10;
+		return Array.from({ length: Math.floor(t / n) + 1 }, (e, t) => t * n).flatMap((n) => {
+			let r = `${String(e.#l(n, t))}%`;
+			return [Y.svg("line", {
+				x1: 0,
+				x2: "100%",
+				y1: r,
+				y2: r,
+				stroke: "var(--divider-color)"
+			}), Y.svg("text", {
+				x: 0,
+				y: r,
+				dy: -3
+			}, String(n))];
+		});
+	}
+	#o() {
+		let e = Math.ceil(this.#t.length / ta);
+		return this.#t.flatMap(({ cycle: t, x: n }, r) => r % e === 0 ? [Y.svg("text", {
+			x: `${String(n)}%`,
+			y: "98%",
 			"text-anchor": "middle"
-		}, this.#e.format(e.start, {
+		}, this.#e.format(t.start, {
 			month: "numeric",
 			year: "2-digit"
+		}))] : []);
+	}
+	#s(t, n) {
+		let r = t.flatMap(({ key: t }) => {
+			let r = [[]];
+			for (let { cycle: i, x: a } of this.#t) {
+				let o = i[t];
+				o === null ? r.push([]) : r.at(-1)?.push(`${String(Q / 100 * a)},${String(e.#l(o, n) * (Q / 100))}`);
+			}
+			return r.filter((e) => e.length > 1).map((e) => Y.svg("polyline", {
+				points: e.join(" "),
+				class: t
+			}));
+		});
+		return [Y.svg("svg", {
+			viewBox: `0 0 ${String(Q)} ${String(Q)}`,
+			preserveAspectRatio: "none",
+			width: "100%",
+			height: "100%"
+		}, ...r)];
+	}
+	#c(t, n) {
+		return t.flatMap(({ key: t }) => this.#t.flatMap(({ cycle: r, x: i }) => {
+			let a = r[t];
+			return a === null ? [] : [Y.svg("circle", {
+				cx: `${String(i)}%`,
+				cy: `${String(e.#l(a, n))}%`,
+				r: 2.5,
+				class: t
+			})];
 		}));
 	}
-}, ea = [
+	static #l(e, t) {
+		return ea - 86 * e / t;
+	}
+	#u(e, t) {
+		let n = t.getBoundingClientRect(), r = (e.clientX - n.left) / n.width * 100, i = this.#t.map(({ x: e }) => Math.abs(e - r));
+		this.#d(i.indexOf(Math.min(...i)));
+	}
+	#d(e) {
+		this.#i = Math.min(Math.max(e, 0), this.#t.length - 1);
+		let t = this.#t[this.#i];
+		if (t === void 0) return;
+		let n = `${String(t.x)}%`;
+		this.#r.setAttribute("x1", n), this.#r.setAttribute("x2", n), this.#r.setAttribute("visibility", "visible"), this.#n(t.cycle);
+	}
+}, aa = [
 	[12, "Last 12"],
 	[24, "Last 24"],
 	[1e400, "All"]
-], ta = [
-	["before", "Through Final Peak Day"],
-	["after", "Days Post Peak"],
-	["whole", "No Peak Recorded"]
-], na = [
-	"Start",
-	"Days",
-	"Menses Days",
-	"Intercourse",
-	"Peak Days",
-	"Final Peak Day",
-	"Days Post Peak"
-], ra = [
+], $ = [
+	{
+		key: "length",
+		label: "Cycle Length"
+	},
+	{
+		key: "menses_days",
+		label: "Menses Days"
+	},
+	{
+		key: "intercourse_count",
+		label: "Intercourse"
+	},
+	{
+		key: "peak_days",
+		label: "Peak Days"
+	},
+	{
+		key: "final_peak_day",
+		label: "Final Peak Day"
+	},
+	{
+		key: "days_post_peak",
+		label: "Days Post Peak"
+	}
+], oa = [
 	{
 		type: "fertility-chart-entry",
-		element: ri,
+		element: oi,
 		name: "Fertility Chart: Daily Entry",
 		description: "Record a day and start cycles."
 	},
 	{
 		type: "fertility-chart-grid",
-		element: si,
+		element: di,
 		name: "Fertility Chart: Chart",
 		description: "Every cycle, day by day, with editing."
 	},
 	{
 		type: "fertility-chart-trends",
-		element: class e extends Q {
+		element: class extends Z {
 			defaultTitle = "Cycle Trends";
 			#e = [];
-			#t = ea[0][0];
+			#t = aa[0][0];
+			#n = /* @__PURE__ */ new Set();
 			async load() {
 				let { cycles: e } = await this.client.overview();
-				this.#e = e, this.#n();
-			}
-			#n() {
-				let t = this.#e.filter((e) => e.length > 0).slice(0, this.#t);
-				this.body.replaceChildren(this.heading(), this.#r(), ...t.length === 0 ? [X.html("p", {}, "No cycles yet")] : this.#i(t), e.#o(), ...t.length === 0 ? [] : [this.#s(t)]);
-				let n = this.body.querySelector(".scroll");
-				n !== null && (n.scrollLeft = n.scrollWidth);
+				this.#e = e, this.#r();
 			}
 			#r() {
-				return X.styled("div", "row", ...ea.map(([e, t]) => X.button(t, () => {
-					this.#t = e, this.#n();
+				let e = this.#e.filter((e) => e.length > 0).slice(0, this.#t);
+				this.body.replaceChildren(this.heading(), this.#i(), ...e.length === 0 ? [Y.html("p", {}, "No cycles yet")] : this.#a(e), ...e.length === 0 ? [] : [this.#s(), this.#c(e)]);
+				let t = this.body.querySelector(".scroll");
+				t !== null && (t.scrollLeft = t.scrollWidth);
+			}
+			#i() {
+				return Y.styled("div", "row", ...aa.map(([e, t]) => Y.button(t, () => {
+					this.#t = e, this.#r();
 				}, { attributes: { "aria-pressed": String(this.#t === e) } })));
 			}
-			#i(e) {
-				let t = X.styled("p", "tip small", "Select a bar for details");
-				return t.ariaLive = "polite", [t, new di(this.dates, (e) => this.#a(e), (e) => {
-					t.textContent = e;
-				}).render(e.toReversed())];
-			}
 			#a(e) {
-				let t = [`${this.dates.long(e.start)}: ${String(e.length)} days`];
-				return e.final_peak_day !== null && t.push(`final peak day ${String(e.final_peak_day)}`, `${String(e.days_post_peak)} days post peak`), e === this.#e[0] && t.push("still in progress"), t.join(", ");
+				let t = $.filter(({ key: e }) => !this.#n.has(e)), n = Y.styled("p", "tip small", "Point at a cycle for its numbers");
+				return n.ariaLive = "polite", [new ia(this.dates, e.toReversed(), (e) => {
+					n.textContent = this.#o(e, t);
+				}).render(t), n];
 			}
-			static #o() {
-				return X.styled("div", "row small keys", ...ta.map(([e, t]) => X.html("span", {}, X.styled("span", `key ${e}`), t)));
+			#o(e, t) {
+				let n = t.map(({ key: t, label: n }) => `${n} ${String(e[t] ?? "–")}`), r = e === this.#e[0] ? ["still in progress"] : [];
+				return `${this.dates.long(e.start)}: ${[...n, ...r].join(", ")}`;
 			}
-			#s(e) {
-				let t = (e, t) => X.html("tr", {}, ...t.map((t) => X.html(e, {}, String(t ?? "–"))));
-				return X.html("details", {}, X.html("summary", {}, "Show Table"), X.styled("div", "scroll", X.html("table", {}, t("th", na), ...e.map((e) => t("td", [
-					this.dates.format(e.start, {
-						year: "numeric",
-						month: "short",
-						day: "numeric"
-					}),
-					e.length,
-					e.menses_days,
-					e.intercourse_count,
-					e.peak_days,
-					e.final_peak_day,
-					e.days_post_peak
-				])))));
+			#s() {
+				return Y.styled("div", "row small", ...$.map(({ key: e, label: t }) => {
+					let n = Y.button(t, () => {
+						this.#n.delete(e) || this.#n.add(e), this.#r();
+					}, {
+						properties: { className: `series ${e}` },
+						attributes: { "aria-pressed": String(!this.#n.has(e)) }
+					});
+					return n.prepend(Y.styled("span", "swatch")), n;
+				}));
+			}
+			#c(e) {
+				let t = (e, t) => Y.html("tr", {}, ...t.map((t) => Y.html(e, {}, String(t ?? "–"))));
+				return Y.html("details", {}, Y.html("summary", {}, "Show Table"), Y.styled("div", "scroll", Y.html("table", {}, t("th", ["Start", ...$.map(({ label: e }) => e)]), ...e.map((e) => t("td", [this.dates.format(e.start, {
+					year: "numeric",
+					month: "short",
+					day: "numeric"
+				}), ...$.map(({ key: t }) => e[t])])))));
 			}
 		},
 		name: "Fertility Chart: Trends",
@@ -1761,7 +1883,7 @@ var q = class e {
 (class {
 	static register() {
 		let e = window.customCards ??= [];
-		for (let { type: t, element: n, name: r, description: i } of ra) customElements.get(t) === void 0 && (customElements.define(t, n), e.push({
+		for (let { type: t, element: n, name: r, description: i } of oa) customElements.get(t) === void 0 && (customElements.define(t, n), e.push({
 			type: t,
 			name: r,
 			description: i,

@@ -15,6 +15,9 @@ from homeassistant.const import CONF_NAME
 from homeassistant.core import callback
 from homeassistant.helpers.selector import (
     BooleanSelector,
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
     SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
@@ -22,11 +25,16 @@ from homeassistant.helpers.selector import (
 )
 from homeassistant.util import slugify
 
+from custom_components.fertility_chart.chart import MIN_COUNT_DAYS, RuleOptions
 from custom_components.fertility_chart.const import (
+    COLORS,
     CONF_ALLOWED_USERS,
+    CONF_COLORS,
+    CONF_COUNT_DAYS,
     CONF_SLUG,
-    CONF_STICKY_IS_PEAK_TYPE,
     DOMAIN,
+    MAX_COUNT_DAYS,
+    RULE_SWITCHES,
 )
 from custom_components.fertility_chart.coordinator import ChartConfigEntry
 
@@ -70,11 +78,12 @@ class ChartOptionsFlow(OptionsFlowWithReload):
     """Change the rules and the allowed users."""
 
     async def async_step_init(
-        self, user_input: Mapping[str, bool | list[str]] | None = None
+        self, user_input: Mapping[str, bool | float | str | list[str]] | None = None
     ) -> ConfigFlowResult:
         """Show and save the options."""
         if user_input is not None:
             return self.async_create_entry(data=user_input)
+        published = RuleOptions()
         users = [
             SelectOptionDict(value=user.id, label=user.name or user.id)
             for user in await self.hass.auth.async_get_users()
@@ -82,7 +91,18 @@ class ChartOptionsFlow(OptionsFlowWithReload):
         ]
         schema = vol.Schema(
             {
-                vol.Required(CONF_STICKY_IS_PEAK_TYPE, default=False): BooleanSelector(),
+                vol.Required(CONF_COLORS, default=COLORS[0]): SelectSelector(
+                    SelectSelectorConfig(options=list(COLORS), translation_key=CONF_COLORS)
+                ),
+                **{
+                    vol.Required(key, default=getattr(published, key)): BooleanSelector()
+                    for key in RULE_SWITCHES
+                },
+                vol.Required(CONF_COUNT_DAYS, default=published.count_days): NumberSelector(
+                    NumberSelectorConfig(
+                        min=MIN_COUNT_DAYS, max=MAX_COUNT_DAYS, mode=NumberSelectorMode.BOX
+                    )
+                ),
                 vol.Optional(CONF_ALLOWED_USERS, default=[]): SelectSelector(
                     SelectSelectorConfig(options=users, multiple=True)
                 ),

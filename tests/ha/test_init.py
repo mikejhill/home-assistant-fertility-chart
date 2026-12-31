@@ -59,9 +59,9 @@ class TestEntities:
         await hass.async_block_till_done()
 
         assert States.of(
-            hass, "logged_today", "cycle_day", "cycle_start", "day_type", "final_peak_day",
-            "days_post_peak",
-        ) == ["on", "20", "2024-01-01", "normal", "15", "5"]  # fmt: skip
+            hass, "logged_today", "cycle_day", "cycle_start", "day_type", "stamp",
+            "final_peak_day", "days_post_peak",
+        ) == ["on", "20", "2024-01-01", "normal", "green", "15", "5"]  # fmt: skip
         assert [set(e.data) for e in events] == [{"config_entry_id", "date"}] * 2
 
     async def test_midnight_starts_a_new_day(
@@ -153,5 +153,4 @@ class TestSafety:
             "days": 1,
             "review_items": 0,
             "restricted_to_users": False,
-            "sticky_is_peak_type": False,
         }

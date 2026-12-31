@@ -15,6 +15,30 @@ export class ChartSchema {
     "normal",
   ]);
 
+  static readonly stamp = z.enum([
+    "red",
+    "green",
+    "green_baby",
+    "white_baby",
+    "yellow",
+    "yellow_baby",
+  ]);
+
+  static readonly reason = z.enum([
+    "flow",
+    "other_bleeding",
+    "dry",
+    "peak_day",
+    "peak_type_mucus",
+    "other_mucus",
+    "marked_yellow",
+    "count_peak",
+    "count_peak_type",
+    "count_mucus",
+    "count_bleeding",
+    "count_marked",
+  ]);
+
   static readonly observation = z.object({
     type: z.string(),
     frequency: z.string(),
@@ -29,6 +53,8 @@ export class ChartSchema {
     date: z.string(),
     cycle_day: z.number(),
     day_type: z.nullable(ChartSchema.dayType),
+    stamp: z.nullable(ChartSchema.stamp),
+    stamp_reason: z.nullable(ChartSchema.reason),
   });
 
   static readonly summary = z.object({
@@ -52,6 +78,7 @@ export class ChartSchema {
 
   static readonly overview = z.object({
     today: z.string(),
+    colors: z.enum(["stamps", "day_types"]),
     cycles: z.array(ChartSchema.summary),
     review: z.array(
       z.object({ date: z.string(), field: z.string(), value: z.string() }),
@@ -71,6 +98,12 @@ export class ChartSchema {
 
 /** What a day's entries add up to. */
 export type DayType = z.infer<typeof ChartSchema.dayType>;
+
+/** The stamp of a day. */
+export type Stamp = z.infer<typeof ChartSchema.stamp>;
+
+/** The rule that led to a stamp. */
+export type StampReason = z.infer<typeof ChartSchema.reason>;
 
 /** The seven fields recorded for one day, exactly as entered. */
 export type Observation = Readonly<z.infer<typeof ChartSchema.observation>>;

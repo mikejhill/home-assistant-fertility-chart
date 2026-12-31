@@ -17,7 +17,7 @@ from custom_components.fertility_chart.chart.exceptions import (
 from custom_components.fertility_chart.chart.model import Cycle, Observation
 
 _KEYS: Final = ("date", "cycle_start")
-_CALCULATED: Final = ("cycle_day", "day_type")
+_CALCULATED: Final = ("cycle_day", "day_type", "stamp")
 
 
 @dataclass(frozen=True, slots=True)
@@ -46,6 +46,7 @@ class ChartCsv:
                         *day.observation.as_dict().values(),
                         day.cycle_day,
                         day.day_type or "",
+                        "" if day.stamp is None else day.stamp.stamp,
                     )
                 )
         return output.getvalue()

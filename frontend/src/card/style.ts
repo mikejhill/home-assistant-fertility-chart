@@ -39,13 +39,18 @@ export const STYLE = `
     background: var(--ha-card-background, var(--card-background-color));
   }
   .plot { display: flex; }
-  .plot svg { display: block; flex: none; }
+  .plot { margin-top: 12px; }
+  .wide { min-width: 100%; padding: 0 12px; box-sizing: border-box; }
   details { margin-top: 14px; }
   summary { cursor: pointer; min-height: 32px; line-height: 32px; }
   .badge { border-radius: 8px; padding: 2px 10px; color: #000; font-size: .85rem; }
+  .red { background: #e06666; }
+  .green, .green_baby { background: #34a853; }
+  .white_baby { background: #ffffff; }
+  .badge.white_baby { box-shadow: inset 0 0 0 1px var(--divider-color); }
   .peak { background: #00ffff; }
   .menses { background: #e06666; }
-  .yellow, .yellow_plus { background: #ffff00; }
+  .yellow, .yellow_baby, .yellow_plus { background: #ffff00; }
   .peak_plus { background: #b6d7a8; }
   .peak_type { background: #cdffff; }
   .other_mucus { background: #ffffff; }
@@ -55,7 +60,7 @@ export const STYLE = `
   .cycle { margin-top: 18px; }
   .stats { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 2px 0 6px; }
   .grid { display: flex; overflow-x: auto; padding-bottom: 6px; }
-  .labels, .day { display: grid; grid-template-rows: repeat(9, 22px); font-size: .75rem; }
+  .labels, .day { display: grid; grid-template-rows: repeat(10, 22px); font-size: .75rem; }
   .labels {
     position: sticky; left: 0; z-index: 1; padding-right: 8px;
     background: var(--ha-card-background, var(--card-background-color));
@@ -76,15 +81,28 @@ export const STYLE = `
   th:first-child, td:first-child { text-align: left; }
   .scroll { overflow-x: auto; }
   svg text { fill: var(--secondary-text-color); font-size: 11px; }
-  .before { fill: #2a78d6; background: #2a78d6; }
-  .after { fill: #eb6834; background: #eb6834; }
-  .whole { fill: #8a8984; background: #8a8984; }
-  .key { width: 12px; height: 12px; border-radius: 3px; display: inline-block; margin-right: 6px; }
-  .keys { gap: 16px; }
+  .length { --series: light-dark(#257de0, #3987e5); }
+  .menses_days { --series: light-dark(#ec4647, #e34948); }
+  .intercourse_count { --series: light-dark(#f2a600, #c98500); }
+  .peak_days { --series: light-dark(#008a17, #008300); }
+  .final_peak_day { --series: light-dark(#6a4ce2, #9085e9); }
+  .days_post_peak { --series: light-dark(#00b894, #199e70); }
+  .series { display: flex; align-items: center; gap: 6px; min-height: 40px; }
+  button.series[aria-pressed="true"] {
+    background: var(--card-background-color); border-color: var(--series);
+    color: var(--primary-text-color);
+  }
+  button.series[aria-pressed="false"] { opacity: .5; }
+  .swatch { width: 14px; height: 4px; border-radius: 2px; background: var(--series); }
+  .lines { flex: 1; height: 260px; overflow: visible; }
+  .lines:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+  .lines polyline { fill: none; stroke: var(--series); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .lines circle { fill: var(--series); }
+  .cursor { stroke: var(--secondary-text-color); stroke-dasharray: 3 3; }
   .form { margin-top: 12px; }
   .centered { text-align: center; }
   .date { justify-content: center; margin-top: 8px; }
   .more { margin-top: 16px; }
   .editor > p:first-child { margin-top: 0; }
-  .tip { min-height: 1.4em; }
+  .tip { min-height: 2.8em; }
 `;

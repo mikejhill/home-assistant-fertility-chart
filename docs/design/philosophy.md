@@ -40,6 +40,6 @@ The chart is an ordinary SQLite file with a CSV copy beside it. This rules out f
 
 ## Out of Scope
 
-- Predicting ovulation, periods, or fertile days.
+- Predicting ovulation, periods, or fertile days. Stamps describe recorded days by [published rules](../charting-rules.md); they say nothing about days to come.
 - Replacing instruction from a trained practitioner.
 - Storing or syncing charts outside the user's Home Assistant.

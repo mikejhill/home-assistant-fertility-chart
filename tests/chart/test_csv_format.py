@@ -11,8 +11,7 @@ from hypothesis import strategies as st
 from custom_components.fertility_chart.chart.csv_format import ChartCsv
 from custom_components.fertility_chart.chart.cycles import CycleBuilder
 from custom_components.fertility_chart.chart.exceptions import ChartImportError
-from custom_components.fertility_chart.chart.model import Observation
-from custom_components.fertility_chart.chart.rules import RuleSet
+from custom_components.fertility_chart.chart.model import Observation, RuleOptions
 
 START = date(2024, 1, 1)
 HEADER = "date,cycle_start,type,frequency,menses,pain,intercourse,peak,notes\n"
@@ -31,7 +30,7 @@ class TestRoundTrip:
             START + timedelta(days=i): Observation.from_mapping({"type": f"0{a}", "notes": b})
             for i, (a, b) in enumerate(rows)
         }
-        cycles = CycleBuilder(RuleSet(sticky_is_peak_type=False)).build(days, [START])
+        cycles = CycleBuilder(RuleOptions()).build(days, [START])
 
         imported = ChartCsv.read(ChartCsv.write(cycles))
 

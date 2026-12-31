@@ -1,7 +1,7 @@
 /** @file The Chart card: every cycle, day by day, with editing. */
 
 import { ChartCard } from "../card/index.ts";
-import { DAY_TYPES, Fields } from "../chart/index.ts";
+import { DAY_TYPES, Fields, STAMPS } from "../chart/index.ts";
 import type { CyclePage, Overview } from "../chart/index.ts";
 import { DayEditor } from "../editor/index.ts";
 import { Elements } from "../shared/elements.ts";
@@ -10,11 +10,20 @@ import { CycleView } from "./cycle-view.ts";
 const FIRST_CYCLES = 4;
 const MORE_CYCLES = 8;
 
+/** What to say about the entries that are not unknown codes. */
+const CHECKS: Readonly<Record<string, string>> = {
+  missing: "nothing recorded from this day until the next entry",
+  no_mucus_record:
+    "light bleeding without a mucus record; the rules ask for both",
+  peak_without_mucus: "marked Peak without peak-type mucus",
+};
+
 /** Shows the newest cycles first and older ones on request. */
 export class GridCard extends ChartCard {
   protected readonly defaultTitle = "Chart";
   #count = FIRST_CYCLES;
   #review: Overview["review"] = [];
+  #colors: Overview["colors"] = "stamps";
   #page: CyclePage = { total: 0, cycles: [] };
   #editor: DayEditor | undefined;
 
@@ -30,6 +39,7 @@ export class GridCard extends ChartCard {
       this.client.newestCycles(this.#count),
     ]);
     this.#review = overview.review;
+    this.#colors = overview.colors;
     this.#page = page;
     await this.#editor?.refresh();
     this.#render();
@@ -59,14 +69,18 @@ export class GridCard extends ChartCard {
       this.#grids.map((grid) => [grid.dataset["start"], grid.scrollLeft]),
     );
     const { cycles } = this.#page;
-    const view = new CycleView(this.dates, (date) => void this.#select(date));
+    const view = new CycleView(
+      this.dates,
+      this.#colors,
+      (date) => void this.#select(date),
+    );
     const editor = this.#editorPanel();
     this.body.replaceChildren(
       this.heading(),
       ...cycles.map((cycle) => view.render(cycle, this.#editor?.date, editor)),
       ...this.#more(),
       ...this.#toCheck(),
-      GridCard.#legend(),
+      ...this.#legends(),
     );
 
     // Keep each cycle where it was; the current cycle opens on its last day
@@ -136,30 +150,47 @@ export class GridCard extends ChartCard {
         Elements.styled(
           "p",
           "muted small",
-          "Unknown codes and missing days. Nothing is changed for you.",
+          "Unknown codes, missing days, and records that the rules do not expect. Nothing is changed for you.",
         ),
         ...this.#review.map((item) =>
           Elements.styled(
             "p",
             "small",
             `${this.dates.long(item.date)}: `,
-            item.field === "missing"
-              ? "nothing recorded from this day until the next entry"
-              : `${Fields.label(item.field)} “${item.value}”`,
+            CHECKS[item.field] ?? `${Fields.label(item.field)} “${item.value}”`,
           ),
         ),
       ),
     ];
   }
 
-  /** Return the meaning of every color. */
-  static #legend(): HTMLElement {
-    return Elements.styled(
-      "div",
-      "legend",
-      ...Object.entries(DAY_TYPES).map(([key, label]) =>
-        Elements.styled("span", `badge ${key}`, label),
+  /** Return the meaning of the stamps, and of the day types when they color the days. */
+  #legends(): readonly HTMLElement[] {
+    const legend = (labels: readonly [string, string][]): HTMLElement =>
+      Elements.styled(
+        "div",
+        "legend",
+        ...labels.map(([key, label]) =>
+          Elements.styled(
+            "span",
+            `badge ${key}`,
+            key.endsWith("_baby") ? `👶 ${label}` : label,
+          ),
+        ),
+      );
+    return [
+      legend(
+        Object.entries(STAMPS).map(([key, { name, meaning }]) => [
+          key,
+          `${name}: ${meaning}`,
+        ]),
       ),
-    );
+      ...(this.#colors === "stamps" ? [] : [legend(Object.entries(DAY_TYPES))]),
+      Elements.styled(
+        "p",
+        "muted small",
+        "Stamps follow the published charting rules and your options. They do not replace your practitioner.",
+      ),
+    ];
   }
 }

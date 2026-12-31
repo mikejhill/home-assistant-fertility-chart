@@ -20,11 +20,12 @@ In words: the cards and automations call the integration. The integration calls 
 | Layer | Modules | Role |
 | --- | --- | --- |
 | 1 | `store`, `csv_format`, `cycles` | The append-only database, the CSV format, and cycle summaries |
-| 2 | `rules` | A day's type, and which codes are known |
-| 3 | `model` | Values: observation, day, cycle, revision |
-| 4 | `exceptions` | Every error the package raises |
+| 2 | `stamps` | Counts, and each day's stamp |
+| 3 | `rules` | A day's type, and which codes are known |
+| 4 | `model` | Values: observation, day, stamp, cycle, revision, rule options |
+| 5 | `exceptions` | Every error the package raises |
 
-`cycles`, `rules`, `model`, and `exceptions` do no input or output. Other code imports from `chart` itself, never from a module inside it.
+`cycles`, `stamps`, `rules`, `model`, and `exceptions` do no input or output. Other code imports from `chart` itself, never from a module inside it.
 
 ## Integration
 

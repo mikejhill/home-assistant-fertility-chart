@@ -15,7 +15,7 @@ from homeassistant.components.sensor import (
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from custom_components.fertility_chart.chart import DayType
+from custom_components.fertility_chart.chart import DayType, Stamp
 from custom_components.fertility_chart.coordinator import (
     ChartConfigEntry,
     ChartCoordinator,
@@ -48,6 +48,14 @@ SENSORS: Final = (
         device_class=SensorDeviceClass.ENUM,
         options=[day_type.value for day_type in DayType],
         value=lambda s: s.today_entry.day_type if s.today_entry else None,
+    ),
+    ChartSensorDescription(
+        key="stamp",
+        device_class=SensorDeviceClass.ENUM,
+        options=[stamp.value for stamp in Stamp],
+        value=lambda s: (
+            s.today_entry.stamp.stamp if s.today_entry and s.today_entry.stamp else None
+        ),
     ),
     ChartSensorDescription(
         key="final_peak_day",

@@ -13,37 +13,50 @@ from custom_components.fertility_chart.chart.model import (
     DayType,
     Observation,
     ReviewItem,
+    RuleOptions,
 )
 from custom_components.fertility_chart.chart.rules import RuleSet
+from custom_components.fertility_chart.chart.stamps import StampRules
 
 
 class CycleBuilder:
     """Build cycles from daily observations and cycle start dates."""
 
-    def __init__(self, rules: RuleSet) -> None:
-        self._rules = rules
+    def __init__(self, options: RuleOptions) -> None:
+        self._rules = RuleSet(sticky_is_peak_type=options.sticky_is_peak_type)
+        self._stamps = StampRules(options)
+        self._check_records = options.check_records
 
     def build(self, days: Mapping[date, Observation], starts: Iterable[date]) -> tuple[Cycle, ...]:
         """Return every cycle, oldest first. Days before the first start are left out."""
         ordered_starts = sorted(starts)
-        grouped: dict[date, list[ChartDay]] = {start: [] for start in ordered_starts}
+        grouped: dict[date, dict[date, Observation]] = {start: {} for start in ordered_starts}
         for day in sorted(days):
             position = bisect_right(ordered_starts, day)
             if position == 0:
                 continue
-            start = ordered_starts[position - 1]
-            grouped[start].append(
-                ChartDay(
-                    day=day,
-                    cycle_day=(day - start).days + 1,
-                    observation=days[day],
-                    day_type=self._rules.classify(days[day]),
-                )
+            grouped[ordered_starts[position - 1]][day] = days[day]
+        return tuple(
+            self._summarize(start, self._chart_days(start, members))
+            for start, members in grouped.items()
+        )
+
+    def _chart_days(self, start: date, days: Mapping[date, Observation]) -> tuple[ChartDay, ...]:
+        """Return a cycle's days with everything that the rules say about them."""
+        stamps = self._stamps.stamp(days)
+        return tuple(
+            ChartDay(
+                day=day,
+                cycle_day=(day - start).days + 1,
+                observation=observation,
+                day_type=self._rules.classify(observation),
+                stamp=stamps.get(day),
             )
-        return tuple(self._summarize(start, tuple(members)) for start, members in grouped.items())
+            for day, observation in days.items()
+        )
 
     def review(self, cycles: Iterable[Cycle]) -> tuple[ReviewItem, ...]:
-        """Return unknown codes and unrecorded days, newest first."""
+        """Return unknown codes, unrecorded days, and records that break a rule, newest first."""
         items: list[ReviewItem] = []
         previous: date | None = None
         for cycle in cycles:
@@ -54,8 +67,18 @@ class CycleBuilder:
                     ReviewItem(chart_day.day, name, values[name])
                     for name in self._rules.unrecognized_fields(chart_day.observation)
                 )
+                items.extend(self._rule_items(chart_day))
                 previous = chart_day.day
         return tuple(sorted(items, key=lambda item: item.day, reverse=True))
+
+    def _rule_items(self, chart_day: ChartDay) -> Iterable[ReviewItem]:
+        """Yield what the published rules expect and the record does not have."""
+        if not self._check_records:
+            return
+        if self._stamps.lacks_mucus_record(chart_day.observation):
+            yield ReviewItem(chart_day.day, "no_mucus_record", chart_day.observation.menses)
+        if self._stamps.is_peak_without_peak_mucus(chart_day.observation):
+            yield ReviewItem(chart_day.day, "peak_without_mucus", chart_day.observation.type)
 
     @staticmethod
     def _missing(previous: date | None, current: date) -> Iterable[ReviewItem]:
