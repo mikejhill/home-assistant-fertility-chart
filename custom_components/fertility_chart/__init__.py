@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from hashlib import sha256
 from pathlib import Path
 from typing import Final
 
@@ -12,7 +13,6 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
-from homeassistant.loader import async_get_integration
 
 from custom_components.fertility_chart.chart import ChartStorageError, ChartStore
 from custom_components.fertility_chart.const import CONF_CREATED, DOMAIN
@@ -34,8 +34,9 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:  # noqa:
     await hass.http.async_register_static_paths(
         [StaticPathConfig(url, str(path), cache_headers=True)]
     )
-    integration = await async_get_integration(hass, DOMAIN)
-    add_extra_js_url(hass, f"{url}?v={integration.version}")
+    # Browsers keep the script for a month, so its address has to change with its contents.
+    content = await hass.async_add_executor_job(path.read_bytes)
+    add_extra_js_url(hass, f"{url}?v={sha256(content).hexdigest()[:12]}")
     return True
 
 

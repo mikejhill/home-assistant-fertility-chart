@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from datetime import date
+from pathlib import Path
+from unittest.mock import AsyncMock, patch
 
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigEntryState
@@ -13,6 +15,7 @@ from pytest_homeassistant_custom_component.common import (
     async_fire_time_changed,
 )
 
+from custom_components.fertility_chart import async_setup
 from custom_components.fertility_chart.backup import async_post_backup, async_pre_backup
 from custom_components.fertility_chart.chart import ChartStore
 from custom_components.fertility_chart.const import EVENT_DAY_SAVED
@@ -35,6 +38,30 @@ class States:
             assert state is not None, key
             found.append(state.state)
         return found
+
+
+class TestCards:
+    """The card script reaches the browser."""
+
+    async def test_script_address_changes_with_its_contents(
+        self, hass: HomeAssistant, config_entry: MockConfigEntry
+    ) -> None:
+        """An update is not hidden by the copy that a browser keeps."""
+        addresses: list[str] = []
+        config_entry.add_to_hass(hass)
+        with (
+            patch.object(Path, "read_bytes", side_effect=[b"old", b"new"]),
+            patch(
+                "custom_components.fertility_chart.add_extra_js_url",
+                side_effect=lambda _hass, url: addresses.append(url),
+            ),
+            patch.object(hass, "http", AsyncMock(), create=True),
+        ):
+            await async_setup(hass, {})
+            await async_setup(hass, {})
+
+        assert addresses[0].startswith("/fertility_chart/fertility-chart.js?v=")
+        assert addresses[0] != addresses[1]
 
 
 class TestEntities:
