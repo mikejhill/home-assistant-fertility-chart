@@ -23,7 +23,7 @@ constraint-dependencies = ["habluetooth==7.1.2"]
 
 [dependency-groups]
 dev = [
-    "home-assistant-frontend==20260930.5",
+    "home-assistant-frontend==20261223.0",
     "hypothesis>=6.150",
     "import-linter>=2.6",
     "poethepoet>=0.48",
