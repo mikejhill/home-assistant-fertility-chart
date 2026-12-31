@@ -1,0 +1,29 @@
+# UX Contract
+
+Each row is a promise to the user and the test that proves it. Change the row, the test, and the behavior in the same pull request. The principles are in [philosophy.md](philosophy.md).
+
+Card tests are in `frontend/tests/`, and the others in `tests/ha/`.
+
+| ID | Promise | Principle | Evidence |
+| --- | --- | --- | --- |
+| UX-01 | A dry day takes one tap, and the button is offered only on an empty day. | P5 | `entry-card.test.ts`: records a dry day with one tap, and only on an empty day |
+| UX-02 | Codes are built from buttons, always in chart order, and any typed text is accepted. | P2, P5 | `entry-card.test.ts`: composes a code from buttons in chart order |
+| UX-03 | Unsaved changes survive a failed save, a change elsewhere, and an attempt to leave the day. | P1 | `entry-card.test.ts`: keeps the draft when a save fails |
+| UX-04 | Every earlier version of a day can be read. | P1 | `entry-card.test.ts`: lists saved versions with a 24-hour clock when that is the setting |
+| UX-05 | Starting a cycle asks first. | P1 | `entry-card.test.ts`: asks before starting a cycle |
+| UX-06 | The chart shows every cycle whole, with its summary, at any length. | P1 | `grid-card.test.ts`: shows a cycle's summary and colored days |
+| UX-07 | Entries that the chart does not understand are listed, not changed. | P2, P3 | `grid-card.test.ts`: lists entries to check |
+| UX-08 | Every number in the trends chart is also in a table. | P5 | `trends-card.test.ts`: offers the same numbers as a table |
+| UX-09 | An empty chart says how to begin. | P5 | `grid-card.test.ts`: explains an empty chart |
+| UX-10 | A lost database stops the chart with an error instead of an empty chart. | P1 | `test_init.py`: test_lost_database_stops_setup |
+| UX-11 | Removing the integration keeps the data, and adding it again opens the same chart. | P1 | `test_init.py`: test_removing_and_adding_the_chart_keeps_the_data |
+| UX-12 | Diagnostics contain no chart contents. | P4 | `test_init.py`: test_diagnostics_have_no_chart_contents |
+| UX-13 | People who were not given access cannot open the chart. | P4 | `test_services.py`: test_other_users_are_refused |
+
+## Visual Design
+
+- **Theme:** Home Assistant's own colors and controls, in its light and dark themes.
+- **Day colors:** a color never stands alone. The day's label and the legend name it.
+- **Text:** Title Case for labels and buttons, sentence case for messages.
+- **Dates and times:** the format, language, and 12- or 24-hour clock from the user's Home Assistant profile.
+- **Touch:** every control works on a phone without hovering.

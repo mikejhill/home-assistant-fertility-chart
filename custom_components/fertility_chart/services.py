@@ -12,12 +12,12 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.util import dt as dt_util
 
 from custom_components.fertility_chart.access import ChartAccess
-from custom_components.fertility_chart.chart.exceptions import (
+from custom_components.fertility_chart.chart import (
     ChartError,
     ChartImportError,
     ChartValidationError,
+    Observation,
 )
-from custom_components.fertility_chart.chart.model import Observation
 from custom_components.fertility_chart.const import DOMAIN
 from custom_components.fertility_chart.coordinator import ChartCoordinator
 

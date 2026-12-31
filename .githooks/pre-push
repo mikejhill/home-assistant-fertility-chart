@@ -1,0 +1,5 @@
+#!/bin/sh
+# Stops a push that could publish private data. Turn it on once per clone:
+#   git config core.hooksPath .githooks
+set -eu
+exec uv run --no-project python scripts/check_private_data.py --branches --not --remotes

@@ -19,6 +19,7 @@ DRY = Observation(type="0", frequency="AD")
 class ChartFactory:
     """Build invented charts."""
 
+    # Static: mutmut runs the suite twice in one process, and Hypothesis rejects a new instance.
     @staticmethod
     def days(*observations: Observation) -> dict[date, Observation]:
         """Return consecutive days from START."""
@@ -63,8 +64,10 @@ class TestSummary:
 
         assert (cycle.length, cycle.menses_days) == (2, 0)
 
+    # Static: mutmut runs the suite twice in one process, and Hypothesis rejects a new instance.
+    @staticmethod
     @given(st.sets(st.integers(0, 300), min_size=1), st.sets(st.integers(1, 300)))
-    def test_every_day_lands_in_exactly_one_cycle(self, days: set[int], starts: set[int]) -> None:
+    def test_every_day_lands_in_exactly_one_cycle(days: set[int], starts: set[int]) -> None:
         """Splitting into cycles neither loses nor repeats a day."""
         chart = {START + timedelta(days=n): DRY for n in days}
 

@@ -15,7 +15,7 @@ from homeassistant.components.sensor import (
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from custom_components.fertility_chart.chart.model import DayType
+from custom_components.fertility_chart.chart import DayType
 from custom_components.fertility_chart.coordinator import (
     ChartConfigEntry,
     ChartCoordinator,

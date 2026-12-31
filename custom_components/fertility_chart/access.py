@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from homeassistant.core import HomeAssistant
 
-from custom_components.fertility_chart.chart.exceptions import ChartValidationError
+from custom_components.fertility_chart.chart import ChartValidationError
 from custom_components.fertility_chart.const import DOMAIN
 from custom_components.fertility_chart.coordinator import ChartCoordinator
 
