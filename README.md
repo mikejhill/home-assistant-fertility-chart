@@ -16,16 +16,16 @@ use the current cycle in your automations. Everything stays on your own system.
 > [!WARNING]
 > **Early development, with no release yet.** A trained practitioner has not checked the charting rules. Keep your current chart as the official one.
 >
-> This is a record-keeping tool. It never says whether a day is fertile, and it does not replace
-> instruction from a trained practitioner. It is not affiliated with or endorsed by the owners of the
+> This is a record-keeping tool. Stamps are calculated from what you record, so a missing or wrong
+> entry gives a wrong stamp. It does not replace instruction from a trained practitioner. It is not affiliated with or endorsed by the owners of the
 > Creighton Model FertilityCare™ System.
 
 ## What You Get
 
 - **Daily Entry card:** buttons for every code, one tap for "0, all day", and editing of past days.
-- **Chart card:** each cycle as a row of colored days with its summary. Cycles have no length limit.
-- **Cycle Trends card:** cycle length and days post peak over time, as bars or a table.
-- **Sensors:** cycle day, cycle start, day type, final peak day, days post peak, and logged today.
+- **Chart card:** each cycle as a row of stamped days with its summary. Cycles have no length limit.
+- **Cycle Trends card:** six numbers of every cycle as lines over time, and as a table.
+- **Sensors:** cycle day, cycle start, day type, stamp, final peak day, days post peak, and logged today.
 - **Actions:** `log_day`, `start_cycle`, `remove_cycle_start`, `import_chart`, and `export_chart`.
 - **Events:** `fertility_chart_day_saved` and `fertility_chart_cycle_started`, without chart contents.
 - **Reminder blueprint:** one evening check that stays silent when the day is recorded.
@@ -76,23 +76,23 @@ Home Assistant deletes old history, so the chart does not use it. Each chart has
 
 - A Home Assistant administrator can read any file on the system.
 
-## Day Types
+## Charting Rules
 
-The first matching rule decides a day's type and color.
+Each recorded day gets a stamp: red for bleeding, green for dry, and white for mucus, with a baby on mucus days and on the days of a count after them. The defaults follow the published Creighton Model instructions. You mark Peak and yellow days yourself.
 
-| Order | Rule | Day type |
-| --- | --- | --- |
-| 1 | Peak has `P` | Peak |
-| 2 | Menses has `H`, `M`, `L`, or `B` | Menses |
-| 3 | Peak has `Y1`, `Y2`, or `Y3` | Yellow+ |
-| 4 | Peak has `1`, `2`, or `3` | Peak+ |
-| 5 | Peak has `Y` | Yellow |
-| 6 | Type has `10`, `K`, or `L` | Peak Type |
-| 7 | Type has `6` or `8` | Other Mucus, or Peak Type if you turn on that option |
-| 8 | Type has a digit from `0` to `4` | Normal |
+[Charting Rules](docs/charting-rules.md) gives the source of every rule and lists what the chart does not decide. To change a rule, go to **Settings → Devices & services → Fertility Chart → Configure**:
 
-You mark Peak days yourself; the chart never chooses them. Any text is accepted. Codes that the chart
-does not know are kept as typed and listed under **Check These Entries**.
+| Option | Default |
+| --- | --- |
+| Chart Colors | Stamps |
+| Count 6 and 8 as Peak-Type Mucus | Off |
+| Count After Peak-Type Mucus | On |
+| Count After Three Days of Other Mucus | On |
+| Count After Unusual Bleeding | On |
+| Days in a Count | 3 (up to 7) |
+| Check Records Against the Rules | On |
+
+A change recalculates the whole chart and never alters what you recorded. Any text is accepted: codes that the chart does not know are kept as typed and listed under **Check These Entries**.
 
 ## Import
 

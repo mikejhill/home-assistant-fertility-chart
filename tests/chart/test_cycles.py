@@ -8,11 +8,10 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from custom_components.fertility_chart.chart.cycles import CycleBuilder
-from custom_components.fertility_chart.chart.model import Observation, ReviewItem
-from custom_components.fertility_chart.chart.rules import RuleSet
+from custom_components.fertility_chart.chart.model import Observation, ReviewItem, RuleOptions
 
 START = date(2024, 1, 1)
-BUILDER = CycleBuilder(RuleSet(sticky_is_peak_type=False))
+BUILDER = CycleBuilder(RuleOptions())
 DRY = Observation(type="0", frequency="AD")
 
 

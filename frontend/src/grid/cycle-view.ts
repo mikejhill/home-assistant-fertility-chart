@@ -1,13 +1,14 @@
 /** @file Draws one cycle as a row of colored days with its summary. */
 
-import { DAY_TYPES, Fields } from "../chart/index.ts";
-import type { ChartDay, Cycle } from "../chart/index.ts";
+import { DAY_TYPES, Fields, STAMP_REASONS, STAMPS } from "../chart/index.ts";
+import type { ChartDay, Cycle, Overview } from "../chart/index.ts";
 import type { DateText } from "../shared/dates.ts";
 import { Elements } from "../shared/elements.ts";
 
 const ROWS = [
   "Day",
   "Date",
+  "Stamp",
   "Type",
   "Frequency",
   "Menses",
@@ -20,10 +21,16 @@ const ROWS = [
 /** Draws cycles, and reports which day is pressed. */
 export class CycleView {
   readonly #dates: DateText;
+  readonly #colors: Overview["colors"];
   readonly #select: (date: string) => void;
 
-  constructor(dates: DateText, select: (date: string) => void) {
+  constructor(
+    dates: DateText,
+    colors: Overview["colors"],
+    select: (date: string) => void,
+  ) {
     this.#dates = dates;
+    this.#colors = colors;
     this.#select = select;
   }
 
@@ -73,12 +80,22 @@ export class CycleView {
     );
   }
 
+  /** Return a day's stamp and the rule behind it. */
+  static #stampText({ stamp, stamp_reason: reason }: ChartDay): string {
+    if (stamp === null || reason === null) return "No stamp";
+    return `${STAMPS[stamp].name} stamp (${STAMP_REASONS[reason]})`;
+  }
+
   /** Return one day as a column that can be pressed. */
   #day(day: ChartDay, isSelected: boolean): HTMLElement {
-    const type = day.day_type ?? "none";
+    const stamp = day.stamp ?? "none";
+    const color = this.#colors === "stamps" ? stamp : (day.day_type ?? "none");
     const label = [
       this.#dates.long(day.date),
-      day.day_type === null ? "No day type" : DAY_TYPES[day.day_type],
+      CycleView.#stampText(day),
+      ...(this.#colors === "stamps" || day.day_type === null
+        ? []
+        : [DAY_TYPES[day.day_type]]),
       ...Fields.filled(day),
     ];
     const codes = [
@@ -105,7 +122,12 @@ export class CycleView {
       },
       Elements.styled("span", "muted", String(day.cycle_day)),
       Elements.html("span", {}, this.#dates.short(day.date)),
-      ...codes.map((code) => Elements.styled("span", `code ${type}`, code)),
+      Elements.styled(
+        "span",
+        `code ${stamp}`,
+        stamp.endsWith("_baby") ? "👶" : "",
+      ),
+      ...codes.map((code) => Elements.styled("span", `code ${color}`, code)),
       Elements.html("span", {}, day.notes === "" ? "" : "✎"),
     );
   }

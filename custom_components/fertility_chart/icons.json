@@ -10,6 +10,7 @@
       "cycle_day": { "default": "mdi:calendar-today" },
       "cycle_start": { "default": "mdi:calendar-start" },
       "day_type": { "default": "mdi:palette-swatch" },
+      "stamp": { "default": "mdi:stamper" },
       "final_peak_day": { "default": "mdi:calendar-star" },
       "days_post_peak": { "default": "mdi:calendar-arrow-right" }
     }

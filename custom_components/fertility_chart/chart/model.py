@@ -11,6 +11,7 @@ from custom_components.fertility_chart.chart.exceptions import ChartValidationEr
 
 MAX_CODE_LENGTH: Final = 100
 MAX_NOTES_LENGTH: Final = 4000
+MIN_COUNT_DAYS: Final = 3
 
 
 class DayType(StrEnum):
@@ -24,6 +25,54 @@ class DayType(StrEnum):
     PEAK_TYPE = "peak_type"
     OTHER_MUCUS = "other_mucus"
     NORMAL = "normal"
+
+
+class Stamp(StrEnum):
+    """The stamp of a day. A baby marks mucus, or a day inside a count."""
+
+    RED = "red"
+    GREEN = "green"
+    GREEN_BABY = "green_baby"
+    WHITE_BABY = "white_baby"
+    YELLOW = "yellow"
+    YELLOW_BABY = "yellow_baby"
+
+
+class StampReason(StrEnum):
+    """Why a day has its stamp."""
+
+    FLOW = "flow"
+    OTHER_BLEEDING = "other_bleeding"
+    DRY = "dry"
+    PEAK_DAY = "peak_day"
+    PEAK_TYPE_MUCUS = "peak_type_mucus"
+    OTHER_MUCUS = "other_mucus"
+    MARKED_YELLOW = "marked_yellow"
+    COUNT_PEAK = "count_peak"
+    COUNT_PEAK_TYPE = "count_peak_type"
+    COUNT_MUCUS = "count_mucus"
+    COUNT_BLEEDING = "count_bleeding"
+    COUNT_MARKED = "count_marked"
+
+
+@dataclass(frozen=True, slots=True)
+class DayStamp:
+    """A stamp and the rule that led to it."""
+
+    stamp: Stamp
+    reason: StampReason
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class RuleOptions:
+    """The rules that a user can change. Every default is the published rule."""
+
+    sticky_is_peak_type: bool = False
+    count_after_peak_type: bool = True
+    count_after_mucus: bool = True
+    count_after_bleeding: bool = True
+    count_days: int = MIN_COUNT_DAYS
+    check_records: bool = True
 
 
 @dataclass(frozen=True, slots=True)
@@ -71,6 +120,7 @@ class ChartDay:
     cycle_day: int
     observation: Observation
     day_type: DayType | None
+    stamp: DayStamp | None
 
 
 @dataclass(frozen=True, slots=True)

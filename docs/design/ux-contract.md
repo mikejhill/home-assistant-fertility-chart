@@ -19,11 +19,15 @@ Card tests are in `frontend/tests/`, and the others in `tests/ha/`.
 | UX-11 | Removing the integration keeps the data, and adding it again opens the same chart. | P1 | `test_init.py`: test_removing_and_adding_the_chart_keeps_the_data |
 | UX-12 | Diagnostics contain no chart contents. | P4 | `test_init.py`: test_diagnostics_have_no_chart_contents |
 | UX-13 | People who were not given access cannot open the chart. | P4 | `test_services.py`: test_other_users_are_refused |
+| UX-14 | Every stamp names the rule behind it, and a record that cannot be read gets none. | P3 | `grid-card.test.ts`: shows a cycle's summary and colored days; shows no stamp for a code it cannot read |
+| UX-15 | The trends chart shows six numbers of each cycle over time, and any line can be hidden. | P5 | `trends-card.test.ts`: draws the six numbers of each cycle as lines; hides and shows a line |
+| UX-16 | A changed rule recalculates the chart and keeps every record. | P2 | `test_config_flow.py`: test_options_change_the_rules |
 
 ## Visual Design
 
 - **Theme:** Home Assistant's own colors and controls, in its light and dark themes.
 - **Day colors:** a color never stands alone. The day's label and the legend name it.
+- **Trend lines:** the six colors were checked for color-blind readers in both themes; the buttons and the table name every line.
 - **Text:** Title Case for labels and buttons, sentence case for messages.
 - **Dates and times:** the format, language, and 12- or 24-hour clock from the user's Home Assistant profile.
 - **Touch:** every control works on a phone without hovering.
