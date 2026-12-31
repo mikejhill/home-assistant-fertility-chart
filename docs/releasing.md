@@ -10,7 +10,7 @@
 1. Merge changes into `main` with Conventional Commit titles. `feat`, `fix`, `perf`, `revert`, and breaking changes (`!`) cut a release.
 2. The Release workflow opens or updates `chore: release X.Y.Z`, which sets every version and writes `CHANGELOG.md`.
 3. Merging that pull request creates the tag `vX.Y.Z` and a draft release.
-4. The tag starts the workflow again. It runs every check on that commit, attests and attaches `fertility_chart.zip`, and publishes the release.
+4. The tag starts the workflow again. It waits for `main`'s CI run on that commit, stops unless it passed, builds, attests and attaches `fertility_chart.zip`, and publishes the release.
 
 ## Setup
 
@@ -30,7 +30,7 @@
 
 ## Recovery
 
-If a tag run fails because of an outage, re-run its failed jobs. If its files have expired, start it again for the same tag:
+If a tag run fails because of an outage, re-run its failed jobs. If it stopped because CI failed, re-run CI's failed jobs first; if the commit has no CI run, start one with `gh workflow run ci.yml --ref vX.Y.Z`. If its files have expired, start it again for the same tag:
 
 ```sh
 gh workflow run release.yml --ref vX.Y.Z
