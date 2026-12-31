@@ -1,0 +1,183 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Create a Chart",
+        "description": "The chart is stored on this system in the fertility_chart folder of your configuration. If a chart with this name is already in that folder, it is opened again.",
+        "data": {
+          "name": "Name"
+        },
+        "data_description": {
+          "name": "Shown on the chart's device. It also names the chart's file, which does not change later."
+        }
+      }
+    },
+    "error": {
+      "invalid_name": "Enter a name with at least one letter or number."
+    },
+    "abort": {
+      "already_configured": "A chart with this name is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Chart Options",
+        "data": {
+          "sticky_is_peak_type": "Count 6 and 8 as Peak-type Mucus",
+          "allowed_users": "People Who Can Open the Chart"
+        },
+        "data_description": {
+          "sticky_is_peak_type": "Changes day types for the whole chart, past days included. Recorded observations do not change.",
+          "allowed_users": "Limits the cards and actions. Leave empty to allow everyone. Sensors stay visible to every user of this Home Assistant."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "logged_today": {
+        "name": "Logged Today",
+        "state": {
+          "on": "Logged",
+          "off": "Not logged"
+        }
+      }
+    },
+    "sensor": {
+      "cycle_day": {
+        "name": "Cycle Day"
+      },
+      "cycle_start": {
+        "name": "Cycle Start"
+      },
+      "day_type": {
+        "name": "Day Type",
+        "state": {
+          "peak": "Peak",
+          "menses": "Menses",
+          "yellow_plus": "Yellow+",
+          "peak_plus": "Peak+",
+          "yellow": "Yellow",
+          "peak_type": "Peak Type",
+          "other_mucus": "Other Mucus",
+          "normal": "Normal"
+        }
+      },
+      "final_peak_day": {
+        "name": "Final Peak Day"
+      },
+      "days_post_peak": {
+        "name": "Days Post Peak"
+      }
+    }
+  },
+  "services": {
+    "log_day": {
+      "name": "Log Day",
+      "description": "Records observations for a day. Fields that are left out keep their recorded value; an empty field is cleared.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Chart",
+          "description": "The chart to use. Needed only when there is more than one."
+        },
+        "date": {
+          "name": "Date",
+          "description": "The day to record. Today when left out."
+        },
+        "type": {
+          "name": "Type",
+          "description": "The mucus code, such as 0 or 10KL."
+        },
+        "frequency": {
+          "name": "Frequency",
+          "description": "How often it was seen, such as x1 or AD."
+        },
+        "menses": {
+          "name": "Menses",
+          "description": "The flow code, such as H, M, L, VL, or B."
+        },
+        "pain": {
+          "name": "Abdominal Pain",
+          "description": "The pain code, such as RAP or LAP."
+        },
+        "intercourse": {
+          "name": "Intercourse",
+          "description": "The intercourse code, such as I."
+        },
+        "peak": {
+          "name": "Peak",
+          "description": "P for Peak, 1 to 3 for the days after it, or Y for yellow."
+        },
+        "notes": {
+          "name": "Notes",
+          "description": "Any text."
+        }
+      }
+    },
+    "start_cycle": {
+      "name": "Start Cycle",
+      "description": "Begins a new cycle.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Chart",
+          "description": "The chart to use. Needed only when there is more than one."
+        },
+        "date": {
+          "name": "Date",
+          "description": "The first day of the cycle. Today when left out."
+        }
+      }
+    },
+    "remove_cycle_start": {
+      "name": "Remove Cycle Start",
+      "description": "Joins a cycle to the one before it. Every recorded day is kept.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Chart",
+          "description": "The chart to use. Needed only when there is more than one."
+        },
+        "date": {
+          "name": "Date",
+          "description": "The start date of the cycle to join."
+        }
+      }
+    },
+    "import_chart": {
+      "name": "Import Chart",
+      "description": "Adds days from a CSV file in the fertility_chart/import folder of your configuration. If any row is wrong, nothing is saved.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Chart",
+          "description": "The chart to use. Needed only when there is more than one."
+        },
+        "filename": {
+          "name": "File Name",
+          "description": "The name of the file in the import folder."
+        },
+        "overwrite": {
+          "name": "Replace Different Days",
+          "description": "Saves the file's version of days that are already recorded differently. Earlier versions stay in the history."
+        }
+      }
+    },
+    "export_chart": {
+      "name": "Export Chart",
+      "description": "Writes a CSV file and a JSON file with every saved version to the fertility_chart/export folder of your configuration.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Chart",
+          "description": "The chart to use. Needed only when there is more than one."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_request": {
+      "message": "The chart was not changed: {error}."
+    },
+    "storage_failed": {
+      "message": "The chart database cannot be used: {error}."
+    }
+  }
+}

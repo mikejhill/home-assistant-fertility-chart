@@ -1,0 +1,46 @@
+log_day:
+  fields:
+    config_entry_id: &entry
+      selector:
+        config_entry:
+          integration: fertility_chart
+    date: &date
+      selector:
+        date:
+    type: &text
+      selector:
+        text:
+    frequency: *text
+    menses: *text
+    pain: *text
+    intercourse: *text
+    peak: *text
+    notes:
+      selector:
+        text:
+          multiline: true
+start_cycle:
+  fields:
+    config_entry_id: *entry
+    date: *date
+remove_cycle_start:
+  fields:
+    config_entry_id: *entry
+    date:
+      required: true
+      selector:
+        date:
+import_chart:
+  fields:
+    config_entry_id: *entry
+    filename:
+      required: true
+      selector:
+        text:
+    overwrite:
+      default: false
+      selector:
+        boolean:
+export_chart:
+  fields:
+    config_entry_id: *entry

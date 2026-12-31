@@ -1,0 +1,98 @@
+# Fertility Chart for Home Assistant
+
+A private, permanent fertility chart inside [Home Assistant](https://www.home-assistant.io/). Record
+daily observations with the codes used in Creighton-style charting, see every cycle in color, and
+use the current cycle in your automations. Everything stays on your own system.
+
+> [!IMPORTANT]
+> This is a record-keeping tool. It never says whether a day is fertile, and it does not replace
+> instruction from a trained practitioner. It is not affiliated with or endorsed by the owners of the
+> Creighton Model FertilityCare™ System.
+
+## What You Get
+
+- **Daily Entry card:** buttons for every code, one tap for "0, all day", and editing of past days.
+- **Chart card:** each cycle as a row of colored days with its summary. Cycles have no length limit.
+- **Cycle Trends card:** cycle length and days post peak over time, as bars or a table.
+- **Sensors:** cycle day, cycle start, day type, final peak day, days post peak, and logged today.
+- **Actions:** `log_day`, `start_cycle`, `remove_cycle_start`, `import_chart`, and `export_chart`.
+- **Events:** `fertility_chart_day_saved` and `fertility_chart_cycle_started`, without chart contents.
+- **Reminder blueprint:** one evening check that stays silent when the day is recorded.
+
+## Install
+
+Requires Home Assistant 2026.10 or newer.
+
+1. Copy `custom_components/fertility_chart` into the `custom_components` folder of your configuration.
+2. Restart Home Assistant.
+3. Go to **Settings → Devices & services → Add integration → Fertility Chart** and name the chart.
+4. Add the three cards to a dashboard; search for "Fertility Chart" in the card picker.
+5. Start your first cycle on the Daily Entry card.
+
+## Your Data
+
+Home Assistant deletes old history, so the chart does not use it. Each chart has its own database.
+
+| File in `<config>/fertility_chart/` | Purpose |
+| --- | --- |
+| `<name>.db` | The chart: every version of every day |
+| `<name>.csv` | A readable copy, refreshed after each save |
+| `<name>.snapshot.db` | A consistent copy, refreshed before each Home Assistant backup |
+| `export/` | Files written by `export_chart` |
+| `import/` | Place CSV files here for `import_chart` |
+
+- **Nothing is deleted.** An edit adds a version. The database itself refuses to change or delete rows.
+- **Removing the integration keeps the files.** Add a chart with the same name to open it again.
+- **A lost or damaged database stops the chart with an error.** An empty chart never takes its place.
+- **Backups are your part.** Home Assistant backups include these files. Keep at least one copy
+  outside your home, and test a restore. See [Storage and Recovery](docs/storage.md).
+
+## Privacy
+
+- **Options → People Who Can Open the Chart** limits the cards and actions to the users you choose.
+- Sensors are visible to every user of your Home Assistant, because it cannot hide entities. Notes and
+  intercourse entries are never put in a sensor.
+- Home Assistant records sensor history for a few days. To prevent that, add this to
+  `configuration.yaml`, with the names of your entities:
+
+  ```yaml
+  recorder:
+    exclude:
+      entity_globs:
+        - sensor.fertility_chart_*
+        - binary_sensor.fertility_chart_*
+  ```
+
+- A Home Assistant administrator can read any file on the system.
+
+## Day Types
+
+The first matching rule decides a day's type and color.
+
+| Order | Rule | Day type |
+| --- | --- | --- |
+| 1 | Peak has `P` | Peak |
+| 2 | Menses has `H`, `M`, `L`, or `B` | Menses |
+| 3 | Peak has `Y1`, `Y2`, or `Y3` | Yellow+ |
+| 4 | Peak has `1`, `2`, or `3` | Peak+ |
+| 5 | Peak has `Y` | Yellow |
+| 6 | Type has `10`, `K`, or `L` | Peak Type |
+| 7 | Type has `6` or `8` | Other Mucus, or Peak Type if you turn on that option |
+| 8 | Type has a digit from `0` to `4` | Normal |
+
+You mark Peak days yourself; the chart never chooses them. Any text is accepted. Codes that the chart
+does not know are kept as typed and listed under **Check These Entries**.
+
+## Import
+
+`import_chart` reads a CSV file with these columns. If any row is wrong, nothing is saved.
+
+```csv
+date,cycle_start,type,frequency,menses,pain,intercourse,peak,notes
+2024-01-01,2024-01-01,,,H,,,,
+2024-01-02,2024-01-01,0,AD,,,,,A note
+```
+
+## Develop
+
+Run `uv sync`, then `uv run poe check`. See [CONTRIBUTING.md](CONTRIBUTING.md).

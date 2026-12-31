@@ -1,0 +1,15 @@
+{
+  "domain": "fertility_chart",
+  "name": "Fertility Chart",
+  "after_dependencies": ["backup", "recorder"],
+  "codeowners": ["@mikejhill"],
+  "config_flow": true,
+  "dependencies": ["frontend", "http", "websocket_api"],
+  "documentation": "https://github.com/mikejhill/home-assistant-fertility-chart",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/mikejhill/home-assistant-fertility-chart/issues",
+  "loggers": ["custom_components.fertility_chart"],
+  "requirements": [],
+  "version": "0.1.0"
+}
