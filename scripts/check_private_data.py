@@ -19,7 +19,7 @@ IMAGE_FOLDERS: Final = ("custom_components/fertility_chart/brand/", "docs/brand/
 GENERATED: Final = frozenset({"uv.lock", "frontend/pnpm-lock.yaml"})
 PATTERNS: Final = {
     "an email address": re.compile(
-        r"\b[\w.+-]+@(?!users\.noreply\.github\.com\b|anthropic\.com\b)"
+        r"\b(?!(?:noreply|support)@github\.com\b|noreply@)[\w.+-]+@(?!users\.noreply\.github\.com\b)"
         r"[\w-]+(?:\.[\w-]+)*\.(?:com|net|org|edu|gov|io|me|dev|us|uk|de)\b",
         re.IGNORECASE,
     ),
