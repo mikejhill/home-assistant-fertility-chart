@@ -1,2 +1,7 @@
 allowBuilds:
   esbuild: false
+# Stryker, a development tool, still asks for versions with known vulnerabilities.
+# Remove each line once Stryker allows the fixed version.
+overrides:
+  "minimatch@<11.0.8": ^11.0.8
+  "qs@<6.16.1": ^6.16.1
