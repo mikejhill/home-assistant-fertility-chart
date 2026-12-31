@@ -9,3 +9,4 @@ All records are `proposed` until the owner accepts them.
 | [0001](0001-store-charts-in-an-append-only-database.md) | Store charts in an append-only SQLite database |
 | [0002](0002-keep-the-chart-package-independent-of-home-assistant.md) | Keep the chart package independent of Home Assistant |
 | [0003](0003-commit-the-built-card-bundle.md) | Write the cards in TypeScript and commit the bundle |
+| [0004](0004-calculate-stamps-from-published-rules.md) | Calculate stamps from the published rules |

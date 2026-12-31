@@ -8,6 +8,9 @@ from typing import Final
 
 from custom_components.fertility_chart.chart.model import DayType, Observation
 
+PEAK_TYPE: Final = re.compile(r"10|K|L")
+PEAK_TYPE_WITH_STICKY: Final = re.compile(r"6|8|10|K|L")
+
 _RECOGNIZED: Final[dict[str, re.Pattern[str]]] = {
     "type": re.compile(r"(0|2W?|4|6|8|10(DL|SL|WL)?)[BCGKLPRY]*"),
     "frequency": re.compile(r"x[123]|AD"),
@@ -32,14 +35,17 @@ class RuleSet:
 
     def __init__(self, *, sticky_is_peak_type: bool) -> None:
         """Choose whether 6 (sticky) and 8 (tacky) mucus count as peak-type."""
-        peak_type = r"6|8|10|K|L" if sticky_is_peak_type else r"10|K|L"
         self._rules: tuple[DayRule, ...] = (
             DayRule("peak", re.compile(r"P"), DayType.PEAK),
             DayRule("menses", re.compile(r"[HMLB]"), DayType.MENSES),
             DayRule("peak", re.compile(r"Y[1-3]"), DayType.YELLOW_PLUS),
             DayRule("peak", re.compile(r"[1-3]"), DayType.PEAK_PLUS),
             DayRule("peak", re.compile(r"Y"), DayType.YELLOW),
-            DayRule("type", re.compile(peak_type), DayType.PEAK_TYPE),
+            DayRule(
+                "type",
+                PEAK_TYPE_WITH_STICKY if sticky_is_peak_type else PEAK_TYPE,
+                DayType.PEAK_TYPE,
+            ),
             DayRule("type", re.compile(r"6|8"), DayType.OTHER_MUCUS),
             DayRule("type", re.compile(r"[0-4]"), DayType.NORMAL),
         )

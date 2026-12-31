@@ -56,6 +56,8 @@ class ChartJson:
                 "date": d.day.isoformat(),
                 "cycle_day": d.cycle_day,
                 "day_type": d.day_type,
+                "stamp": d.stamp.stamp if d.stamp else None,
+                "stamp_reason": d.stamp.reason if d.stamp else None,
                 **d.observation.as_dict(),
             }
             for d in cycle.days
@@ -73,6 +75,7 @@ class ChartCommands:
         return {
             "entry_id": chart.config_entry.entry_id,
             "title": chart.config_entry.title,
+            "colors": chart.colors,
             "today": state.today.isoformat(),
             "cycles": [ChartJson.summary(cycle) for cycle in reversed(state.cycles)],
             "review": [

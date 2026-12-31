@@ -24,13 +24,26 @@
       "init": {
         "title": "Chart Options",
         "data": {
-          "sticky_is_peak_type": "Count 6 and 8 as Peak-type Mucus",
+          "colors": "Chart Colors",
+          "sticky_is_peak_type": "Count 6 and 8 as Peak-Type Mucus",
+          "count_after_peak_type": "Count After Peak-Type Mucus",
+          "count_after_mucus": "Count After Three Days of Other Mucus",
+          "count_after_bleeding": "Count After Unusual Bleeding",
+          "check_records": "Check Records Against the Rules",
+          "count_days": "Days in a Count",
           "allowed_users": "People Who Can Open the Chart"
         },
         "data_description": {
-          "sticky_is_peak_type": "Changes day types for the whole chart, past days included. Recorded observations do not change.",
+          "colors": "Stamps are red, green, white, and yellow, with a baby on mucus and counted days. Day types color the days by the codes in the Peak, Menses, and Type fields.",
+          "sticky_is_peak_type": "Published rule: off. Only clear, stretchy, or lubricative mucus is peak-type.",
+          "count_after_peak_type": "Published rule: on. Each day of peak-type mucus starts a count.",
+          "count_after_mucus": "Published rule: on. Three or more days in a row of other mucus before Peak start a count.",
+          "count_after_bleeding": "Published rule: on. Bleeding outside the flow that begins the cycle starts a count.",
+          "check_records": "Lists light bleeding days without a mucus record, and Peak days without peak-type mucus.",
+          "count_days": "Published rule: 3. A count cannot be shorter. The count after Peak is always on.",
           "allowed_users": "Limits the cards and actions. Leave empty to allow everyone. Sensors stay visible to every user of this Home Assistant."
-        }
+        },
+        "description": "The defaults follow the published Creighton Model charting rules. A change recalculates the whole chart, past days included. What you recorded never changes. Follow your practitioner when their instructions differ."
       }
     }
   },
@@ -62,6 +75,17 @@
           "peak_type": "Peak Type",
           "other_mucus": "Other Mucus",
           "normal": "Normal"
+        }
+      },
+      "stamp": {
+        "name": "Stamp",
+        "state": {
+          "red": "Red",
+          "green": "Green",
+          "green_baby": "Green Baby",
+          "white_baby": "White Baby",
+          "yellow": "Yellow",
+          "yellow_baby": "Yellow Baby"
         }
       },
       "final_peak_day": {
@@ -178,6 +202,14 @@
     },
     "storage_failed": {
       "message": "The chart database cannot be used: {error}."
+    }
+  },
+  "selector": {
+    "colors": {
+      "options": {
+        "stamps": "Stamps",
+        "day_types": "Day Types"
+      }
     }
   }
 }

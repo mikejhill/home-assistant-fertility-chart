@@ -2,7 +2,7 @@
 
 export { ChartClient } from "./chart-client.ts";
 export { CodeText } from "./code-text.ts";
-export { DAY_TYPES, FIELDS, Fields } from "./fields.ts";
+export { DAY_TYPES, FIELDS, Fields, STAMP_REASONS, STAMPS } from "./fields.ts";
 export type { CodeField } from "./fields.ts";
 export type {
   ChartDay,

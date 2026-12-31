@@ -32,6 +32,8 @@ updates:
       # The Home Assistant test harness pins exact versions of both, so they move with it.
       - dependency-name: pytest
       - dependency-name: pytest-asyncio
+      # Each Home Assistant release works with one exact version of its frontend.
+      - dependency-name: home-assistant-frontend
     cooldown:
       default-days: 7
 
@@ -49,5 +51,12 @@ updates:
       dev-tools:
         dependency-type: development
         update-types: [minor, patch]
+    ignore:
+      # The types follow the Node version in package.json, and the linter sets the newest TypeScript.
+      # Raise both by hand.
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
     cooldown:
       default-days: 7

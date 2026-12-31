@@ -10,7 +10,14 @@ from typing import Final
 
 import yaml
 
-from custom_components.fertility_chart.chart import DayType, Observation
+from custom_components.fertility_chart.chart import DayType, Observation, Stamp, StampReason
+from custom_components.fertility_chart.const import (
+    COLORS,
+    CONF_ALLOWED_USERS,
+    CONF_COLORS,
+    CONF_COUNT_DAYS,
+    RULE_SWITCHES,
+)
 from custom_components.fertility_chart.sensor import SENSORS
 from custom_components.fertility_chart.services import ACTIONS
 
@@ -39,6 +46,16 @@ class TestMetadata:
         assert {s.key for s in SENSORS} == set(strings["entity"]["sensor"])
         assert {s.key for s in SENSORS} == set(icons["entity"]["sensor"])
         assert set(strings["entity"]["sensor"]["day_type"]["state"]) == set(DayType)
+        assert set(strings["entity"]["sensor"]["stamp"]["state"]) == set(Stamp)
+
+    def test_every_option_is_described(self) -> None:
+        """No option is without a label, an explanation, or a name for each choice."""
+        strings = json.loads((INTEGRATION / "strings.json").read_text(encoding="utf-8"))
+        form = strings["options"]["step"]["init"]
+        options = {CONF_COLORS, *RULE_SWITCHES, CONF_COUNT_DAYS, CONF_ALLOWED_USERS}
+
+        assert set(form["data"]) == set(form["data_description"]) == options
+        assert set(strings["selector"][CONF_COLORS]["options"]) == set(COLORS)
 
     def test_versions_match(self) -> None:
         """The card's cache key changes with every release."""
@@ -50,10 +67,11 @@ class TestMetadata:
     def test_card_knows_every_field_and_day_type(self) -> None:
         """The cards check the same names, in the same order, as the Python code."""
         source = (ROOT / "frontend" / "src" / "chart" / "models.ts").read_text(encoding="utf-8")
-        day_types = re.search(r"dayType = z\.enum\(\[(.*?)\]\)", source, re.DOTALL)
         fields = re.search(r"observation = z\.object\(\{(.*?)\}\)", source, re.DOTALL)
 
-        assert day_types is not None
+        for name, expected in (("dayType", DayType), ("stamp", Stamp), ("reason", StampReason)):
+            values = re.search(rf"{name} = z\.enum\(\[(.*?)\]\)", source, re.DOTALL)
+            assert values is not None, name
+            assert re.findall(r'"(\w+)"', values.group(1)) == list(expected)
         assert fields is not None
-        assert re.findall(r'"(\w+)"', day_types.group(1)) == list(DayType)
         assert re.findall(r"(\w+): z\.", fields.group(1)) == list(Observation.field_names())

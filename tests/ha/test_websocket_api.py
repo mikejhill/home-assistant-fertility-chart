@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from datetime import date
 
 from homeassistant.core import HomeAssistant
@@ -50,7 +51,9 @@ class TestCommands:
                 "days_post_peak": 0,
             }
         ]
+        assert overview["colors"] == "stamps"
         assert page["total"] == 1
+        assert '"stamp": "white_baby", "stamp_reason": "peak_day"' in json.dumps(page)
         assert day["observation"] == chart.observation(date(2024, 1, 20)).as_dict()
 
     async def test_errors_and_access(

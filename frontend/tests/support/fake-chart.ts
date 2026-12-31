@@ -51,6 +51,8 @@ export class ChartData {
       date,
       cycle_day: 1,
       day_type: "normal",
+      stamp: "green",
+      stamp_reason: "dry",
       ...ChartData.fields(),
       ...values,
     };
@@ -64,6 +66,7 @@ export class FakeChart {
   today = "2024-01-20";
   cycles: Cycle[] = [];
   review: Overview["review"] = [];
+  colors: Overview["colors"] = "stamps";
   failure: Error | null = null;
   unsubscribed = 0;
   #listener: (() => void) | null = null;
@@ -114,6 +117,7 @@ export class FakeChart {
           entry_id: "entry",
           title: "Test Chart",
           today: this.today,
+          colors: this.colors,
           cycles: this.cycles,
           review: this.review,
         };

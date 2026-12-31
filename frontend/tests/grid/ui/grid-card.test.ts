@@ -17,12 +17,19 @@ describe("Chart card", () => {
         final_peak_day: null,
         days_post_peak: null,
         days: [
-          ChartData.day("2024-01-10", { menses: "H", day_type: "menses" }),
+          ChartData.day("2024-01-10", {
+            menses: "H",
+            stamp: "red",
+            stamp_reason: "flow",
+            day_type: "menses",
+          }),
           ChartData.day("2024-01-11", {
             cycle_day: 2,
             type: "10KL",
             frequency: "x1",
             day_type: "peak_type",
+            stamp: "white_baby",
+            stamp_reason: "peak_type_mucus",
             notes: "An invented note",
           }),
         ],
@@ -37,7 +44,7 @@ describe("Chart card", () => {
   const open = async (): Promise<CardPage> =>
     CardPage.open("fertility-chart-grid", chart);
   const secondDay =
-    "Thu, Jan 11, 2024, Peak Type, Type 10KL, Frequency x1, Notes An invented note";
+    "Thu, Jan 11, 2024, White Baby stamp (peak-type mucus), Type 10KL, Frequency x1, Notes An invented note";
 
   it("shows a cycle's summary and colored days", async () => {
     const page = await open();
@@ -50,10 +57,39 @@ describe("Chart card", () => {
       "Final Peak Day: –",
       "Days Post Peak: –",
     ]);
-    expect(page.button(secondDay).textContent).toBe("21/1110KLx1✎");
+    expect(page.button(secondDay).textContent).toBe("21/11👶10KLx1✎");
     expect(
-      page.button(secondDay).querySelectorAll(".code.peak_type"),
-    ).toHaveLength(6);
+      page.button(secondDay).querySelectorAll(".code.white_baby"),
+    ).toHaveLength(7);
+  });
+
+  it("can color the days by day type and still shows the stamp", async () => {
+    chart.colors = "day_types";
+
+    const page = await open();
+
+    const day = page.button(secondDay.replace("), Type", "), Peak Type, Type"));
+    expect(day.querySelectorAll(".code.peak_type")).toHaveLength(6);
+    expect(day.querySelectorAll(".code.white_baby")).toHaveLength(1);
+    expect(page.root.querySelectorAll(".legend")).toHaveLength(2);
+  });
+
+  it("shows no stamp for a code it cannot read", async () => {
+    chart.cycles = [
+      ChartData.cycle("2024-01-10", {
+        days: [
+          ChartData.day("2024-01-10", {
+            type: "00",
+            stamp: null,
+            stamp_reason: null,
+          }),
+        ],
+      }),
+    ];
+
+    expect(
+      (await open()).buttons("Wed, Jan 10, 2024, No stamp, Type 00"),
+    ).toHaveLength(1);
   });
 
   it("explains an empty chart", async () => {
@@ -91,7 +127,9 @@ describe("Chart card", () => {
     await page.press(secondDay);
     page.type("Notes", "draft");
 
-    await page.press("Wed, Jan 10, 2024, Menses, Menses H");
+    await page.press(
+      "Wed, Jan 10, 2024, Red stamp (flow that begins the cycle), Menses H",
+    );
 
     expect(page.input("Notes").value).toBe("draft");
   });
@@ -116,14 +154,18 @@ describe("Chart card", () => {
     chart.review = [
       { date: "2024-01-12", field: "missing", value: "" },
       { date: "2024-01-11", field: "menses", value: "odd" },
+      { date: "2024-01-10", field: "no_mucus_record", value: "" },
+      { date: "2024-01-09", field: "peak_without_mucus", value: "" },
     ];
 
     const page = await open();
 
-    expect(page.text).toContain("Check These Entries (2)");
+    expect(page.text).toContain("Check These Entries (4)");
     expect(page.text).toContain(
       "Fri, Jan 12, 2024: nothing recorded from this day until the next entry",
     );
     expect(page.text).toContain("Thu, Jan 11, 2024: Menses “odd”");
+    expect(page.text).toContain("light bleeding without a mucus record");
+    expect(page.text).toContain("marked Peak without peak-type mucus");
   });
 });

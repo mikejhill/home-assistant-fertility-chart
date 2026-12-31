@@ -3,7 +3,8 @@
 import { ChartCard } from "../card/index.ts";
 import type { CycleSummary } from "../chart/index.ts";
 import { Elements } from "../shared/elements.ts";
-import { BarChart } from "./bar-chart.ts";
+import { LineChart } from "./line-chart.ts";
+import type { Series } from "./line-chart.ts";
 
 const RANGES = [
   [12, "Last 12"],
@@ -11,27 +12,22 @@ const RANGES = [
   [Infinity, "All"],
 ] as const;
 
-const KEYS = [
-  ["before", "Through Final Peak Day"],
-  ["after", "Days Post Peak"],
-  ["whole", "No Peak Recorded"],
-] as const;
+/** The lines, in the order of the colors that were checked to be told apart. */
+const SERIES: readonly Series[] = [
+  { key: "length", label: "Cycle Length" },
+  { key: "menses_days", label: "Menses Days" },
+  { key: "intercourse_count", label: "Intercourse" },
+  { key: "peak_days", label: "Peak Days" },
+  { key: "final_peak_day", label: "Final Peak Day" },
+  { key: "days_post_peak", label: "Days Post Peak" },
+];
 
-const COLUMNS = [
-  "Start",
-  "Days",
-  "Menses Days",
-  "Intercourse",
-  "Peak Days",
-  "Final Peak Day",
-  "Days Post Peak",
-] as const;
-
-/** Shows recent cycles as bars and as a table. */
+/** Shows recent cycles as lines and as a table. */
 export class TrendsCard extends ChartCard {
   protected readonly defaultTitle = "Cycle Trends";
   #cycles: readonly CycleSummary[] = [];
   #count: number = RANGES[0][0];
+  readonly #hidden = new Set<Series["key"]>();
 
   /** Load the cycle summaries. */
   protected override async load(): Promise<void> {
@@ -51,8 +47,7 @@ export class TrendsCard extends ChartCard {
       ...(shown.length === 0
         ? [Elements.html("p", {}, "No cycles yet")]
         : this.#plot(shown)),
-      TrendsCard.#legend(),
-      ...(shown.length === 0 ? [] : [this.#table(shown)]),
+      ...(shown.length === 0 ? [] : [this.#legend(), this.#table(shown)]),
     );
     const scroll = this.body.querySelector(".scroll");
     if (scroll !== null) scroll.scrollLeft = scroll.scrollWidth;
@@ -76,42 +71,50 @@ export class TrendsCard extends ChartCard {
     );
   }
 
-  /** Return the bars and the text about the chosen one. */
+  /** Return the lines and the text about the chosen cycle. */
   #plot(shown: readonly CycleSummary[]): readonly HTMLElement[] {
-    const tip = Elements.styled("p", "tip small", "Select a bar for details");
-    tip.ariaLive = "polite";
-    const chart = new BarChart(
-      this.dates,
-      (cycle) => this.#describe(cycle),
-      (description) => {
-        tip.textContent = description;
-      },
+    const series = SERIES.filter(({ key }) => !this.#hidden.has(key));
+    const tip = Elements.styled(
+      "p",
+      "tip small",
+      "Point at a cycle for its numbers",
     );
-    return [tip, chart.render(shown.toReversed())];
+    tip.ariaLive = "polite";
+    const chart = new LineChart(this.dates, shown.toReversed(), (cycle) => {
+      tip.textContent = this.#describe(cycle, series);
+    });
+    return [chart.render(series), tip];
   }
 
-  /** Return a cycle's numbers as a sentence. */
-  #describe(cycle: CycleSummary): string {
-    const parts = [
-      `${this.dates.long(cycle.start)}: ${String(cycle.length)} days`,
-    ];
-    if (cycle.final_peak_day !== null)
-      parts.push(
-        `final peak day ${String(cycle.final_peak_day)}`,
-        `${String(cycle.days_post_peak)} days post peak`,
-      );
-    if (cycle === this.#cycles[0]) parts.push("still in progress");
-    return parts.join(", ");
+  /** Return a cycle's shown numbers as a sentence. */
+  #describe(cycle: CycleSummary, series: readonly Series[]): string {
+    const numbers = series.map(
+      ({ key, label }) => `${label} ${String(cycle[key] ?? "–")}`,
+    );
+    const open = cycle === this.#cycles[0] ? ["still in progress"] : [];
+    return `${this.dates.long(cycle.start)}: ${[...numbers, ...open].join(", ")}`;
   }
 
-  /** Return the meaning of every color. */
-  static #legend(): HTMLElement {
+  /** Return a button for every line that shows or hides it. */
+  #legend(): HTMLElement {
     return Elements.styled(
       "div",
-      "row small keys",
-      ...KEYS.map(([key, label]) =>
-        Elements.html("span", {}, Elements.styled("span", `key ${key}`), label),
-      ),
+      "row small",
+      ...SERIES.map(({ key, label }) => {
+        const button = Elements.button(
+          label,
+          () => {
+            if (!this.#hidden.delete(key)) this.#hidden.add(key);
+            this.#render();
+          },
+          {
+            properties: { className: `series ${key}` },
+            attributes: { "aria-pressed": String(!this.#hidden.has(key)) },
+          },
+        );
+        button.prepend(Elements.styled("span", "swatch"));
+        return button;
+      }),
     );
   }
 
@@ -136,7 +139,7 @@ export class TrendsCard extends ChartCard {
         Elements.html(
           "table",
           {},
-          row("th", COLUMNS),
+          row("th", ["Start", ...SERIES.map(({ label }) => label)]),
           ...shown.map((cycle) =>
             row("td", [
               this.dates.format(cycle.start, {
@@ -144,12 +147,7 @@ export class TrendsCard extends ChartCard {
                 month: "short",
                 day: "numeric",
               }),
-              cycle.length,
-              cycle.menses_days,
-              cycle.intercourse_count,
-              cycle.peak_days,
-              cycle.final_peak_day,
-              cycle.days_post_peak,
+              ...SERIES.map(({ key }) => cycle[key]),
             ]),
           ),
         ),

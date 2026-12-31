@@ -1,6 +1,6 @@
 /** @file The recorded fields and day types: their order, names, and codes. */
 
-import type { DayType, FieldName } from "./models.ts";
+import type { DayType, FieldName, Stamp, StampReason } from "./models.ts";
 
 /** A field that is filled in with codes. */
 export interface CodeField {
@@ -68,6 +68,34 @@ export const DAY_TYPES: Readonly<Record<DayType, string>> = {
   peak_type: "Peak Type",
   other_mucus: "Other Mucus",
   normal: "Normal",
+};
+
+/** Every stamp's name and what it stands for. */
+export const STAMPS: Readonly<
+  Record<Stamp, { readonly name: string; readonly meaning: string }>
+> = {
+  red: { name: "Red", meaning: "Bleeding" },
+  green: { name: "Green", meaning: "Dry" },
+  green_baby: { name: "Green Baby", meaning: "Dry, in a Count" },
+  white_baby: { name: "White Baby", meaning: "Mucus" },
+  yellow: { name: "Yellow", meaning: "Marked Y" },
+  yellow_baby: { name: "Yellow Baby", meaning: "Marked Y, in a Count" },
+};
+
+/** The rule behind a stamp, in words. */
+export const STAMP_REASONS: Readonly<Record<StampReason, string>> = {
+  flow: "flow that begins the cycle",
+  other_bleeding: "bleeding outside the flow, which starts a count",
+  dry: "dry",
+  peak_day: "marked Peak, which starts a count",
+  peak_type_mucus: "peak-type mucus",
+  other_mucus: "other mucus",
+  marked_yellow: "marked yellow",
+  count_peak: "in the count after Peak",
+  count_peak_type: "in a count after peak-type mucus",
+  count_mucus: "in a count after three or more mucus days",
+  count_bleeding: "in a count after unusual bleeding",
+  count_marked: "in the count that you marked",
 };
 
 /** Lists what a day holds. */
