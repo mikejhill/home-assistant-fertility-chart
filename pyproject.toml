@@ -25,15 +25,67 @@ constraint-dependencies = ["habluetooth==7.1.2"]
 dev = [
     "home-assistant-frontend==20260930.5",
     "hypothesis>=6.150",
+    "import-linter>=2.6",
     "poethepoet>=0.48",
     "pytest>=9.0",
     "pytest-asyncio>=1.2",
     "pytest-cov>=7.0",
     "pytest-homeassistant-custom-component>=0.13.371",
+    "pytest-randomly>=4.0",
     "pytest-timeout>=2.4",
     "ruff>=0.17",
     "ty>=0.0.86",
 ]
+mutation = ["mutmut>=3.10"]
+
+# Import Linter: the layers that docs/architecture.md describes
+
+[tool.importlinter]
+root_package = "custom_components.fertility_chart"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Chart modules depend only on the modules below them"
+type = "layers"
+containers = ["custom_components.fertility_chart.chart"]
+layers = ["csv_format | cycles | store", "rules", "model", "exceptions"]
+exhaustive = true
+
+[[tool.importlinter.contracts]]
+name = "The chart package never depends on Home Assistant or its adapters"
+type = "forbidden"
+source_modules = ["custom_components.fertility_chart.chart"]
+forbidden_modules = [
+    "homeassistant",
+    "probatio",
+    "custom_components.fertility_chart.access",
+    "custom_components.fertility_chart.const",
+    "custom_components.fertility_chart.coordinator",
+]
+
+[[tool.importlinter.contracts]]
+name = "Chart rules do no input or output"
+type = "forbidden"
+source_modules = [
+    "custom_components.fertility_chart.chart.cycles",
+    "custom_components.fertility_chart.chart.exceptions",
+    "custom_components.fertility_chart.chart.model",
+    "custom_components.fertility_chart.chart.rules",
+]
+forbidden_modules = ["csv", "io", "os", "pathlib", "sqlite3"]
+
+[[tool.importlinter.contracts]]
+name = "The chart package is used only through its surface"
+type = "protected"
+protected_modules = [
+    "custom_components.fertility_chart.chart.csv_format",
+    "custom_components.fertility_chart.chart.cycles",
+    "custom_components.fertility_chart.chart.exceptions",
+    "custom_components.fertility_chart.chart.model",
+    "custom_components.fertility_chart.chart.rules",
+    "custom_components.fertility_chart.chart.store",
+]
+allowed_importers = ["custom_components.fertility_chart.chart"]
 
 # Ruff
 
@@ -160,6 +212,14 @@ show_missing = true
 skip_covered = true
 exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "if __name__ == .__main__.:"]
 
+# mutmut: the chart package only, because Home Assistant tests are too slow to repeat per mutant
+
+[tool.mutmut]
+source_paths = ["custom_components/fertility_chart/chart/"]
+pytest_add_cli_args_test_selection = ["tests/chart"]
+pytest_add_cli_args = ["-p", "no:randomly", "--no-cov"]
+also_copy = ["custom_components", "tests"]
+
 # Tasks
 
 [tool.poe.tasks]
@@ -168,7 +228,9 @@ format-check = { cmd = "ruff format --check .", help = "Check formatting" }
 lint = { cmd = "ruff check .", help = "Lint, including complexity, security, and layer rules" }
 lint-fix = { cmd = "ruff check . --fix", help = "Lint and auto-fix" }
 typecheck = { cmd = "ty check", help = "Strict type check" }
-js-check = { cmd = "node --check custom_components/fertility_chart/frontend/fertility-chart.js", help = "Check the card script's syntax" }
+boundaries = { cmd = "lint-imports", help = "Check the layers and package surfaces" }
+cards = { cmd = "pnpm --dir frontend run check", help = "Every check of the cards, then rebuild the bundle" }
 test = { cmd = "pytest --cov --cov-report=term-missing", help = "All tests with coverage" }
+mutate = { cmd = "mutmut run", help = "Mutation testing of the chart rules (uv run --group mutation poe mutate)" }
 fix = { sequence = ["format", "lint-fix"], help = "Auto-fix formatting and lint" }
-check = { sequence = ["format-check", "lint", "typecheck", "js-check", "test"], help = "Run every quality gate" }
+check = { sequence = ["format-check", "lint", "typecheck", "boundaries", "test"], help = "Run every Python quality gate; `cards` covers the frontend" }

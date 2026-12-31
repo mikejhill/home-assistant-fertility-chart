@@ -1,34 +1,138 @@
 name: CI
 
+# Validates every pull request and every push to main. Never publishes.
+
 on:
-  workflow_dispatch:
+  pull_request:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
+  merge_group:
+  # Lets the release workflow start CI on its pull request.
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # Only pushes to the same pull request supersede each other. Every other run
+  # gets its own group, so each main commit keeps a result.
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
+env:
+  FORCE_COLOR: "1"
+  UV_LOCKED: "1"
+
 jobs:
-  check:
-    name: Lint, types, and tests
+  changes:
+    name: Detect code changes
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2 # the merge commit and its base parent
+      - id: diff
+        name: Skip heavy jobs for documentation-only pull requests
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" != pull_request ]; then echo "code=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          files=$(git diff --name-only HEAD^1 HEAD)
+          echo "$files"
+          if grep -qvE '^(docs/.*|[^/]+\.md|LICENSE)$' <<< "$files"; then code=true; else code=false; fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
+  python:
+    name: Python checks and tests
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      checks: write # test report check run
+    env:
+      # `poe check` runs pytest through a task sequence; add the JUnit report here.
+      PYTEST_ADDOPTS: --junitxml=reports/junit.xml -o junit_family=xunit2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # diff coverage compares with the base branch
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-      - run: uv sync --locked
-      - run: uv run poe check
+        with:
+          enable-cache: true
+          save-cache: ${{ github.ref_name == github.event.repository.default_branch }}
+      - run: uv sync
+      - name: Format, lint, types, boundaries, and tests with coverage of at least 95%
+        run: uv run poe check
+      # Advisory: the 95% floor above is the gate.
+      - name: Coverage of the lines this pull request changes
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          uv run coverage xml -o reports/coverage.xml
+          uvx diff-cover@10.6.0 reports/coverage.xml --compare-branch "origin/$BASE" \
+            --format markdown:reports/diff-coverage.md
+          cat reports/diff-coverage.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish test report
+        if: always()
+        uses: mikepenz/action-junit-report@a16be3a69023e9bd7e748ede768b3282ea7b30ce # v6.7.1
+        with:
+          report_paths: reports/junit.xml
+          check_name: Python test report
+          include_passed: true
+          detailed_summary: true
+          require_tests: true
+
+  cards:
+    name: Card checks and tests
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      checks: write # test report check run
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: frontend/.node-version
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Format, lint, types, boundaries, tests with coverage, and build
+        run: pnpm run check
+      - name: The committed bundle matches its source
+        run: git diff --exit-code -- ../custom_components
+      - name: Publish test report
+        if: always()
+        uses: mikepenz/action-junit-report@a16be3a69023e9bd7e748ede768b3282ea7b30ce # v6.7.1
+        with:
+          report_paths: frontend/reports/junit.xml
+          check_name: Card test report
+          include_passed: true
+          detailed_summary: true
+          require_tests: true
 
   hassfest:
     name: Home Assistant hassfest
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -37,3 +141,77 @@ jobs:
           persist-credentials: false
       # A commit of master: the pinned commit has no release tag.
       - uses: home-assistant/actions/hassfest@86d4564712fa02543c808e3a693dd04f9d3f8361
+
+  hacs:
+    name: HACS validation
+    needs: changes
+    # HACS lists public repositories only, so there is nothing to validate before that.
+    if: needs.changes.outputs.code == 'true' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # A commit of main: the pinned commit has no release tag.
+      - uses: hacs/action@1ebf01c408f29afcb6406bd431bc98fd8cbb15aa
+        with:
+          category: integration
+          # Brand images ship in the integration instead of home-assistant/brands.
+          ignore: brands
+
+  audit:
+    name: Dependency vulnerability audit
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    # The integration ships no Python dependencies: Home Assistant provides them, and
+    # their versions are not this project's to change. The cards bundle npm packages.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: frontend/package.json
+      - run: pnpm --dir frontend audit --prod
+
+  markdown:
+    name: Markdown lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7 # v25.1.0
+
+  workflows:
+    name: Workflow lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: actionlint
+        uses: docker://rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+        with:
+          args: -color
+
+  ci-passed:
+    name: CI passed
+    if: always()
+    needs: [changes, python, cards, hassfest, hacs, audit, markdown, workflows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every job to succeed (skipped counts as passed)
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Job results: $RESULTS"
+          for result in $RESULTS; do
+            case "$result" in
+              success|skipped) ;;
+              *) echo "::error::A required job finished with: $result"; exit 1 ;;
+            esac
+          done

@@ -1,4 +1,13 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/wordmark-dark.svg">
+  <img alt="Fertility Chart" src="docs/brand/wordmark-light.svg" height="72">
+</picture>
+
 # Fertility Chart for Home Assistant
+
+[![CI](https://github.com/mikejhill/home-assistant-fertility-chart/actions/workflows/ci.yml/badge.svg)](https://github.com/mikejhill/home-assistant-fertility-chart/actions/workflows/ci.yml)
+[![Release](https://github.com/mikejhill/home-assistant-fertility-chart/actions/workflows/release.yml/badge.svg)](https://github.com/mikejhill/home-assistant-fertility-chart/actions/workflows/release.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A private, permanent fertility chart inside [Home Assistant](https://www.home-assistant.io/). Record
 daily observations with the codes used in Creighton-style charting, see every cycle in color, and
@@ -93,6 +102,8 @@ date,cycle_start,type,frequency,menses,pain,intercourse,peak,notes
 2024-01-02,2024-01-01,0,AD,,,,,A note
 ```
 
-## Develop
+## Learn More
 
-Run `uv sync`, then `uv run poe check`. See [CONTRIBUTING.md](CONTRIBUTING.md).
+- [Documentation](docs/README.md): recovery, design, architecture, and decisions.
+- [Contributing](CONTRIBUTING.md): set up the project and propose a change.
+- [Security](SECURITY.md): report a vulnerability privately.

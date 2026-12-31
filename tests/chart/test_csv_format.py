@@ -22,8 +22,10 @@ TEXT = st.text(st.characters(exclude_categories=["Cs", "Cc"]), max_size=30)
 class TestRoundTrip:
     """What is exported can be imported again."""
 
+    # Static: mutmut runs the suite twice in one process, and Hypothesis rejects a new instance.
+    @staticmethod
     @given(st.lists(st.tuples(TEXT, TEXT), min_size=1, max_size=20))
-    def test_export_then_import_is_lossless(self, rows: list[tuple[str, str]]) -> None:
+    def test_export_then_import_is_lossless(rows: list[tuple[str, str]]) -> None:
         """Any text survives, including separators and quotes."""
         days = {
             START + timedelta(days=i): Observation.from_mapping({"type": f"0{a}", "notes": b})

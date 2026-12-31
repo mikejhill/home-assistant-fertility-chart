@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.png binary
+custom_components/fertility_chart/frontend/fertility-chart.js linguist-generated=true
+uv.lock linguist-generated=true
+frontend/pnpm-lock.yaml linguist-generated=true

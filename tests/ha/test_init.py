@@ -14,7 +14,7 @@ from pytest_homeassistant_custom_component.common import (
 )
 
 from custom_components.fertility_chart.backup import async_post_backup, async_pre_backup
-from custom_components.fertility_chart.chart.store import ChartStore
+from custom_components.fertility_chart.chart import ChartStore
 from custom_components.fertility_chart.const import EVENT_DAY_SAVED
 from custom_components.fertility_chart.coordinator import ChartCoordinator
 from custom_components.fertility_chart.diagnostics import async_get_config_entry_diagnostics
