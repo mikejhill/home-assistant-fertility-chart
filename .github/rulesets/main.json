@@ -23,6 +23,7 @@
           { "context": "CI passed", "integration_id": 15368 },
           { "context": "security / pass", "integration_id": 15368 },
           { "context": "PR title", "integration_id": 15368 },
-          { "context": "mutation-floor", "integration_id": 15368 } ] } }
+          { "context": "mutation-floor", "integration_id": 15368 },
+          { "context": "Private data", "integration_id": 15368 } ] } }
   ]
 }

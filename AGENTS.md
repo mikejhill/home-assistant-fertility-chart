@@ -14,22 +14,17 @@ Fertility Chart is a Home Assistant integration that keeps a fertility chart per
 - Python: `uv sync`, then `uv run poe fix` and `uv run poe check`.
 - Cards: `pnpm --dir frontend install`, then `uv run poe cards`. This also rebuilds `custom_components/fertility_chart/frontend/fertility-chart.js`. Commit the bundle with its source, and never edit it by hand; CI rebuilds it and compares.
 
-## Codex Review on Every Pull Request
+## Private Data
 
-Every pull request gets a Codex review, posted on the pull request, before it merges. Use the `cross-harness` skill on a computer where the Codex CLI is signed in:
+The repository is public and its subject is private health data. What is pushed once stays public.
 
-```sh
-python ~/.claude/skills/cross-harness/scripts/xh.py review -t codex --adversarial --pr <number> --post --label "PR #<number>"
-```
-
-- Check each finding against the code. Fix the confirmed ones, and answer the others on the pull request with the reason.
-- Review again after a fix that changes behavior, for at most three rounds. Report what is still open.
-- If Codex cannot run, say so on the pull request and leave it unmerged until the owner decides.
-- In each clone, also turn on the per-turn review gate: `git config --local cross-harness.reviewGate true`. Git never shares this setting, so set it again in a new clone.
+- Never put a real chart, or a value, date, pattern, or note from one, in code, tests, screenshots, commit messages, issues, or pull requests. Invent the data.
+- Never name a person who charts, their Home Assistant address, or their devices.
+- Turn on the pre-push check in every clone: `git config core.hooksPath .githooks`. It stops chart files, images, email addresses, and personal paths. It cannot recognize a chart value, so read your own diff for those.
+- If private data was pushed, tell the owner at once. Deleting it in a later commit does not remove it.
 
 ## Rules
 
-- Never put a real chart, or a value from one, in code, tests, screenshots, issues, or pull requests. Invent the data.
 - Saved chart history only grows. Never add code that updates or deletes a row.
 - Do not guess a charting rule. Take it from a published source, name the source in the pull request, and list what the source leaves open.
 - Do not copy text from Creighton Model materials. State rules in your own words.

@@ -7,6 +7,7 @@ Run `uv run poe check` for Python and `uv run poe cards` for the cards. Together
 | Chart rules and storage | `tests/chart/` | Day types, cycles, the CSV format, and the database, without Home Assistant. Includes property tests |
 | Integration | `tests/ha/` | Setup, options, actions, WebSocket commands, backup, and metadata, inside a real Home Assistant test instance |
 | Cards | `frontend/tests/` | What a user sees and does, in jsdom, against a fake chart connection |
+| Private data guard | `tests/scripts/` | The check that keeps charts and personal details out of the repository |
 | Home Assistant's own validation | CI only | The manifest, translations, and services (hassfest) |
 
 ## Gates

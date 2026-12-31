@@ -9,4 +9,3 @@
 - [ ] The UX contract and its test are updated (when users see a difference)
 - [ ] Changed charting rules name their published source
 - [ ] No real chart data anywhere, including screenshots
-- [ ] A Codex review is posted on this pull request, and every finding is fixed or answered

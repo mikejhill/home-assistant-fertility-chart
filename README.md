@@ -13,7 +13,9 @@ A private, permanent fertility chart inside [Home Assistant](https://www.home-as
 daily observations with the codes used in Creighton-style charting, see every cycle in color, and
 use the current cycle in your automations. Everything stays on your own system.
 
-> [!IMPORTANT]
+> [!WARNING]
+> **Early development, with no release yet.** A trained practitioner has not checked the charting rules. Keep your current chart as the official one.
+>
 > This is a record-keeping tool. It never says whether a day is fertile, and it does not replace
 > instruction from a trained practitioner. It is not affiliated with or endorsed by the owners of the
 > Creighton Model FertilityCare™ System.

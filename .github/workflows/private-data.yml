@@ -1,0 +1,58 @@
+name: Private data
+
+# The repository is public and its subject is private. Checks every commit, and the
+# text of the pull request, for private data and secrets. The pre-push hook runs the
+# first check before anything is published; this one catches a push without the hook.
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+  push:
+    branches: [main]
+  merge_group:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: private-data-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  private-data:
+    name: Private data
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # the whole history
+      - name: Commits hold no private data
+        run: python3 scripts/check_private_data.py
+      - name: The pull request's text holds no private data
+        if: github.event_name == 'pull_request'
+        env:
+          TEXT: |
+            ${{ github.event.pull_request.title }}
+            ${{ github.event.pull_request.body }}
+        run: |
+          python3 - <<'PY'
+          import os, sys
+          sys.path.insert(0, "scripts")
+          from check_private_data import PrivateDataCheck
+          found = {kind for line in os.environ["TEXT"].splitlines() for kind in PrivateDataCheck.text(line)}
+          if found:
+              sys.exit("::error::The pull request's text holds " + ", ".join(sorted(found)))
+          PY
+      - name: Commits hold no secrets
+        env:
+          VERSION: 8.30.1
+          SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -sSfL -o gitleaks.tgz "https://github.com/gitleaks/gitleaks/releases/download/v$VERSION/gitleaks_${VERSION}_linux_x64.tar.gz"
+          echo "$SHA256  gitleaks.tgz" | sha256sum --check
+          tar xzf gitleaks.tgz gitleaks
+          ./gitleaks git --log-opts=--all --redact --verbose "$GITHUB_WORKSPACE"

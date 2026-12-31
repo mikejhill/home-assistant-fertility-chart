@@ -178,7 +178,7 @@ docstring-code-format = true
 # ty
 
 [tool.ty.src]
-include = ["custom_components", "tests"]
+include = ["custom_components", "scripts/check_private_data.py", "tests"]
 
 [tool.ty.rules]
 all = "error"
@@ -229,6 +229,7 @@ lint = { cmd = "ruff check .", help = "Lint, including complexity, security, and
 lint-fix = { cmd = "ruff check . --fix", help = "Lint and auto-fix" }
 typecheck = { cmd = "ty check", help = "Strict type check" }
 boundaries = { cmd = "lint-imports", help = "Check the layers and package surfaces" }
+private = { cmd = "python scripts/check_private_data.py", help = "Check the whole history for private data" }
 cards = { cmd = "pnpm --dir frontend run check", help = "Every check of the cards, then rebuild the bundle" }
 test = { cmd = "pytest --cov --cov-report=term-missing", help = "All tests with coverage" }
 mutate = { cmd = "mutmut run", help = "Mutation testing of the chart rules (uv run --group mutation poe mutate)" }

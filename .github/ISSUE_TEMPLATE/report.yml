@@ -1,0 +1,29 @@
+name: Problem or idea
+description: Something is wrong, unclear, or missing
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Issues are public.** Never paste a real chart, a screenshot of one, or your notes. Describe the problem with invented days instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what should happen?
+    validations:
+      required: true
+  - type: textarea
+    id: days
+    attributes:
+      label: Invented days that show it
+      description: For example, "day 14 is 10KL x1 with P, and day 15 is 0 AD".
+  - type: input
+    id: versions
+    attributes:
+      label: Versions of Home Assistant and Fertility Chart
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Privacy
+      options:
+        - label: This report holds no real chart data.
+          required: true

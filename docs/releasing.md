@@ -25,9 +25,8 @@
 ## Before the First Public Release
 
 1. Have a trained practitioner check the default charting rules.
-2. Search the whole history for real chart data. The repository's history becomes public with it.
-3. Apply the rulesets and turn on private vulnerability reporting, secret scanning, and Dependabot alerts.
-4. Confirm that CodeQL, dependency review, and HACS validation run. They are skipped while the repository is private.
+2. Test an upgrade and a restore on a system that is not in daily use.
+3. Install the release App and add its credentials.
 
 ## Recovery
 
