@@ -28,9 +28,10 @@ class TestPatch:
         """GitHub's private addresses and plain text are fine."""
         assert PrivateDataCheck.patch(LOG.format(**SAFE)) == []
 
-    def test_the_address_github_merges_with_passes(self) -> None:
-        """GitHub itself commits every squash merge."""
-        assert PrivateDataCheck.patch(LOG.format(**{**SAFE, "author": "noreply@github.com"})) == []
+    @pytest.mark.parametrize("address", ["noreply@github.com", "support@github.com"])
+    def test_addresses_of_github_itself_pass(self, address: str) -> None:
+        """GitHub commits every squash merge, and Dependabot signs with the support address."""
+        assert PrivateDataCheck.patch(LOG.format(**{**SAFE, "author": address})) == []
 
     @pytest.mark.parametrize(
         ("part", "value", "problem"),
