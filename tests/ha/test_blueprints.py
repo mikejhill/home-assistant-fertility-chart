@@ -183,6 +183,20 @@ class TestBedtimeReminder:
 
         assert len(home.sent) == 1
 
+    async def test_a_second_bedtime_asks_again_only_after_a_while(self, home: Home) -> None:
+        """A script that runs twice does not ask twice, and neither does the fixed hour."""
+        await home.start("bedtime_reminder.yaml", REMINDER)
+        await home.bedtime()
+        await home.at("2024-01-20T21:10:00")
+        await home.bedtime()
+        await home.at("2024-01-20T23:00:00")
+        assert len(home.sent) == 1
+
+        await home.at("2024-01-21T00:30:00")
+        await home.bedtime()
+
+        assert len(home.sent) == 2
+
     @pytest.mark.parametrize(
         ("longitude", "offset", "moment"),
         [

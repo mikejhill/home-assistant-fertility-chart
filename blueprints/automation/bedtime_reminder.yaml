@@ -40,7 +40,7 @@ blueprint:
           multiple: true
     home_hour:
       name: Latest Hour at Home
-      description: The reminder comes at this hour when nothing has signaled bedtime yet.
+      description: The reminder comes at this hour when nothing signaled bedtime in the six hours before.
       default: 23
       selector:
         number:
@@ -98,6 +98,9 @@ variables:
     {% elif offset is number %}{{ offset / 3600000 - now().utcoffset().total_seconds() / 3600 }}
     {% elif east is number %}{{ ((east - state_attr('zone.home', 'longitude')) / 15) | round(0) }}
     {% else %}0{% endif %}
+  # A bedtime script can run twice, and the fixed hour is only for evenings without a bedtime
+  quiet_minutes: "{{ {'bedtime': 30, 'hour': 360}.get(trigger.id, 0) }}"
+  last_asked: "{{ this.attributes.last_triggered | default(none) }}"
   parts: "{{ trigger.event.data.action.split('|') if trigger.id == 'answer' else [] }}"
   # A day ends at 04:00, so a late bedtime still asks about the evening before
   day: >-
@@ -115,6 +118,9 @@ triggers:
     id: answer
     event_type: mobile_app_notification_action
 conditions:
+  - >-
+    {{ last_asked is none
+       or as_datetime(last_asked) <= now() - timedelta(minutes=quiet_minutes) }}
   - condition: template
     value_template: >-
       {% if trigger.id == 'answer' %}
