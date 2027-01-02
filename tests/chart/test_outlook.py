@@ -83,8 +83,10 @@ class TestFertility:
 
         assert outlook.fertility is expected
 
+    # Static: mutmut runs the suite twice in one process, and Hypothesis rejects a new instance.
+    @staticmethod
     @given(st.lists(st.sampled_from([DRY, FLOW, MUCUS, PEAK, BROKEN, GAP]), min_size=1, max_size=9))
-    def test_a_count_is_never_infertile(self, observations: list[Observation]) -> None:
+    def test_a_count_is_never_infertile(observations: list[Observation]) -> None:
         """No day within three days of mucus at Peak is called infertile."""
         outlook = Chart.read(Chart.current(*observations), len(observations))
 
