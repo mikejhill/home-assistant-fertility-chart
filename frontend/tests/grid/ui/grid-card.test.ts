@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import "../../../src/main.ts";
+import { Dates } from "../../../src/shared/dates.ts";
 import { CardPage } from "../../support/card-page.ts";
 import { ChartData, FakeChart } from "../../support/fake-chart.ts";
 
@@ -44,10 +45,38 @@ describe("Chart card", () => {
   const open = async (): Promise<CardPage> =>
     CardPage.open("fertility-chart-grid", chart);
   const secondDay =
-    "Thu, Jan 11, 2024, White Baby stamp (peak-type mucus), Type 10KL, Frequency x1, Notes An invented note";
+    "Thu, Jan 11, 2024, White Baby stamp (peak-type mucus), Mucus: Stretchy, Clear, Lubricative, How Often: Once, Notes: An invented note";
+
+  const openCodes = async (): Promise<CardPage> => {
+    const page = await open();
+    await page.press("All Codes");
+    return page;
+  };
+
+  it("shows every day as a stamp, and the days that are missing", async () => {
+    chart.today = "2024-01-13";
+    const page = await open();
+
+    expect(page.texts(".tile")).toStrictEqual([
+      "11/10",
+      "2👶✎1/11",
+      "3!1/12",
+      "41/13",
+    ]);
+    await page.press("Fri, Jan 12, 2024, not recorded");
+    await page.press("Dry, All Day");
+    expect(chart.saved.get("2024-01-12")?.type).toBe("0");
+  });
+
+  it("ends an older cycle where the next one starts", async () => {
+    chart.cycles = [ChartData.cycle("2024-01-13"), ...chart.cycles];
+    chart.today = "2024-01-13";
+
+    expect((await open()).texts(".tile")).toHaveLength(4);
+  });
 
   it("shows a cycle's summary and colored days", async () => {
-    const page = await open();
+    const page = await openCodes();
 
     expect(page.texts(".stats span")).toStrictEqual([
       "Days: 2",
@@ -66,9 +95,11 @@ describe("Chart card", () => {
   it("can color the days by day type and still shows the stamp", async () => {
     chart.colors = "day_types";
 
-    const page = await open();
+    const page = await openCodes();
 
-    const day = page.button(secondDay.replace("), Type", "), Peak Type, Type"));
+    const day = page.button(
+      secondDay.replace("), Mucus", "), Peak Type, Mucus"),
+    );
     expect(day.querySelectorAll(".code.peak_type")).toHaveLength(6);
     expect(day.querySelectorAll(".code.white_baby")).toHaveLength(1);
     expect(page.root.querySelectorAll(".legend")).toHaveLength(2);
@@ -88,7 +119,7 @@ describe("Chart card", () => {
     ];
 
     expect(
-      (await open()).buttons("Wed, Jan 10, 2024, No stamp, Type 00"),
+      (await open()).buttons("Wed, Jan 10, 2024, No stamp, Mucus: “00”"),
     ).toHaveLength(1);
   });
 
@@ -105,7 +136,7 @@ describe("Chart card", () => {
     await page.press(secondDay);
     expect(page.button(secondDay).getAttribute("aria-pressed")).toBe("true");
 
-    await page.press("RAP", page.field("Abdominal Pain"));
+    await page.press("Right Side", page.field("Abdominal Pain"));
     await page.press("Save");
     expect(chart.saved.get("2024-01-11")?.pain).toBe("RAP");
     await page.press("Close");
@@ -128,7 +159,7 @@ describe("Chart card", () => {
     page.type("Notes", "draft");
 
     await page.press(
-      "Wed, Jan 10, 2024, Red stamp (flow that begins the cycle), Menses H",
+      "Wed, Jan 10, 2024, Red stamp (flow that begins the cycle), Bleeding: Heavy",
     );
 
     expect(page.input("Notes").value).toBe("draft");
@@ -136,7 +167,7 @@ describe("Chart card", () => {
 
   it("loads older cycles in pages the server accepts", async () => {
     chart.cycles = Array.from({ length: 70 }, (_, index) =>
-      ChartData.cycle(`20${String(99 - index)}-01-01`),
+      ChartData.cycle(Dates.add("2024-01-10", -28 * index)),
     );
     const page = await open();
     expect(page.texts(".cycle")).toHaveLength(4);
@@ -164,7 +195,7 @@ describe("Chart card", () => {
     expect(page.text).toContain(
       "Fri, Jan 12, 2024: nothing recorded from this day until the next entry",
     );
-    expect(page.text).toContain("Thu, Jan 11, 2024: Menses “odd”");
+    expect(page.text).toContain("Thu, Jan 11, 2024: Bleeding “odd”");
     expect(page.text).toContain("light bleeding without a mucus record");
     expect(page.text).toContain("marked Peak without peak-type mucus");
   });

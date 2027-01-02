@@ -17,7 +17,7 @@ export const STYLE = `
     background: var(--primary-color); border-color: var(--primary-color);
     color: var(--text-primary-color, #fff);
   }
-  [hidden] { display: none; }
+  [hidden] { display: none !important; }
   button:disabled { opacity: .5; cursor: default; }
   input, textarea {
     box-sizing: border-box; border: 1px solid var(--divider-color); border-radius: 10px;
@@ -31,9 +31,34 @@ export const STYLE = `
   .error { color: var(--error-color); margin: 8px 0 0; }
   .field { margin-top: 14px; }
   .field-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-  .field-head input { width: 96px; text-align: right; }
+  .field-head input { width: 96px; min-height: 0; padding: 4px 10px; text-align: right; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .parts { margin-top: 8px; padding-left: 10px; border-left: 2px solid var(--divider-color); }
+  .chip-code { margin-left: 6px; font-size: .75rem; opacity: .7; }
   .actions { margin-top: 16px; }
+  .quick { width: 100%; min-height: 52px; }
+  .summary { margin: 0 0 8px; }
+  .version { margin: 8px 0; flex-wrap: nowrap; }
+  .strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 8px; }
+  .strip-day, .tile {
+    display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0;
+    min-width: 0; font-size: .75rem; white-space: nowrap;
+  }
+  .strip-day[aria-pressed="true"], .tile[aria-pressed="true"] {
+    background: none; color: inherit; box-shadow: 0 0 0 2px var(--primary-color);
+  }
+  .mark, .stamp {
+    display: grid; place-items: center; color: #000; font-weight: 600;
+    border-radius: 6px; box-shadow: inset 0 0 0 1px var(--divider-color);
+  }
+  .mark { width: 26px; height: 26px; }
+  .stamp { width: 100%; height: 34px; font-size: .9rem; }
+  .mark.none, .stamp.none { color: var(--primary-text-color); }
+  .missing, .tile.empty { border-style: dashed; }
+  .missing .mark, .tile.empty .stamp { color: var(--error-color); box-shadow: none; }
+  .stamps { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
+  .tile { padding: 4px; }
+  .outlook { display: grid; gap: 4px; margin: 12px 0; padding: 10px 12px; border-radius: 10px; background: var(--secondary-background-color); }
   .save {
     position: sticky; bottom: 0; padding: 10px 0; z-index: 2;
     background: var(--ha-card-background, var(--card-background-color));

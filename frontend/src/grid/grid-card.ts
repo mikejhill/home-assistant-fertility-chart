@@ -2,10 +2,21 @@
 
 import { ChartCard } from "../card/index.ts";
 import { DAY_TYPES, Fields, STAMPS } from "../chart/index.ts";
-import type { CyclePage, Overview } from "../chart/index.ts";
+import type { Cycle, CyclePage, Overview } from "../chart/index.ts";
 import { DayEditor } from "../editor/index.ts";
+import { Dates } from "../shared/dates.ts";
 import { Elements } from "../shared/elements.ts";
+import { CycleText } from "./cycle-text.ts";
 import { CycleView } from "./cycle-view.ts";
+import { StampView } from "./stamp-view.ts";
+
+/** How the chart shows its days. */
+type ViewName = "stamps" | "codes";
+
+const VIEWS: Readonly<Record<ViewName, string>> = {
+  stamps: "Stamps",
+  codes: "All Codes",
+};
 
 const FIRST_CYCLES = 4;
 const MORE_CYCLES = 8;
@@ -21,6 +32,8 @@ const CHECKS: Readonly<Record<string, string>> = {
 /** Shows the newest cycles first and older ones on request. */
 export class GridCard extends ChartCard {
   protected readonly defaultTitle = "Chart";
+  #shown: ViewName = "stamps";
+  #today = "";
   #count = FIRST_CYCLES;
   #review: Overview["review"] = [];
   #colors: Overview["colors"] = "stamps";
@@ -38,6 +51,7 @@ export class GridCard extends ChartCard {
       this.client.overview(),
       this.client.newestCycles(this.#count),
     ]);
+    this.#today = overview.today;
     this.#review = overview.review;
     this.#colors = overview.colors;
     this.#page = page;
@@ -69,15 +83,14 @@ export class GridCard extends ChartCard {
       this.#grids.map((grid) => [grid.dataset["start"], grid.scrollLeft]),
     );
     const { cycles } = this.#page;
-    const view = new CycleView(
-      this.dates,
-      this.#colors,
-      (date) => void this.#select(date),
-    );
-    const editor = this.#editorPanel();
     this.body.replaceChildren(
-      this.heading(),
-      ...cycles.map((cycle) => view.render(cycle, this.#editor?.date, editor)),
+      Elements.styled(
+        "div",
+        "row between",
+        this.heading(),
+        this.#viewButtons(),
+      ),
+      ...cycles.map((cycle, index) => this.#cycle(cycle, cycles[index - 1])),
       ...this.#more(),
       ...this.#toCheck(),
       ...this.#legends(),
@@ -88,6 +101,53 @@ export class GridCard extends ChartCard {
       grid.scrollLeft =
         scrolled.get(grid.dataset["start"]) ??
         (index === 0 ? grid.scrollWidth : 0);
+  }
+
+  /** Return the buttons that choose the view. */
+  #viewButtons(): HTMLElement {
+    const names: readonly ViewName[] = ["stamps", "codes"];
+    return Elements.styled(
+      "div",
+      "row",
+      ...names.map((name) =>
+        Elements.button(
+          VIEWS[name],
+          () => {
+            this.#shown = name;
+            this.#render();
+          },
+          { attributes: { "aria-pressed": String(name === this.#shown) } },
+        ),
+      ),
+    );
+  }
+
+  /** Return one cycle with its heading, and the editor when one of its days is open. */
+  #cycle(cycle: Cycle, next: Cycle | undefined): HTMLElement {
+    const selected = this.#editor?.date;
+    const last = next === undefined ? this.#today : Dates.add(next.start, -1);
+    const select = (date: string): void => void this.#select(date);
+    const days =
+      this.#shown === "stamps"
+        ? new StampView(this.dates, this.#today, select).render(
+            cycle,
+            last,
+            selected,
+          )
+        : new CycleView(this.dates, this.#colors, select).render(
+            cycle,
+            selected,
+          );
+    const hasEditor =
+      selected !== undefined && selected >= cycle.start && selected <= last;
+    return Elements.styled(
+      "section",
+      "cycle",
+      Elements.html("strong", {}, this.dates.long(cycle.start)),
+      CycleText.stats(cycle),
+      days,
+      hasEditor ? this.#editorPanel() : null,
+    );
   }
 
   /** The scrolling row of every cycle. */

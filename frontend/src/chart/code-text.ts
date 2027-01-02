@@ -20,13 +20,13 @@ export class CodeText {
 
   /** Split text into a base code and added letters. */
   static split(field: CodeField, value: string): CodeText {
-    const longestFirst = field.codes.toSorted((a, b) => b.length - a.length);
+    const longestFirst = field.codes
+      .map(({ code }) => code)
+      .toSorted((a, b) => b.length - a.length);
+    const letters = new Set(field.parts.map(({ code }) => code));
     for (const base of [...longestFirst, ""]) {
       const rest = Array.from(value.slice(base.length));
-      if (
-        value.startsWith(base) &&
-        rest.every((letter) => field.parts.includes(letter))
-      )
+      if (value.startsWith(base) && rest.every((letter) => letters.has(letter)))
         return new CodeText(field, base, new Set(rest));
     }
     return new CodeText(field, "", new Set());
@@ -46,6 +46,7 @@ export class CodeText {
 
   /** Return the text for a base and letters, with the letters in chart order. */
   #join(base: string, parts: ReadonlySet<string>): string {
-    return base + this.#field.parts.filter((part) => parts.has(part)).join("");
+    const letters = this.#field.parts.map(({ code }) => code);
+    return base + letters.filter((letter) => parts.has(letter)).join("");
   }
 }

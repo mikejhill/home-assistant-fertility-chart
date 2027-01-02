@@ -3,23 +3,74 @@
     "binary_sensor": {
       "logged_today": {
         "default": "mdi:calendar-blank",
-        "state": { "on": "mdi:calendar-check" }
+        "state": {
+          "on": "mdi:calendar-check"
+        }
+      },
+      "menses_expected": {
+        "default": "mdi:calendar-clock"
       }
     },
     "sensor": {
-      "cycle_day": { "default": "mdi:calendar-today" },
-      "cycle_start": { "default": "mdi:calendar-start" },
-      "day_type": { "default": "mdi:palette-swatch" },
-      "stamp": { "default": "mdi:stamper" },
-      "final_peak_day": { "default": "mdi:calendar-star" },
-      "days_post_peak": { "default": "mdi:calendar-arrow-right" }
+      "cycle_day": {
+        "default": "mdi:calendar-today"
+      },
+      "cycle_start": {
+        "default": "mdi:calendar-start"
+      },
+      "day_type": {
+        "default": "mdi:palette-swatch"
+      },
+      "stamp": {
+        "default": "mdi:stamper"
+      },
+      "final_peak_day": {
+        "default": "mdi:calendar-star"
+      },
+      "days_post_peak": {
+        "default": "mdi:calendar-arrow-right"
+      },
+      "fertility": {
+        "default": "mdi:sprout"
+      },
+      "menses_earliest": {
+        "default": "mdi:calendar-start"
+      },
+      "menses_latest": {
+        "default": "mdi:calendar-end"
+      },
+      "missing_days": {
+        "default": "mdi:calendar-question"
+      },
+      "concerns": {
+        "default": "mdi:clipboard-text-clock"
+      }
     }
   },
   "services": {
-    "log_day": { "service": "mdi:calendar-edit" },
-    "start_cycle": { "service": "mdi:calendar-start" },
-    "remove_cycle_start": { "service": "mdi:calendar-remove" },
-    "import_chart": { "service": "mdi:import" },
-    "export_chart": { "service": "mdi:export" }
+    "log_day": {
+      "service": "mdi:calendar-edit"
+    },
+    "start_cycle": {
+      "service": "mdi:calendar-start"
+    },
+    "remove_cycle_start": {
+      "service": "mdi:calendar-remove"
+    },
+    "import_chart": {
+      "service": "mdi:import"
+    },
+    "export_chart": {
+      "service": "mdi:export"
+    },
+    "log_text": {
+      "service": "mdi:message-text"
+    },
+    "clear_day": {
+      "service": "mdi:calendar-remove-outline"
+    },
+    "get_status": {
+      "service": "mdi:calendar-search"
+    }
   }
 }

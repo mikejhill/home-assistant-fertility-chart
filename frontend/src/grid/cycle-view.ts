@@ -1,17 +1,18 @@
-/** @file Draws one cycle as a row of colored days with its summary. */
+/** @file Draws one cycle as a table with a column of codes for every day. */
 
-import { DAY_TYPES, Fields, STAMP_REASONS, STAMPS } from "../chart/index.ts";
+import { DAY_TYPES } from "../chart/index.ts";
 import type { ChartDay, Cycle, Overview } from "../chart/index.ts";
 import type { DateText } from "../shared/dates.ts";
 import { Elements } from "../shared/elements.ts";
+import { CycleText } from "./cycle-text.ts";
 
 const ROWS = [
   "Day",
   "Date",
   "Stamp",
-  "Type",
-  "Frequency",
-  "Menses",
+  "Mucus",
+  "How Often",
+  "Bleeding",
   "Pain",
   "Intercourse",
   "Peak",
@@ -34,12 +35,8 @@ export class CycleView {
     this.#select = select;
   }
 
-  /** Return a cycle's heading, numbers, and days, followed by the editor when it is open. */
-  render(
-    cycle: Cycle,
-    selected: string | undefined,
-    editor: HTMLElement | null,
-  ): HTMLElement {
+  /** Return a cycle's recorded days. */
+  render(cycle: Cycle, selected: string | undefined): HTMLElement {
     const grid = Elements.styled(
       "div",
       "grid",
@@ -51,53 +48,20 @@ export class CycleView {
       ...cycle.days.map((day) => this.#day(day, day.date === selected)),
     );
     grid.dataset["start"] = cycle.start;
-    return Elements.styled(
-      "section",
-      "cycle",
-      Elements.html("strong", {}, this.#dates.long(cycle.start)),
-      CycleView.#stats(cycle),
-      grid,
-      cycle.days.some((day) => day.date === selected) ? editor : null,
-    );
-  }
-
-  /** Return the cycle's calculated numbers. */
-  static #stats(cycle: Cycle): HTMLElement {
-    const stats: readonly (readonly [string, number | null])[] = [
-      ["Days", cycle.length],
-      ["Menses Days", cycle.menses_days],
-      ["Intercourse", cycle.intercourse_count],
-      ["Peak Days", cycle.peak_days],
-      ["Final Peak Day", cycle.final_peak_day],
-      ["Days Post Peak", cycle.days_post_peak],
-    ];
-    return Elements.styled(
-      "div",
-      "stats small muted",
-      ...stats.map(([label, value]) =>
-        Elements.html("span", {}, `${label}: ${String(value ?? "–")}`),
-      ),
-    );
-  }
-
-  /** Return a day's stamp and the rule behind it. */
-  static #stampText({ stamp, stamp_reason: reason }: ChartDay): string {
-    if (stamp === null || reason === null) return "No stamp";
-    return `${STAMPS[stamp].name} stamp (${STAMP_REASONS[reason]})`;
+    return grid;
   }
 
   /** Return one day as a column that can be pressed. */
   #day(day: ChartDay, isSelected: boolean): HTMLElement {
     const stamp = day.stamp ?? "none";
     const color = this.#colors === "stamps" ? stamp : (day.day_type ?? "none");
-    const label = [
-      this.#dates.long(day.date),
-      CycleView.#stampText(day),
-      ...(this.#colors === "stamps" || day.day_type === null
+    const label = CycleText.day(
+      day,
+      this.#dates,
+      this.#colors === "stamps" || day.day_type === null
         ? []
-        : [DAY_TYPES[day.day_type]]),
-      ...Fields.filled(day),
-    ];
+        : [DAY_TYPES[day.day_type]],
+    );
     const codes = [
       day.type,
       day.frequency,

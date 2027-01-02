@@ -42,6 +42,11 @@ export class Draft {
     this.#current = { ...this.#current, [key]: value };
   }
 
+  /** Change every field. */
+  replace(observation: Observation): void {
+    this.#current = observation;
+  }
+
   /** Return to what is saved. */
   undo(): void {
     this.#current = this.#saved;

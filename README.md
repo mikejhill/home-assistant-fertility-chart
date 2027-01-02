@@ -22,13 +22,14 @@ use the current cycle in your automations. Everything stays on your own system.
 
 ## What You Get
 
-- **Daily Entry card:** buttons for every code, one tap for "0, all day", and editing of past days.
-- **Chart card:** each cycle as a row of stamped days with its summary. Cycles have no length limit.
+- **Daily Entry card:** buttons in plain words with their codes, one tap for a dry day, and two weeks at a glance that show which days are missing.
+- **Chart card:** every cycle as stamps that fit a phone, or as a table of every code. Cycles have no length limit.
 - **Cycle Trends card:** six numbers of every cycle as lines over time, and as a table.
-- **Sensors:** cycle day, cycle start, day type, stamp, final peak day, days post peak, and logged today.
-- **Actions:** `log_day`, `start_cycle`, `remove_cycle_start`, `import_chart`, and `export_chart`.
+- **Sensors:** cycle day, cycle start, day type, stamp, final peak day, days post peak, logged today, missing days, fertility, expected menses, and concerns.
+- **Actions:** `log_day`, `log_text`, `clear_day`, `get_status`, `start_cycle`, `remove_cycle_start`, `import_chart`, and `export_chart`.
 - **Events:** `fertility_chart_day_saved` and `fertility_chart_cycle_started`, without chart contents.
-- **Reminder blueprint:** one evening check that stays silent when the day is recorded.
+- **Bedtime reminder blueprint:** asks when you go to bed, at home or traveling, and records your answer from the notification.
+- **Alerts blueprint:** expected menses, the start and end of a fertile time, and things to ask about.
 
 ## Install
 
@@ -91,6 +92,8 @@ Each recorded day gets a stamp: red for bleeding, green for dry, and white for m
 | Count After Unusual Bleeding | On |
 | Days in a Count | 3 (up to 7) |
 | Check Records Against the Rules | On |
+
+[Outlook](docs/outlook.md) explains the fertility state, the menses estimate, and the concerns, and how to use them in automations.
 
 A change recalculates the whole chart and never alters what you recorded. Any text is accepted: codes that the chart does not know are kept as typed and listed under **Check These Entries**.
 

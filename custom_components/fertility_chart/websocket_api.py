@@ -22,6 +22,7 @@ from custom_components.fertility_chart.chart import (
 )
 from custom_components.fertility_chart.const import DOMAIN
 from custom_components.fertility_chart.coordinator import ChartCoordinator
+from custom_components.fertility_chart.outlook_text import OutlookText
 
 # Home Assistant types WebSocket messages as dict[str, Any].
 type Message = dict[str, Any]
@@ -77,6 +78,7 @@ class ChartCommands:
             "title": chart.config_entry.title,
             "colors": chart.colors,
             "today": state.today.isoformat(),
+            "outlook": OutlookText.json(state.outlook),
             "cycles": [ChartJson.summary(cycle) for cycle in reversed(state.cycles)],
             "review": [
                 {"date": item.day.isoformat(), "field": item.field, "value": item.value}

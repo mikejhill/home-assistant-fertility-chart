@@ -1,0 +1,146 @@
+blueprint:
+  name: "Fertility Chart: Alerts"
+  description: >-
+    Tells you when menses can be expected, when a fertile time begins or ends, and when the chart
+    shows something to ask a practitioner or doctor about. News from the night waits for the
+    morning.
+  domain: automation
+  author: mikejhill
+  homeassistant:
+    min_version: 2026.10.0
+  input:
+    chart:
+      name: Chart
+      selector:
+        config_entry:
+          integration: fertility_chart
+    menses_expected:
+      name: Menses Expected Sensor
+      selector:
+        entity:
+          filter:
+            integration: fertility_chart
+            domain: binary_sensor
+    fertility:
+      name: Fertility Sensor
+      selector:
+        entity:
+          filter:
+            integration: fertility_chart
+            domain: sensor
+    concerns:
+      name: Concerns Sensor
+      selector:
+        entity:
+          filter:
+            integration: fertility_chart
+            domain: sensor
+    subjects:
+      name: Tell Me About
+      default: [menses, fertility, concerns]
+      selector:
+        select:
+          multiple: true
+          options:
+            - label: Menses expected
+              value: menses
+            - label: Fertile time begins or ends
+              value: fertility
+            - label: Something to ask about
+              value: concerns
+    phones:
+      name: Phones
+      description: Each phone needs the Home Assistant app.
+      selector:
+        device:
+          multiple: true
+          filter:
+            integration: mobile_app
+    morning:
+      name: Morning
+      description: Alerts between 22:00 and this time wait until then.
+      default: "08:00:00"
+      selector:
+        time:
+    dashboard:
+      name: Page to Open
+      default: /
+      selector:
+        text:
+mode: queued
+max: 10
+variables:
+  chart: !input chart
+  phones: !input phones
+  subjects: !input subjects
+  dashboard: !input dashboard
+  morning: !input morning
+triggers:
+  - trigger: state
+    id: menses
+    entity_id: !input menses_expected
+    from: ["off", unknown]
+    to: "on"
+  - trigger: state
+    id: fertility
+    entity_id: !input fertility
+    not_from: [unavailable, unknown]
+    to: [fertile, infertile_at_end_of_day]
+  - trigger: state
+    id: concerns
+    entity_id: !input concerns
+    attribute: items
+conditions:
+  - >-
+    {{ trigger.id in subjects and trigger.from_state is not none
+       and trigger.from_state.state != 'unavailable' }}
+  # Dry days follow each other through "not enough recorded", which is no news
+  - >-
+    {{ trigger.id != 'fertility' or trigger.to_state.state == 'fertile'
+       or trigger.from_state.state == 'fertile' }}
+  - >-
+    {{ trigger.id != 'concerns' or trigger.to_state.attributes['items'] | default([])
+       | reject('in', trigger.from_state.attributes['items'] | default([])) | list | count > 0 }}
+actions:
+  - if: "{{ now().hour >= 22 or now() < today_at(morning) }}"
+    then:
+      - wait_for_trigger:
+          - trigger: time
+            at: !input morning
+  - action: fertility_chart.get_status
+    data:
+      config_entry_id: "{{ chart }}"
+    response_variable: status
+  - variables:
+      message: >-
+        {% if trigger.id == 'menses' and status.menses_expected %}
+        Menses can be expected from {{ as_datetime(status.menses.earliest).strftime('%b %-d') }} to
+        {{ as_datetime(status.menses.latest).strftime('%b %-d') }}, going by
+        {{ status.menses.cycles }} recent cycles.
+        {% elif trigger.id == 'fertility' and trigger.to_state.state == 'fertile'
+           and status.fertility == 'fertile' %}
+        Fertile from today's record on, by the charting rules.
+        {% elif trigger.id == 'fertility' and trigger.to_state.state != 'fertile'
+           and status.fertility != 'fertile' %}
+        The fertile time ends at the end of the day, if it stays dry.
+        {% elif trigger.id == 'concerns' %}
+        {{ status.concerns | selectattr('key', 'in', trigger.to_state.attributes['items'])
+           | rejectattr('key', 'in', trigger.from_state.attributes['items'] | default([]))
+           | map(attribute='text') | join(' ') }}
+        {% endif %}
+  - condition: template
+    value_template: "{{ message | trim != '' }}"
+  - repeat:
+      for_each: "{{ phones }}"
+      sequence:
+        - action: "notify.mobile_app_{{ device_attr(repeat.item, 'name') | slugify }}"
+          continue_on_error: true
+          data:
+            title: Fertility Chart
+            message: "{{ message | trim }}"
+            data:
+              tag: "fertility_chart_{{ trigger.id }}"
+              channel: Fertility Chart
+              visibility: private
+              url: "{{ dashboard }}"
+              clickAction: "{{ dashboard }}"

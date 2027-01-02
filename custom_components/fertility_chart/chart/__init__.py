@@ -13,16 +13,22 @@ from custom_components.fertility_chart.chart.exceptions import (
 from custom_components.fertility_chart.chart.model import (
     MIN_COUNT_DAYS,
     ChartDay,
+    Concern,
     Cycle,
     DayStamp,
     DayType,
+    Fertility,
+    MensesEstimate,
     Observation,
+    Outlook,
     ReviewItem,
     Revision,
     RuleOptions,
     Stamp,
     StampReason,
 )
+from custom_components.fertility_chart.chart.outlook import OutlookRules
+from custom_components.fertility_chart.chart.quick_entry import QuickEntry
 from custom_components.fertility_chart.chart.rules import RuleSet
 from custom_components.fertility_chart.chart.store import ChartStore
 
@@ -35,12 +41,18 @@ __all__ = [
     "ChartStorageError",
     "ChartStore",
     "ChartValidationError",
+    "Concern",
     "Cycle",
     "CycleBuilder",
     "DayStamp",
     "DayType",
+    "Fertility",
     "ImportedChart",
+    "MensesEstimate",
     "Observation",
+    "Outlook",
+    "OutlookRules",
+    "QuickEntry",
     "ReviewItem",
     "Revision",
     "RuleOptions",
