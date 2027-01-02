@@ -10,7 +10,14 @@ from typing import Final
 
 import yaml
 
-from custom_components.fertility_chart.chart import DayType, Observation, Stamp, StampReason
+from custom_components.fertility_chart.chart import (
+    Concern,
+    DayType,
+    Fertility,
+    Observation,
+    Stamp,
+    StampReason,
+)
 from custom_components.fertility_chart.const import (
     COLORS,
     CONF_ALLOWED_USERS,
@@ -18,6 +25,7 @@ from custom_components.fertility_chart.const import (
     CONF_COUNT_DAYS,
     RULE_SWITCHES,
 )
+from custom_components.fertility_chart.outlook_text import CONCERNS, FERTILITY, STAMPS
 from custom_components.fertility_chart.sensor import SENSORS
 from custom_components.fertility_chart.services import ACTIONS
 
@@ -47,6 +55,13 @@ class TestMetadata:
         assert {s.key for s in SENSORS} == set(icons["entity"]["sensor"])
         assert set(strings["entity"]["sensor"]["day_type"]["state"]) == set(DayType)
         assert set(strings["entity"]["sensor"]["stamp"]["state"]) == set(Stamp)
+        assert set(strings["entity"]["sensor"]["fertility"]["state"]) == set(Fertility)
+
+    def test_every_outlook_value_has_words(self) -> None:
+        """Notifications and cards never show a bare key."""
+        assert set(FERTILITY) == set(Fertility)
+        assert set(STAMPS) == set(Stamp)
+        assert set(CONCERNS) == set(Concern)
 
     def test_every_option_is_described(self) -> None:
         """No option is without a label, an explanation, or a name for each choice."""

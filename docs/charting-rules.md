@@ -11,7 +11,7 @@ Every recorded day gets a stamp. The baby marks days that the published instruct
 
 | Stamp | Given to |
 | --- | --- |
-| Red | A day with bleeding (`H`, `M`, `L`, `VL`, or `B` in Menses) |
+| Red | A day with bleeding (`H`, `M`, `L`, `VL`, or `B` in Bleeding) |
 | Green | A dry day outside every count |
 | Green Baby | A dry day inside a count |
 | White Baby | A day with mucus, or marked `P` |
@@ -74,13 +74,13 @@ Day types color a day by its codes alone. Choose them under **Chart Colors**. Th
 | Order | Rule | Day type |
 | --- | --- | --- |
 | 1 | Peak has `P` | Peak |
-| 2 | Menses has `H`, `M`, `L`, or `B` | Menses |
+| 2 | Bleeding has `H`, `M`, `L`, or `B` | Menses |
 | 3 | Peak has `Y1`, `Y2`, or `Y3` | Yellow+ |
 | 4 | Peak has `1`, `2`, or `3` | Peak+ |
 | 5 | Peak has `Y` | Yellow |
-| 6 | Type has `10`, `K`, or `L` | Peak Type |
-| 7 | Type has `6` or `8` | Other Mucus, or Peak Type with the option on |
-| 8 | Type has a digit from `0` to `4` | Normal |
+| 6 | Mucus has `10`, `K`, or `L` | Peak Type |
+| 7 | Mucus has `6` or `8` | Other Mucus, or Peak Type with the option on |
+| 8 | Mucus has a digit from `0` to `4` | Normal |
 
 ## Sources
 

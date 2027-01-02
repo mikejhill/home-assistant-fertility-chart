@@ -7,6 +7,7 @@ import type {
   ChartDay,
   Cycle,
   Observation,
+  Outlook,
   Overview,
 } from "../../src/chart/models.ts";
 import type { HomeAssistant } from "../../src/shared/home-assistant.ts";
@@ -67,6 +68,14 @@ export class FakeChart {
   cycles: Cycle[] = [];
   review: Overview["review"] = [];
   colors: Overview["colors"] = "stamps";
+  earlier: Observation | null = null;
+  outlook: Outlook = {
+    fertility: "unclear",
+    fertility_text: "Not enough recorded to say",
+    missing_days: [],
+    menses: null,
+    concerns: [],
+  };
   failure: Error | null = null;
   unsubscribed = 0;
   #listener: (() => void) | null = null;
@@ -117,6 +126,7 @@ export class FakeChart {
           entry_id: "entry",
           title: "Test Chart",
           today: this.today,
+          outlook: this.outlook,
           colors: this.colors,
           cycles: this.cycles,
           review: this.review,
@@ -164,7 +174,7 @@ export class FakeChart {
               {
                 recorded_at: "2024-01-20T12:00:00+00:00",
                 source: "card",
-                observation: null,
+                observation: this.earlier,
               },
             ],
     };
@@ -174,6 +184,9 @@ export class FakeChart {
   #save(date: string, changes: unknown): void {
     const before = this.saved.get(date) ?? ChartData.fields();
     const text = z.record(z.string(), z.string()).parse(changes);
-    this.saved.set(date, ChartSchema.observation.parse({ ...before, ...text }));
+    const after = ChartSchema.observation.parse({ ...before, ...text });
+    if (Object.values(after).every((value) => value === ""))
+      this.saved.delete(date);
+    else this.saved.set(date, after);
   }
 }

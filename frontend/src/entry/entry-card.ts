@@ -1,16 +1,22 @@
 /** @file The Daily Entry card: record a day and start cycles. */
 
 import { ChartCard, Failure } from "../card/index.ts";
-import type { CycleSummary, Overview } from "../chart/index.ts";
+import type { Cycle, CycleSummary, Overview } from "../chart/index.ts";
 import { DayEditor } from "../editor/index.ts";
 import { Dates } from "../shared/dates.ts";
 import { Elements } from "../shared/elements.ts";
+import { DayStrip } from "./day-strip.ts";
+import { OutlookPanel } from "./outlook-panel.ts";
+
+/** Two cycles cover the two weeks that the strip shows. */
+const RECENT_CYCLES = 2;
 
 /** What the card shows: the chart, the chosen day, and that day's cycle. */
 interface View {
   readonly overview: Overview;
   readonly date: string;
   readonly cycle: CycleSummary | undefined;
+  readonly recent: readonly Cycle[];
 }
 
 /** Shows one day at a time, starting with today. */
@@ -23,16 +29,32 @@ export class EntryCard extends ChartCard {
 
   /** Follow today, unless another day is open or has unsaved changes. */
   protected override async load(): Promise<void> {
-    const overview = await this.client.overview();
+    const [overview, page] = await Promise.all([
+      this.client.overview(),
+      this.client.newestCycles(RECENT_CYCLES),
+    ]);
     const before = this.#view;
     const followsToday =
-      before === undefined ||
-      (before.date === before.overview.today && !this.#editor.isDirty);
-    this.#show(overview, followsToday ? overview.today : before.date);
-    const { date } = this.#current;
+      before?.date === before?.overview.today && !this.#editor.isDirty;
+    const date =
+      before === undefined
+        ? EntryCard.#firstDay(overview.today)
+        : followsToday
+          ? overview.today
+          : before.date;
+    this.#show(overview, page.cycles, date);
     if (this.#editor.date === date) await this.#editor.refresh();
     else await this.#editor.open(date);
     this.#render();
+  }
+
+  /** Return the day in the address, such as `?day=2024-01-20`, or today where the user is. */
+  static #firstDay(today: string): string {
+    const asked = new URLSearchParams(window.location.search).get("day") ?? "";
+    if (/^\d{4}-\d{2}-\d{2}$/.test(asked) && asked <= today) return asked;
+    // West of home, the home's date can be one day ahead of the user's
+    const yesterday = Dates.add(today, -1);
+    return Dates.local(new Date()) === yesterday ? yesterday : today;
   }
 
   /** What is shown now. */
@@ -42,9 +64,9 @@ export class EntryCard extends ChartCard {
   }
 
   /** Choose a day and find its cycle. */
-  #show(overview: Overview, date: string): void {
+  #show(overview: Overview, recent: readonly Cycle[], date: string): void {
     const cycle = overview.cycles.find((item) => item.start <= date);
-    this.#view = { overview, date, cycle };
+    this.#view = { overview, recent, date, cycle };
   }
 
   /** Open another day, unless there are unsaved changes. */
@@ -53,7 +75,8 @@ export class EntryCard extends ChartCard {
       this.#warning = "Save or undo your changes first.";
     } else {
       this.#isConfirming = false;
-      this.#show(this.#current.overview, date);
+      const { overview, recent } = this.#current;
+      this.#show(overview, recent, date);
       await this.#editor.open(date);
     }
     this.#render();
@@ -73,9 +96,11 @@ export class EntryCard extends ChartCard {
 
   /** Draw the card. A warning shows once. */
   #render(): void {
-    const { cycle } = this.#current;
+    const { cycle, overview } = this.#current;
     this.body.replaceChildren(
       this.heading(),
+      ...this.#strip(),
+      ...OutlookPanel.render(overview.outlook, this.dates),
       this.#dayRow(),
       this.#dateRow(),
       ...(this.#warning === "" ? [] : [Failure.element(this.#warning)]),
@@ -85,6 +110,34 @@ export class EntryCard extends ChartCard {
       ...this.#startCycleControls(),
     );
     this.#warning = "";
+  }
+
+  /** Return the recent days, and how many of this cycle are missing. */
+  #strip(): readonly HTMLElement[] {
+    const { overview, recent, date } = this.#current;
+    if (recent.length === 0) return [];
+    const missing = overview.outlook.missing_days;
+    const next = missing.findLast((day) => day !== date);
+    const count = String(missing.length);
+    return [
+      DayStrip.render({
+        cycles: recent,
+        today: overview.today,
+        selected: date,
+        dates: this.dates,
+        select: (day) => void this.#go(day),
+      }),
+      Elements.styled(
+        "div",
+        "row between small",
+        missing.length === 0
+          ? "Every earlier day of this cycle is recorded."
+          : `Days missing in this cycle: ${count}`,
+        next === undefined
+          ? null
+          : Elements.button("Open Missing Day", () => void this.#go(next)),
+      ),
+    ];
   }
 
   /** Return the day with its neighbors on both sides. */

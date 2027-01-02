@@ -11,6 +11,12 @@ export class Dates {
     return new Date(Date.parse(iso) + days * DAY).toISOString().slice(0, 10);
   }
 
+  /** Return the date of a moment where the user is. */
+  static local(moment: Date): string {
+    const zone = moment.getTimezoneOffset() * 60_000;
+    return new Date(moment.getTime() - zone).toISOString().slice(0, 10);
+  }
+
   /** Return how many days lie between two dates. */
   static between(from: string, to: string): number {
     return (Date.parse(to) - Date.parse(from)) / DAY;
@@ -21,6 +27,7 @@ export class Dates {
 export class DateText {
   readonly #language: string;
   readonly #hass: HomeAssistant;
+  readonly #formats = new Map<string, Intl.DateTimeFormat>();
 
   constructor(hass: HomeAssistant) {
     this.#hass = hass;
@@ -29,10 +36,13 @@ export class DateText {
 
   /** Return a calendar date with the given parts. */
   format(iso: string, options: Intl.DateTimeFormatOptions): string {
-    return new Intl.DateTimeFormat(this.#language, {
-      timeZone: "UTC",
-      ...options,
-    }).format(new Date(iso));
+    // Creating a format is slow, and a chart shows thousands of dates
+    const key = JSON.stringify(options);
+    const format =
+      this.#formats.get(key) ??
+      new Intl.DateTimeFormat(this.#language, { timeZone: "UTC", ...options });
+    this.#formats.set(key, format);
+    return format.format(new Date(iso));
   }
 
   /** Return a date with its weekday and year. */

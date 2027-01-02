@@ -19,13 +19,13 @@ In words: the cards and automations call the integration. The integration calls 
 
 | Layer | Modules | Role |
 | --- | --- | --- |
-| 1 | `store`, `csv_format`, `cycles` | The append-only database, the CSV format, and cycle summaries |
+| 1 | `store`, `csv_format`, `cycles`, `outlook`, `quick_entry` | The append-only database, the CSV format, cycle summaries, what the chart says about a day, and typed replies |
 | 2 | `stamps` | Counts, and each day's stamp |
 | 3 | `rules` | A day's type, and which codes are known |
 | 4 | `model` | Values: observation, day, stamp, cycle, revision, rule options |
 | 5 | `exceptions` | Every error the package raises |
 
-`cycles`, `stamps`, `rules`, `model`, and `exceptions` do no input or output. Other code imports from `chart` itself, never from a module inside it.
+`cycles`, `outlook`, `quick_entry`, `stamps`, `rules`, `model`, and `exceptions` do no input or output. Other code imports from `chart` itself, never from a module inside it.
 
 ## Integration
 
@@ -35,6 +35,7 @@ In words: the cards and automations call the integration. The integration calls 
 | `access` | Finds the chart that a request means, and refuses users who may not open it |
 | `websocket_api`, `services` | The cards' commands, and the actions |
 | `sensor`, `binary_sensor`, `entity` | The current cycle as entities |
+| `outlook_text` | The outlook in words, for notifications and cards |
 | `config_flow`, `diagnostics`, `backup` | Setup and options, support data without chart contents, and the copy made before a backup |
 
 Nothing polls. A save or midnight triggers every update.

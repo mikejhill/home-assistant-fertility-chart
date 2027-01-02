@@ -18,13 +18,14 @@ from homeassistant.util import dt as dt_util
 
 from custom_components.fertility_chart.chart import (
     ChartCsv,
-    ChartDay,
     ChartImportError,
     ChartStore,
     ChartValidationError,
     Cycle,
     CycleBuilder,
     Observation,
+    Outlook,
+    OutlookRules,
     ReviewItem,
     Revision,
     RuleOptions,
@@ -51,22 +52,19 @@ type ChartConfigEntry = ConfigEntry[ChartCoordinator]
 class ChartState:
     """The whole chart as of a date."""
 
-    today: date
     cycles: tuple[Cycle, ...]
     review: tuple[ReviewItem, ...]
+    outlook: Outlook
+
+    @property
+    def today(self) -> date:
+        """Return the date that the chart was calculated for."""
+        return self.outlook.day
 
     @property
     def current(self) -> Cycle | None:
         """Return the cycle that today falls in."""
         return next((c for c in reversed(self.cycles) if c.start <= self.today), None)
-
-    @property
-    def today_entry(self) -> ChartDay | None:
-        """Return today's record, if there is one."""
-        cycle = self.current
-        if cycle is None or not cycle.days or cycle.days[-1].day != self.today:
-            return None
-        return cycle.days[-1]
 
 
 class ChartFiles:
@@ -126,7 +124,9 @@ class ChartCoordinator(DataUpdateCoordinator[ChartState]):
         folder = Path(hass.config.path(DOMAIN))
         self.store = ChartStore(folder / f"{entry.data[CONF_SLUG]}.db")
         self.files = ChartFiles(self.store)
-        self._builder = CycleBuilder(self._rule_options(entry.options))
+        options = self._rule_options(entry.options)
+        self._builder = CycleBuilder(options)
+        self._outlook = OutlookRules(options)
         self.colors: str = entry.options.get(CONF_COLORS, COLORS[0])
         self._allowed_users = frozenset[str](entry.options.get(CONF_ALLOWED_USERS, ()))
         self._days: dict[date, Observation] = {}
@@ -168,6 +168,10 @@ class ChartCoordinator(DataUpdateCoordinator[ChartState]):
         """Return what is recorded for a day."""
         return self._days.get(day, Observation())
 
+    def outlook(self, day: date) -> Outlook:
+        """Return what the chart says about a day, without using later records."""
+        return self._outlook.read(self.data.cycles, day)
+
     async def history(self, day: date) -> tuple[Revision, ...]:
         """Return every saved version of a day, newest first."""
         return await self.hass.async_add_executor_job(self.store.history, day)
@@ -185,6 +189,10 @@ class ChartCoordinator(DataUpdateCoordinator[ChartState]):
             EVENT_DAY_SAVED,
             {"config_entry_id": self.config_entry.entry_id, "date": day.isoformat()},
         )
+
+    async def clear_day(self, day: date, *, source: str) -> None:
+        """Empty a day. Its earlier versions stay in the history."""
+        await self.save_day(day, Observation().as_dict(), source=source)
 
     async def start_cycle(self, start: date, *, source: str) -> None:
         """Begin a new cycle on a date."""
@@ -279,4 +287,5 @@ class ChartCoordinator(DataUpdateCoordinator[ChartState]):
     def _state(self) -> ChartState:
         """Calculate the chart for the current date."""
         cycles = self._builder.build(self._days, self._starts)
-        return ChartState(dt_util.now().date(), cycles, self._builder.review(cycles))
+        outlook = self._outlook.read(cycles, dt_util.now().date())
+        return ChartState(cycles, self._builder.review(cycles), outlook)

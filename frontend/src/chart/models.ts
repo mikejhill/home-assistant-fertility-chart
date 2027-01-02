@@ -76,8 +76,31 @@ export class ChartSchema {
     observation: z.nullable(ChartSchema.observation),
   });
 
+  static readonly outlook = z.object({
+    fertility: z.nullable(
+      z.enum([
+        "fertile",
+        "infertile_at_end_of_day",
+        "marked_yellow",
+        "unclear",
+      ]),
+    ),
+    fertility_text: z.nullable(z.string()),
+    missing_days: z.array(z.string()),
+    menses: z.nullable(
+      z.object({
+        earliest: z.string(),
+        latest: z.string(),
+        from_peak: z.boolean(),
+        cycles: z.number(),
+      }),
+    ),
+    concerns: z.array(z.object({ key: z.string(), text: z.string() })),
+  });
+
   static readonly overview = z.object({
     today: z.string(),
+    outlook: ChartSchema.outlook,
     colors: z.enum(["stamps", "day_types"]),
     cycles: z.array(ChartSchema.summary),
     review: z.array(
@@ -122,6 +145,9 @@ export type Revision = Readonly<z.infer<typeof ChartSchema.revision>>;
 
 /** Today, every cycle's summary, and the entries to check. */
 export type Overview = Readonly<z.infer<typeof ChartSchema.overview>>;
+
+/** What the chart says about today. */
+export type Outlook = Readonly<z.infer<typeof ChartSchema.outlook>>;
 
 /** A cycle's calculated numbers. */
 export type CycleSummary = Readonly<z.infer<typeof ChartSchema.summary>>;

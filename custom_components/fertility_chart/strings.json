@@ -55,6 +55,13 @@
           "on": "Logged",
           "off": "Not logged"
         }
+      },
+      "menses_expected": {
+        "name": "Menses Expected",
+        "state": {
+          "on": "Expected",
+          "off": "Not expected yet"
+        }
       }
     },
     "sensor": {
@@ -93,6 +100,27 @@
       },
       "days_post_peak": {
         "name": "Days Post Peak"
+      },
+      "fertility": {
+        "name": "Fertility",
+        "state": {
+          "fertile": "Fertile",
+          "infertile_at_end_of_day": "Infertile at End of Day",
+          "marked_yellow": "Marked Yellow",
+          "unclear": "Not Enough Recorded"
+        }
+      },
+      "menses_earliest": {
+        "name": "Menses Earliest"
+      },
+      "menses_latest": {
+        "name": "Menses Latest"
+      },
+      "missing_days": {
+        "name": "Missing Days"
+      },
+      "concerns": {
+        "name": "Concerns"
       }
     }
   },
@@ -136,6 +164,52 @@
         "notes": {
           "name": "Notes",
           "description": "Any text."
+        }
+      }
+    },
+    "log_text": {
+      "name": "Log Text",
+      "description": "Records a short text with codes or plain words, such as 10KL x2 or stretchy clear twice. Text that the chart does not know is refused.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Chart",
+          "description": "The chart to use. Needed only when there is more than one."
+        },
+        "date": {
+          "name": "Date",
+          "description": "The day to record. Today when left out."
+        },
+        "text": {
+          "name": "Text",
+          "description": "Mucus, frequency, menses, pain, or Peak, separated by spaces."
+        }
+      }
+    },
+    "clear_day": {
+      "name": "Clear Day",
+      "description": "Empties a day. Its earlier versions stay in the history.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Chart",
+          "description": "The chart to use. Needed only when there is more than one."
+        },
+        "date": {
+          "name": "Date",
+          "description": "The day to empty."
+        }
+      }
+    },
+    "get_status": {
+      "name": "Get Status",
+      "description": "Returns whether a day is recorded, its cycle day, missing days, fertility, the menses estimate, and concerns.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Chart",
+          "description": "The chart to use. Needed only when there is more than one."
+        },
+        "date": {
+          "name": "Date",
+          "description": "The day to describe. Today when left out."
         }
       }
     },
