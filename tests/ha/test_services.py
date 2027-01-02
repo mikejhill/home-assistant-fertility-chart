@@ -305,10 +305,12 @@ class TestQuickActions:
             "date": "2024-01-19",
             "cycle_day": 3,
             "recorded": True,
+            "codes": "0",
             "stamp": "green",
             "stamp_text": "Dry",
             "previous": {
-                "date": "2024-01-18", "recorded": False, "stamp": None, "stamp_text": None,
+                "date": "2024-01-18", "recorded": False, "codes": "", "stamp": None,
+                "stamp_text": None,
             },
             "fertility": "unclear",
             "fertility_text": "Not enough recorded to say",

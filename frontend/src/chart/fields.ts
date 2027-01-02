@@ -20,7 +20,7 @@ export interface CodeField {
   readonly partsFollow?: readonly string[];
 }
 
-/** The code fields in chart order. Each one fills in the codes of a paper chart. */
+/** The code fields in chart order. The form shows the codes, and the guide explains them. */
 export const FIELDS: readonly CodeField[] = [
   {
     key: "type",
@@ -51,7 +51,7 @@ export const FIELDS: readonly CodeField[] = [
   },
   {
     key: "frequency",
-    label: "How Often",
+    label: "Frequency",
     codes: [
       { code: "x1", term: "Once" },
       { code: "x2", term: "Twice" },
@@ -73,10 +73,10 @@ export const FIELDS: readonly CodeField[] = [
   },
   {
     key: "pain",
-    label: "Abdominal Pain",
+    label: "Pain",
     codes: [
-      { code: "RAP", term: "Right Side" },
-      { code: "LAP", term: "Left Side" },
+      { code: "RAP", term: "Right abdominal pain" },
+      { code: "LAP", term: "Left abdominal pain" },
     ],
     parts: [],
   },
@@ -84,26 +84,25 @@ export const FIELDS: readonly CodeField[] = [
     key: "intercourse",
     label: "Intercourse",
     codes: [
-      { code: "I", term: "Yes" },
-      // No published source says what the brackets mean, so they stay as they are.
-      { code: "(I)", term: "(I)" },
-      { code: "[I]", term: "[I]" },
-      { code: "[(I)]", term: "[(I)]" },
+      { code: "I", term: "Intercourse" },
+      { code: "(I)", term: "Protected" },
+      { code: "[I]", term: "Withdrawal" },
+      { code: "[(I)]", term: "Protected and Withdrawal" },
     ],
     parts: [],
   },
   {
     key: "peak",
-    label: "Peak and Count",
+    label: "Peak",
     codes: [
       { code: "P", term: "Peak Day" },
-      { code: "1", term: "Count 1" },
-      { code: "2", term: "Count 2" },
-      { code: "3", term: "Count 3" },
-      { code: "Y", term: "Yellow" },
-      { code: "Y1", term: "Yellow, Count 1" },
-      { code: "Y2", term: "Yellow, Count 2" },
-      { code: "Y3", term: "Yellow, Count 3" },
+      { code: "1", term: "First day after Peak" },
+      { code: "2", term: "Second day after Peak" },
+      { code: "3", term: "Third day after Peak" },
+      { code: "Y", term: "Yellow stamp" },
+      { code: "Y1", term: "Yellow stamp, count 1" },
+      { code: "Y2", term: "Yellow stamp, count 2" },
+      { code: "Y3", term: "Yellow stamp, count 3" },
     ],
     parts: [],
   },

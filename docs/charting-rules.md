@@ -82,6 +82,10 @@ Day types color a day by its codes alone. Choose them under **Chart Colors**. Th
 | 7 | Mucus has `6` or `8` | Other Mucus, or Peak Type with the option on |
 | 8 | Mucus has a digit from `0` to `4` | Normal |
 
+## Intercourse Codes
+
+`I` is intercourse, `(I)` protected, `[I]` withdrawal, and `[(I)]` both. The published sources do not define the bracketed codes. They change no stamp and no count.
+
 ## Sources
 
 - **Counts, Peak, peak-type mucus, and mucus on light days:** the instructions reproduced in Saint Paul VI Institute's app document.[^app]

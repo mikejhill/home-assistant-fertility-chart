@@ -14,4 +14,5 @@ export type {
   Overview,
   Revision,
 } from "./models.ts";
-export { Fields } from "./words.ts";
+export { CodeGuide } from "./guide.ts";
+export { Fields } from "./recorded.ts";

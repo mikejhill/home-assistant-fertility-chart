@@ -45,7 +45,7 @@ describe("Chart card", () => {
   const open = async (): Promise<CardPage> =>
     CardPage.open("fertility-chart-grid", chart);
   const secondDay =
-    "Thu, Jan 11, 2024, White Baby stamp (peak-type mucus), Mucus: Stretchy, Clear, Lubricative, How Often: Once, Notes: An invented note";
+    "Thu, Jan 11, 2024, White Baby stamp (peak-type mucus), Mucus 10KL, Frequency x1, Notes An invented note";
 
   const openCodes = async (): Promise<CardPage> => {
     const page = await open();
@@ -64,7 +64,7 @@ describe("Chart card", () => {
       "41/13",
     ]);
     await page.press("Fri, Jan 12, 2024, not recorded");
-    await page.press("Dry, All Day");
+    await page.press("0 AD");
     expect(chart.saved.get("2024-01-12")?.type).toBe("0");
   });
 
@@ -119,7 +119,7 @@ describe("Chart card", () => {
     ];
 
     expect(
-      (await open()).buttons("Wed, Jan 10, 2024, No stamp, Mucus: “00”"),
+      (await open()).buttons("Wed, Jan 10, 2024, No stamp, Mucus 00"),
     ).toHaveLength(1);
   });
 
@@ -136,7 +136,7 @@ describe("Chart card", () => {
     await page.press(secondDay);
     expect(page.button(secondDay).getAttribute("aria-pressed")).toBe("true");
 
-    await page.press("Right Side", page.field("Abdominal Pain"));
+    await page.press("RAP", page.field("Pain"));
     await page.press("Save");
     expect(chart.saved.get("2024-01-11")?.pain).toBe("RAP");
     await page.press("Close");
@@ -159,7 +159,7 @@ describe("Chart card", () => {
     page.type("Notes", "draft");
 
     await page.press(
-      "Wed, Jan 10, 2024, Red stamp (flow that begins the cycle), Bleeding: Heavy",
+      "Wed, Jan 10, 2024, Red stamp (flow that begins the cycle), Bleeding H",
     );
 
     expect(page.input("Notes").value).toBe("draft");

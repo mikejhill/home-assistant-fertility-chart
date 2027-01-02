@@ -1128,7 +1128,7 @@ H = [
 	},
 	{
 		key: "frequency",
-		label: "How Often",
+		label: "Frequency",
 		codes: [
 			{
 				code: "x1",
@@ -1177,13 +1177,13 @@ H = [
 	},
 	{
 		key: "pain",
-		label: "Abdominal Pain",
+		label: "Pain",
 		codes: [{
 			code: "RAP",
-			term: "Right Side"
+			term: "Right abdominal pain"
 		}, {
 			code: "LAP",
-			term: "Left Side"
+			term: "Left abdominal pain"
 		}],
 		parts: []
 	},
@@ -1193,26 +1193,26 @@ H = [
 		codes: [
 			{
 				code: "I",
-				term: "Yes"
+				term: "Intercourse"
 			},
 			{
 				code: "(I)",
-				term: "(I)"
+				term: "Protected"
 			},
 			{
 				code: "[I]",
-				term: "[I]"
+				term: "Withdrawal"
 			},
 			{
 				code: "[(I)]",
-				term: "[(I)]"
+				term: "Protected and Withdrawal"
 			}
 		],
 		parts: []
 	},
 	{
 		key: "peak",
-		label: "Peak and Count",
+		label: "Peak",
 		codes: [
 			{
 				code: "P",
@@ -1220,31 +1220,31 @@ H = [
 			},
 			{
 				code: "1",
-				term: "Count 1"
+				term: "First day after Peak"
 			},
 			{
 				code: "2",
-				term: "Count 2"
+				term: "Second day after Peak"
 			},
 			{
 				code: "3",
-				term: "Count 3"
+				term: "Third day after Peak"
 			},
 			{
 				code: "Y",
-				term: "Yellow"
+				term: "Yellow stamp"
 			},
 			{
 				code: "Y1",
-				term: "Yellow, Count 1"
+				term: "Yellow stamp, count 1"
 			},
 			{
 				code: "Y2",
-				term: "Yellow, Count 2"
+				term: "Yellow stamp, count 2"
 			},
 			{
 				code: "Y3",
-				term: "Yellow, Count 3"
+				term: "Yellow stamp, count 3"
 			}
 		],
 		parts: []
@@ -1297,33 +1297,68 @@ H = [
 	count_bleeding: "in a count after unusual bleeding",
 	count_marked: "in the count that you marked"
 }, 
-// src/chart/words.ts
-W = class e {
-	static words(t) {
-		let n = H.filter((e) => t[e.key] !== "").map((n) => `${n.label}: ${e.#e(n, t[n.key])}`);
-		return t.notes === "" ? n : [...n, `Notes: ${t.notes}`];
+// src/shared/elements.ts
+ar = "http://www.w3.org/2000/svg", W = class e {
+	static html(t, n = {}, ...r) {
+		let i = document.createElement(t);
+		return Object.assign(i, n.properties), e.#e(i, n, r), i;
+	}
+	static styled(t, n, ...r) {
+		let i = e.html(t, {}, ...r);
+		return i.className = n, i;
+	}
+	static button(t, n, r = {}) {
+		return e.html("button", {
+			...r,
+			on: {
+				...r.on,
+				click: n
+			}
+		}, t);
+	}
+	static svg(t, n = {}, ...r) {
+		let i = document.createElementNS(ar, t);
+		for (let [e, t] of Object.entries(n)) i.setAttribute(e, String(t));
+		return e.#t(i, r), i;
+	}
+	static #e(t, n, r) {
+		for (let [e, r] of Object.entries(n.attributes ?? {})) t.setAttribute(e, r);
+		for (let [e, r] of Object.entries(n.on ?? {})) t.addEventListener(e, r);
+		e.#t(t, r);
+	}
+	static #t(e, t) {
+		e.append(...t.filter((e) => e !== null));
+	}
+}, 
+// src/chart/guide.ts
+or = class {
+	static render(...e) {
+		return W.html("details", { properties: { className: "guide" } }, W.styled("summary", "muted small", "Guide"), ...H.map(({ label: e, codes: t, parts: n }) => W.styled("div", "small guide-field", W.html("strong", {}, e), ...[...t, ...n].map(({ code: e, term: t }) => W.html("span", {}, W.html("code", {}, e), ` ${t}`)))), ...e);
+	}
+}, 
+// src/chart/recorded.ts
+G = class {
+	static filled(e) {
+		let t = H.filter(({ key: t }) => e[t] !== "").map(({ key: t, label: n }) => `${n} ${e[t]}`);
+		return e.notes === "" ? t : [...t, `Notes ${e.notes}`];
 	}
 	static label(e) {
 		return H.find((t) => t.key === e)?.label ?? e;
 	}
-	static #e(e, t) {
-		let n = nr.split(e, t), r = [...e.codes.filter(({ code: e }) => e === n.base), ...e.parts.filter(({ code: e }) => n.parts.has(e))].map(({ term: e }) => e);
-		return r.length === 0 ? `“${t}”` : r.join(", ");
-	}
 }, 
 // src/shared/dates.ts
-ar = 864e5, G = class {
+sr = 864e5, K = class {
 	static add(e, t) {
-		return new Date(Date.parse(e) + t * ar).toISOString().slice(0, 10);
+		return new Date(Date.parse(e) + t * sr).toISOString().slice(0, 10);
 	}
 	static local(e) {
 		let t = e.getTimezoneOffset() * 6e4;
 		return new Date(e.getTime() - t).toISOString().slice(0, 10);
 	}
 	static between(e, t) {
-		return (Date.parse(t) - Date.parse(e)) / ar;
+		return (Date.parse(t) - Date.parse(e)) / sr;
 	}
-}, or = class {
+}, cr = class {
 	#e;
 	#t;
 	#n = /* @__PURE__ */ new Map();
@@ -1361,39 +1396,6 @@ ar = 864e5, G = class {
 		}).format(new Date(e));
 	}
 }, 
-// src/shared/elements.ts
-sr = "http://www.w3.org/2000/svg", K = class e {
-	static html(t, n = {}, ...r) {
-		let i = document.createElement(t);
-		return Object.assign(i, n.properties), e.#e(i, n, r), i;
-	}
-	static styled(t, n, ...r) {
-		let i = e.html(t, {}, ...r);
-		return i.className = n, i;
-	}
-	static button(t, n, r = {}) {
-		return e.html("button", {
-			...r,
-			on: {
-				...r.on,
-				click: n
-			}
-		}, t);
-	}
-	static svg(t, n = {}, ...r) {
-		let i = document.createElementNS(sr, t);
-		for (let [e, t] of Object.entries(n)) i.setAttribute(e, String(t));
-		return e.#t(i, r), i;
-	}
-	static #e(t, n, r) {
-		for (let [e, r] of Object.entries(n.attributes ?? {})) t.setAttribute(e, r);
-		for (let [e, r] of Object.entries(n.on ?? {})) t.addEventListener(e, r);
-		e.#t(t, r);
-	}
-	static #t(e, t) {
-		e.append(...t.filter((e) => e !== null));
-	}
-}, 
 // src/card/failure.ts
 q = class e {
 	static #e = /* @__PURE__ */ R({ message: /* @__PURE__ */ F() });
@@ -1407,7 +1409,7 @@ q = class e {
 	}
 }, 
 // src/card/style.ts
-cr = "\n  :host { display: block; }\n  ha-card { padding: 16px; }\n  h2 { font-size: 1.15rem; font-weight: 500; margin: 0 0 12px; }\n  button, input, textarea { font: inherit; color: var(--primary-text-color); }\n  button {\n    min-height: 40px; min-width: 40px; padding: 0 12px; border-radius: 10px; cursor: pointer;\n    border: 1px solid var(--divider-color); background: var(--card-background-color);\n  }\n  button:focus-visible, input:focus-visible, textarea:focus-visible, .day:focus-visible {\n    outline: 2px solid var(--primary-color); outline-offset: 1px;\n  }\n  button[aria-pressed=\"true\"], button.primary {\n    background: var(--primary-color); border-color: var(--primary-color);\n    color: var(--text-primary-color, #fff);\n  }\n  [hidden] { display: none !important; }\n  button:disabled { opacity: .5; cursor: default; }\n  input, textarea {\n    box-sizing: border-box; border: 1px solid var(--divider-color); border-radius: 10px;\n    background: var(--card-background-color); padding: 8px 10px;\n  }\n  textarea { width: 100%; min-height: 60px; resize: vertical; }\n  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }\n  .between { justify-content: space-between; }\n  .muted { color: var(--secondary-text-color); }\n  .small { font-size: .85rem; }\n  .error { color: var(--error-color); margin: 8px 0 0; }\n  .field { margin-top: 14px; }\n  .field-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }\n  .field-head input { width: 96px; min-height: 0; padding: 4px 10px; text-align: right; }\n  .chips { display: flex; flex-wrap: wrap; gap: 6px; }\n  .parts { margin-top: 8px; padding-left: 10px; border-left: 2px solid var(--divider-color); }\n  .chip-code { margin-left: 6px; font-size: .75rem; opacity: .7; }\n  .actions { margin-top: 16px; }\n  .quick { width: 100%; min-height: 52px; }\n  .summary { margin: 0 0 8px; }\n  .version { margin: 8px 0; flex-wrap: nowrap; }\n  .strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 8px; }\n  .strip-day, .tile {\n    display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0;\n    min-width: 0; font-size: .75rem; white-space: nowrap;\n  }\n  .strip-day[aria-pressed=\"true\"], .tile[aria-pressed=\"true\"] {\n    background: none; color: inherit; box-shadow: 0 0 0 2px var(--primary-color);\n  }\n  .mark, .stamp {\n    display: grid; place-items: center; color: #000; font-weight: 600;\n    border-radius: 6px; box-shadow: inset 0 0 0 1px var(--divider-color);\n  }\n  .mark { width: 26px; height: 26px; }\n  .stamp { width: 100%; height: 34px; font-size: .9rem; }\n  .mark.none, .stamp.none { color: var(--primary-text-color); }\n  .missing, .tile.empty { border-style: dashed; }\n  .missing .mark, .tile.empty .stamp { color: var(--error-color); box-shadow: none; }\n  .stamps { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }\n  .tile { padding: 4px; }\n  .outlook { display: grid; gap: 4px; margin: 12px 0; padding: 10px 12px; border-radius: 10px; background: var(--secondary-background-color); }\n  .save {\n    position: sticky; bottom: 0; padding: 10px 0; z-index: 2;\n    background: var(--ha-card-background, var(--card-background-color));\n  }\n  .plot { display: flex; }\n  .plot { margin-top: 12px; }\n  .wide { min-width: 100%; padding: 0 12px; box-sizing: border-box; }\n  details { margin-top: 14px; }\n  summary { cursor: pointer; min-height: 32px; line-height: 32px; }\n  .badge { border-radius: 8px; padding: 2px 10px; color: #000; font-size: .85rem; }\n  .red { background: #e06666; }\n  .green, .green_baby { background: #34a853; }\n  .white_baby { background: #ffffff; }\n  .badge.white_baby { box-shadow: inset 0 0 0 1px var(--divider-color); }\n  .peak { background: #00ffff; }\n  .menses { background: #e06666; }\n  .yellow, .yellow_baby, .yellow_plus { background: #ffff00; }\n  .peak_plus { background: #b6d7a8; }\n  .peak_type { background: #cdffff; }\n  .other_mucus { background: #ffffff; }\n  .badge.other_mucus { box-shadow: inset 0 0 0 1px var(--divider-color); }\n  .normal { background: #34a853; }\n  .none { background: transparent; color: var(--primary-text-color); }\n  .cycle { margin-top: 18px; }\n  .stats { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 2px 0 6px; }\n  .grid { display: flex; overflow-x: auto; padding-bottom: 6px; }\n  .labels, .day { display: grid; grid-template-rows: repeat(10, 22px); font-size: .75rem; }\n  .labels {\n    position: sticky; left: 0; z-index: 1; padding-right: 8px;\n    background: var(--ha-card-background, var(--card-background-color));\n    color: var(--secondary-text-color); align-items: center; white-space: nowrap;\n  }\n  .day {\n    min-width: 42px; min-height: 0; padding: 0; border-radius: 0; border: 0;\n    border-right: 1px solid var(--divider-color); align-items: center; justify-items: center;\n  }\n  .day > span { white-space: nowrap; }\n  .day .code { color: #000; width: 100%; height: 100%; line-height: 22px; }\n  .day .code.none { color: var(--primary-text-color); }\n  .day[aria-pressed=\"true\"] { box-shadow: inset 0 0 0 2px var(--primary-color); background: none; color: inherit; }\n  .editor { border: 1px solid var(--divider-color); border-radius: 12px; padding: 12px; margin-top: 8px; }\n  .legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }\n  table { border-collapse: collapse; width: 100%; font-size: .85rem; }\n  th, td { text-align: right; padding: 4px 8px; border-bottom: 1px solid var(--divider-color); }\n  th:first-child, td:first-child { text-align: left; }\n  .scroll { overflow-x: auto; }\n  svg text { fill: var(--secondary-text-color); font-size: 11px; }\n  .length { --series: light-dark(#257de0, #3987e5); }\n  .menses_days { --series: light-dark(#ec4647, #e34948); }\n  .intercourse_count { --series: light-dark(#f2a600, #c98500); }\n  .peak_days { --series: light-dark(#008a17, #008300); }\n  .final_peak_day { --series: light-dark(#6a4ce2, #9085e9); }\n  .days_post_peak { --series: light-dark(#00b894, #199e70); }\n  .series { display: flex; align-items: center; gap: 6px; min-height: 40px; }\n  button.series[aria-pressed=\"true\"] {\n    background: var(--card-background-color); border-color: var(--series);\n    color: var(--primary-text-color);\n  }\n  button.series[aria-pressed=\"false\"] { opacity: .5; }\n  .swatch { width: 14px; height: 4px; border-radius: 2px; background: var(--series); }\n  .lines { flex: 1; height: 260px; overflow: visible; }\n  .lines:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }\n  .lines polyline { fill: none; stroke: var(--series); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }\n  .lines circle { fill: var(--series); }\n  .cursor { stroke: var(--secondary-text-color); stroke-dasharray: 3 3; }\n  .form { margin-top: 12px; }\n  .centered { text-align: center; }\n  .date { justify-content: center; margin-top: 8px; }\n  .more { margin-top: 16px; }\n  .editor > p:first-child { margin-top: 0; }\n  .tip { min-height: 2.8em; }\n", 
+lr = "\n  :host { display: block; }\n  ha-card { padding: 16px; }\n  h2 { font-size: 1.15rem; font-weight: 500; margin: 0 0 12px; }\n  button, input, textarea { font: inherit; color: var(--primary-text-color); }\n  button {\n    min-height: 40px; min-width: 40px; padding: 0 12px; border-radius: 10px; cursor: pointer;\n    border: 1px solid var(--divider-color); background: var(--card-background-color);\n  }\n  button:focus-visible, input:focus-visible, textarea:focus-visible, .day:focus-visible {\n    outline: 2px solid var(--primary-color); outline-offset: 1px;\n  }\n  button[aria-pressed=\"true\"], button.primary {\n    background: var(--primary-color); border-color: var(--primary-color);\n    color: var(--text-primary-color, #fff);\n  }\n  [hidden] { display: none !important; }\n  button:disabled { opacity: .5; cursor: default; }\n  input, textarea {\n    box-sizing: border-box; border: 1px solid var(--divider-color); border-radius: 10px;\n    background: var(--card-background-color); padding: 8px 10px;\n  }\n  textarea { width: 100%; min-height: 60px; resize: vertical; }\n  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }\n  .between { justify-content: space-between; }\n  .muted { color: var(--secondary-text-color); }\n  .small { font-size: .85rem; }\n  .error { color: var(--error-color); margin: 8px 0 0; }\n  .field { margin-top: 14px; }\n  .field-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }\n  .field-head input { width: 96px; min-height: 0; padding: 4px 10px; text-align: right; }\n  .chips { display: flex; flex-wrap: wrap; gap: 6px; }\n  .parts { margin-top: 8px; padding-left: 10px; border-left: 2px solid var(--divider-color); }\n  .actions { margin-top: 16px; }\n  .quick { width: 100%; }\n  .guide-field { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 8px; }\n  .guide-field strong { flex-basis: 100%; font-weight: 500; }\n  .version { margin: 8px 0; flex-wrap: nowrap; }\n  .strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 8px; }\n  .strip-day, .tile {\n    display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0;\n    min-width: 0; font-size: .75rem; white-space: nowrap;\n  }\n  .strip-day[aria-pressed=\"true\"], .tile[aria-pressed=\"true\"] {\n    background: none; color: inherit; box-shadow: 0 0 0 2px var(--primary-color);\n  }\n  .mark, .stamp {\n    display: grid; place-items: center; color: #000; font-weight: 600;\n    border-radius: 6px; box-shadow: inset 0 0 0 1px var(--divider-color);\n  }\n  .mark { width: 26px; height: 26px; }\n  .stamp { width: 100%; height: 34px; font-size: .9rem; }\n  .mark.none, .stamp.none { color: var(--primary-text-color); }\n  .missing, .tile.empty { border-style: dashed; }\n  .missing .mark, .tile.empty .stamp { color: var(--error-color); box-shadow: none; }\n  .stamps { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }\n  .tile { padding: 4px; }\n  .outlook { display: grid; gap: 4px; margin: 12px 0; padding: 10px 12px; border-radius: 10px; background: var(--secondary-background-color); }\n  .save {\n    position: sticky; bottom: 0; padding: 10px 0; z-index: 2;\n    background: var(--ha-card-background, var(--card-background-color));\n  }\n  .plot { display: flex; }\n  .plot { margin-top: 12px; }\n  .wide { min-width: 100%; padding: 0 12px; box-sizing: border-box; }\n  details { margin-top: 14px; }\n  summary { cursor: pointer; min-height: 32px; line-height: 32px; }\n  .badge { border-radius: 8px; padding: 2px 10px; color: #000; font-size: .85rem; }\n  .red { background: #e06666; }\n  .green, .green_baby { background: #34a853; }\n  .white_baby { background: #ffffff; }\n  .badge.white_baby { box-shadow: inset 0 0 0 1px var(--divider-color); }\n  .peak { background: #00ffff; }\n  .menses { background: #e06666; }\n  .yellow, .yellow_baby, .yellow_plus { background: #ffff00; }\n  .peak_plus { background: #b6d7a8; }\n  .peak_type { background: #cdffff; }\n  .other_mucus { background: #ffffff; }\n  .badge.other_mucus { box-shadow: inset 0 0 0 1px var(--divider-color); }\n  .normal { background: #34a853; }\n  .none { background: transparent; color: var(--primary-text-color); }\n  .cycle { margin-top: 18px; }\n  .stats { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 2px 0 6px; }\n  .grid { display: flex; overflow-x: auto; padding-bottom: 6px; }\n  .labels, .day { display: grid; grid-template-rows: repeat(10, 22px); font-size: .75rem; }\n  .labels {\n    position: sticky; left: 0; z-index: 1; padding-right: 8px;\n    background: var(--ha-card-background, var(--card-background-color));\n    color: var(--secondary-text-color); align-items: center; white-space: nowrap;\n  }\n  .day {\n    min-width: 42px; min-height: 0; padding: 0; border-radius: 0; border: 0;\n    border-right: 1px solid var(--divider-color); align-items: center; justify-items: center;\n  }\n  .day > span { white-space: nowrap; }\n  .day .code { color: #000; width: 100%; height: 100%; line-height: 22px; }\n  .day .code.none { color: var(--primary-text-color); }\n  .day[aria-pressed=\"true\"] { box-shadow: inset 0 0 0 2px var(--primary-color); background: none; color: inherit; }\n  .editor { border: 1px solid var(--divider-color); border-radius: 12px; padding: 12px; margin-top: 8px; }\n  .legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }\n  table { border-collapse: collapse; width: 100%; font-size: .85rem; }\n  th, td { text-align: right; padding: 4px 8px; border-bottom: 1px solid var(--divider-color); }\n  th:first-child, td:first-child { text-align: left; }\n  .scroll { overflow-x: auto; }\n  svg text { fill: var(--secondary-text-color); font-size: 11px; }\n  .length { --series: light-dark(#257de0, #3987e5); }\n  .menses_days { --series: light-dark(#ec4647, #e34948); }\n  .intercourse_count { --series: light-dark(#f2a600, #c98500); }\n  .peak_days { --series: light-dark(#008a17, #008300); }\n  .final_peak_day { --series: light-dark(#6a4ce2, #9085e9); }\n  .days_post_peak { --series: light-dark(#00b894, #199e70); }\n  .series { display: flex; align-items: center; gap: 6px; min-height: 40px; }\n  button.series[aria-pressed=\"true\"] {\n    background: var(--card-background-color); border-color: var(--series);\n    color: var(--primary-text-color);\n  }\n  button.series[aria-pressed=\"false\"] { opacity: .5; }\n  .swatch { width: 14px; height: 4px; border-radius: 2px; background: var(--series); }\n  .lines { flex: 1; height: 260px; overflow: visible; }\n  .lines:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }\n  .lines polyline { fill: none; stroke: var(--series); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }\n  .lines circle { fill: var(--series); }\n  .cursor { stroke: var(--secondary-text-color); stroke-dasharray: 3 3; }\n  .form { margin-top: 12px; }\n  .centered { text-align: center; }\n  .date { justify-content: center; margin-top: 8px; }\n  .more { margin-top: 16px; }\n  .editor > p:first-child { margin-top: 0; }\n  .tip { min-height: 2.8em; }\n", 
 // src/card/chart-card.ts
 J = class extends HTMLElement {
 	body = document.createElement("ha-card");
@@ -1417,7 +1419,7 @@ J = class extends HTMLElement {
 	#r;
 	constructor() {
 		super();
-		let e = K.html("style", {}, cr);
+		let e = W.html("style", {}, lr);
 		this.attachShadow({ mode: "open" }).append(e, this.body);
 	}
 	static getConfigForm() {
@@ -1460,7 +1462,7 @@ J = class extends HTMLElement {
 		return new tr(this.hass, this.#e.entry_id);
 	}
 	get dates() {
-		return new or(this.hass);
+		return new cr(this.hass);
 	}
 	connectedCallback() {
 		this.#t !== void 0 && !this.#n && this.#i();
@@ -1472,13 +1474,13 @@ J = class extends HTMLElement {
 		try {
 			await this.load();
 		} catch (e) {
-			this.body.replaceChildren(this.heading(), q.element(q.message(e)), K.button("Try Again", () => {
+			this.body.replaceChildren(this.heading(), q.element(q.message(e)), W.button("Try Again", () => {
 				this.#i();
 			}));
 		}
 	}
 	heading() {
-		return K.html("h2", {}, this.#e.title ?? this.defaultTitle);
+		return W.html("h2", {}, this.#e.title ?? this.defaultTitle);
 	}
 	#i() {
 		this.#a(), this.#n = !0, this.#r = this.client.subscribe(() => void this.reload()), this.#r.catch(() => void 0), this.reload();
@@ -1488,7 +1490,7 @@ J = class extends HTMLElement {
 	}
 }, 
 // src/editor/code-control.ts
-lr = class e {
+ur = class e {
 	root;
 	#e;
 	#t;
@@ -1497,7 +1499,7 @@ lr = class e {
 	#i;
 	#a;
 	constructor(t, n, r) {
-		this.#e = t, this.#a = r, this.#t = K.html("input", {
+		this.#e = t, this.#a = r, this.#t = W.html("input", {
 			properties: {
 				value: n,
 				maxLength: 100,
@@ -1506,53 +1508,58 @@ lr = class e {
 			},
 			attributes: { "aria-label": `${t.label} Code` },
 			on: { input: () => {
-				this.#d();
+				this.#f();
 			} }
-		}), this.#n = t.codes.map((e) => this.#o(e)), this.#r = t.parts.map((e) => this.#s(e)), this.#i = e.#l("chips parts", this.#r), this.root = this.#p(), this.#f();
+		}), this.#n = t.codes.map((e) => this.#s(e)), this.#r = t.parts.map((e) => this.#c(e)), this.#i = e.#u("chips parts", this.#o ? this.#r : []), this.root = this.#m(), this.#p();
 	}
-	#o({ code: e, term: t }) {
-		return {
-			element: this.#c(t, e, (t) => t.withBase(e)),
-			isChosen: (t) => t.base === e
-		};
+	get #o() {
+		return this.#e.partsFollow !== void 0;
 	}
 	#s({ code: e, term: t }) {
 		return {
-			element: this.#c(t, e, (t) => t.withPart(e)),
+			element: this.#l(t, e, (t) => t.withBase(e)),
+			isChosen: (t) => t.base === e
+		};
+	}
+	#c({ code: e, term: t }) {
+		return {
+			element: this.#l(t, e, (t) => t.withPart(e)),
 			isChosen: (t) => t.parts.has(e)
 		};
 	}
-	#c(e, t, n) {
-		return K.html("button", {
-			properties: { type: "button" },
-			attributes: { "aria-label": e },
+	#l(e, t, n) {
+		return W.html("button", {
+			properties: {
+				type: "button",
+				title: e
+			},
 			on: { click: () => {
-				this.#t.value = n(this.#u), this.#d();
+				this.#t.value = n(this.#d), this.#f();
 			} }
-		}, e, e === t ? null : K.styled("span", "chip-code", t));
+		}, t);
 	}
-	static #l(e, t) {
-		return K.styled("div", e, ...t.map((e) => e.element));
+	static #u(e, t) {
+		return W.styled("div", e, ...t.map((e) => e.element));
 	}
-	get #u() {
+	get #d() {
 		return nr.split(this.#e, this.#t.value);
 	}
-	#d() {
-		this.#f(), this.#a(this.#t.value);
-	}
 	#f() {
-		let e = this.#u;
-		for (let { element: t, isChosen: n } of [...this.#n, ...this.#r]) t.setAttribute("aria-pressed", String(n(e)));
-		let { partsFollow: t, parts: n } = this.#e;
-		this.#i.hidden = n.length === 0 || t !== void 0 && e.parts.size === 0 && !t.includes(e.base);
+		this.#p(), this.#a(this.#t.value);
 	}
 	#p() {
-		let { label: t } = this.#e, n = K.styled("div", "field", K.styled("div", "field-head", K.html("span", {}, t), this.#t), e.#l("chips", this.#n), this.#i);
+		let e = this.#d;
+		for (let { element: t, isChosen: n } of [...this.#n, ...this.#r]) t.setAttribute("aria-pressed", String(n(e)));
+		let { partsFollow: t } = this.#e;
+		this.#i.hidden = t === void 0 || e.parts.size === 0 && !t.includes(e.base);
+	}
+	#m() {
+		let { label: t } = this.#e, n = W.styled("div", "field", W.styled("div", "field-head", W.html("span", {}, t), this.#t), e.#u("chips", this.#o ? this.#n : [...this.#n, ...this.#r]), this.#i);
 		return n.role = "group", n.ariaLabel = t, n;
 	}
 }, 
 // src/editor/draft.ts
-ur = class {
+dr = class {
 	#e;
 	#t;
 	constructor(e) {
@@ -1585,7 +1592,7 @@ ur = class {
 	}
 }, 
 // src/editor/day-editor.ts
-dr = class e {
+ei = class e {
 	root = document.createElement("div");
 	#e;
 	#t = "";
@@ -1608,7 +1615,7 @@ dr = class e {
 		try {
 			let t = await this.#e.client.day(e);
 			if (this.#t !== e) return;
-			this.#n = new ur(t.observation), this.#r = t.history;
+			this.#n = new dr(t.observation), this.#r = t.history;
 		} catch (t) {
 			if (this.#t !== e) return;
 			this.#n = void 0, this.#i = q.message(t);
@@ -1632,23 +1639,21 @@ dr = class e {
 			this.root.replaceChildren(...n);
 			return;
 		}
-		let r = this.#l(), i = K.styled("p", "summary small muted"), a = K.button(this.#a ? "Saving…" : "Save", () => void this.#s(t.changes), { properties: { className: "primary" } }), o = K.button("Undo Changes", () => {
+		let r = this.#l(), i = W.button(this.#a ? "Saving…" : "Save", () => void this.#s(t.changes), { properties: { className: "primary" } }), a = W.button("Undo Changes", () => {
 			t.undo(), this.#c();
-		}), s = K.button("Clear Day…", () => {
+		}), o = W.button("Clear Day…", () => {
 			this.#o = !0, this.#c();
-		}, { properties: { disabled: this.#a } }), c = () => {
-			a.disabled = o.disabled = !t.isDirty || this.#a, r.hidden = !t.isNew || t.isDirty, s.hidden = t.isNew || t.isDirty || this.#o;
-			let e = W.words(t.current);
-			i.textContent = e.length === 0 ? "Nothing recorded yet." : e.join(" · ");
+		}, { properties: { disabled: this.#a } }), s = () => {
+			i.disabled = a.disabled = !t.isDirty || this.#a, r.hidden = !t.isNew || t.isDirty, o.hidden = t.isNew || t.isDirty || this.#o;
 		};
-		c(), this.root.replaceChildren(r, ...e.#f(t, c), K.styled("div", "save", i, K.styled("div", "row", a, o, s)), ...this.#o ? [this.#u()] : [], ...n, ...this.#p());
+		s(), this.root.replaceChildren(r, ...e.#f(t, s), W.styled("div", "save", W.styled("div", "row", i, a, o)), ...this.#o ? [this.#u()] : [], ...n, ...this.#p(), or.render());
 	}
 	#l() {
 		let e = {
 			type: "0",
 			frequency: "AD"
 		};
-		return K.button("Dry, All Day", () => void this.#s(e), { properties: {
+		return W.button("0 AD", () => void this.#s(e), { properties: {
 			className: "primary quick",
 			disabled: this.#a
 		} });
@@ -1663,9 +1668,9 @@ dr = class e {
 			peak: "",
 			notes: ""
 		};
-		return K.styled("div", "actions editor", K.html("p", {}, `Clear everything recorded for ${this.#e.dates.long(this.#t)}? You can bring it back from Saved Versions.`), K.styled("div", "row", K.button("Cancel", () => {
+		return W.styled("div", "actions editor", W.html("p", {}, `Clear everything recorded for ${this.#e.dates.long(this.#t)}? You can bring it back from Saved Versions.`), W.styled("div", "row", W.button("Cancel", () => {
 			this.#o = !1, this.#c();
-		}), K.button("Clear Day", () => void this.#s(e), { properties: {
+		}), W.button("Clear Day", () => void this.#s(e), { properties: {
 			className: "primary",
 			disabled: this.#a
 		} })));
@@ -1674,7 +1679,7 @@ dr = class e {
 		this.#n?.replace(e), this.#o = !1, this.#c();
 	}
 	static #f(e, t) {
-		let n = K.html("textarea", {
+		let n = W.html("textarea", {
 			properties: {
 				value: e.current.notes,
 				maxLength: 4e3
@@ -1684,31 +1689,31 @@ dr = class e {
 				e.set("notes", n.value), t();
 			} }
 		});
-		return [...H.map((n) => new lr(n, e.current[n.key], (r) => {
+		return [...H.map((n) => new ur(n, e.current[n.key], (r) => {
 			e.set(n.key, r), t();
-		}).root), K.styled("div", "field", K.styled("div", "field-head", "Notes"), n)];
+		}).root), W.styled("div", "field", W.styled("div", "field-head", "Notes"), n)];
 	}
 	#p() {
 		if (this.#r.length === 0) return [];
 		let e = String(this.#r.length);
-		return [K.html("details", {}, K.styled("summary", "muted small", `Saved Versions (${e})`), ...this.#r.map((e, t) => this.#m(e, t === 0)))];
+		return [W.html("details", {}, W.styled("summary", "muted small", `Saved Versions (${e})`), ...this.#r.map((e, t) => this.#m(e, t === 0)))];
 	}
 	#m({ recorded_at: e, observation: t }, n) {
-		let r = this.#e.dates.moment(e), i = K.html("span", {}, K.styled("span", "muted", `${r}: `), t === null ? "Cleared" : W.words(t).join(" · ")), a = t === null || n ? null : K.button("Use This Version", () => {
+		let r = this.#e.dates.moment(e), i = W.html("span", {}, W.styled("span", "muted", `${r}: `), t === null ? "Cleared" : G.filled(t).join(" · ")), a = t === null || n ? null : W.button("Use This Version", () => {
 			this.#d(t);
 		}, { attributes: { "aria-label": `Use the Version of ${r}` } });
-		return K.styled("div", "row between small version", i, a);
+		return W.styled("div", "row between small version", i, a);
 	}
 }, 
 // src/entry/day-strip.ts
-ei = 14, ti = class e {
+ti = 14, ni = class e {
 	static render(t) {
-		let n = new Map(t.cycles.flatMap((e) => e.days).map((e) => [e.date, e])), r = t.cycles.at(-1)?.start ?? t.today, i = Array.from({ length: ei }, (e, n) => G.add(t.today, n + 1 - ei)).filter((e) => e >= r), a = K.styled("div", "strip", ...i.map((r) => e.#e(t, r, n.get(r))));
+		let n = new Map(t.cycles.flatMap((e) => e.days).map((e) => [e.date, e])), r = t.cycles.at(-1)?.start ?? t.today, i = Array.from({ length: ti }, (e, n) => K.add(t.today, n + 1 - ti)).filter((e) => e >= r), a = W.styled("div", "strip", ...i.map((r) => e.#e(t, r, n.get(r))));
 		return a.role = "group", a.ariaLabel = "Recent Days", a;
 	}
 	static #e(e, t, n) {
 		let { dates: r, selected: i, today: a } = e, o = n === void 0 ? t === a ? "open" : "missing" : "done", s = n?.stamp ?? "none", c = s === "none" ? [] : [U[s].meaning.toLowerCase()], l = o === "done" ? "recorded" : "not recorded";
-		return K.html("button", {
+		return W.html("button", {
 			properties: { className: `strip-day ${o}` },
 			attributes: {
 				"aria-label": [
@@ -1721,20 +1726,20 @@ ei = 14, ti = class e {
 			on: { click: () => {
 				e.select(t);
 			} }
-		}, K.styled("span", "muted", r.format(t, { weekday: "narrow" })), K.styled("span", `mark ${s}`, {
+		}, W.styled("span", "muted", r.format(t, { weekday: "narrow" })), W.styled("span", `mark ${s}`, {
 			done: "✓",
 			missing: "!",
 			open: ""
-		}[o]), K.html("span", {}, r.format(t, { day: "numeric" })));
+		}[o]), W.html("span", {}, r.format(t, { day: "numeric" })));
 	}
 }, 
 // src/entry/outlook-panel.ts
-ni = class e {
+ri = class e {
 	static render(t, n) {
-		return t.fertility_text === null ? [] : [K.styled("div", "outlook", e.#e("Today", t.fertility_text), e.#e("Next Menses", e.#t(t, n)), ...t.concerns.map(({ text: t }) => e.#e("Ask About", t)))];
+		return t.fertility_text === null ? [] : [W.styled("div", "outlook", e.#e("Today", t.fertility_text), e.#e("Next Menses", e.#t(t, n)), ...t.concerns.map(({ text: t }) => e.#e("Ask About", t)))];
 	}
 	static #e(e, t) {
-		return K.html("div", {}, K.styled("span", "muted", `${e}: `), t);
+		return W.html("div", {}, W.styled("span", "muted", `${e}: `), t);
 	}
 	static #t({ menses: e }, t) {
 		if (e === null) return "no estimate before three finished cycles";
@@ -1747,21 +1752,21 @@ ni = class e {
 	}
 }, 
 // src/entry/entry-card.ts
-ri = 2, r = class e extends J {
+ii = 2, r = class e extends J {
 	defaultTitle = "Daily Entry";
-	#e = new dr(this);
+	#e = new ei(this);
 	#t;
 	#n = !1;
 	#r = "";
 	async load() {
-		let [t, n] = await Promise.all([this.client.overview(), this.client.newestCycles(ri)]), r = this.#t, i = r?.date === r?.overview.today && !this.#e.isDirty, a = r === void 0 ? e.#i(t.today) : i ? t.today : r.date;
+		let [t, n] = await Promise.all([this.client.overview(), this.client.newestCycles(ii)]), r = this.#t, i = r?.date === r?.overview.today && !this.#e.isDirty, a = r === void 0 ? e.#i(t.today) : i ? t.today : r.date;
 		this.#o(t, n.cycles, a), this.#e.date === a ? await this.#e.refresh() : await this.#e.open(a), this.#l();
 	}
 	static #i(e) {
 		let t = new URLSearchParams(window.location.search).get("day") ?? "";
 		if (/^\d{4}-\d{2}-\d{2}$/.test(t) && t <= e) return t;
-		let n = G.add(e, -1);
-		return G.local(/* @__PURE__ */ new Date()) === n ? n : e;
+		let n = K.add(e, -1);
+		return K.local(/* @__PURE__ */ new Date()) === n ? n : e;
 	}
 	get #a() {
 		if (this.#t === void 0) throw Error("The chart is not loaded");
@@ -1795,29 +1800,29 @@ ri = 2, r = class e extends J {
 	}
 	#l() {
 		let { cycle: e, overview: t } = this.#a;
-		this.body.replaceChildren(this.heading(), ...this.#u(), ...ni.render(t.outlook, this.dates), this.#d(), this.#f(), ...this.#r === "" ? [] : [q.element(this.#r)], e === void 0 ? K.html("p", {}, "Start a cycle to record this day.") : K.styled("div", "form", this.#e.root), ...this.#p()), this.#r = "";
+		this.body.replaceChildren(this.heading(), ...this.#u(), ...ri.render(t.outlook, this.dates), this.#d(), this.#f(), ...this.#r === "" ? [] : [q.element(this.#r)], e === void 0 ? W.html("p", {}, "Start a cycle to record this day.") : W.styled("div", "form", this.#e.root), ...this.#p()), this.#r = "";
 	}
 	#u() {
 		let { overview: e, recent: t, date: n } = this.#a;
 		if (t.length === 0) return [];
 		let r = e.outlook.missing_days, i = r.findLast((e) => e !== n), a = String(r.length);
-		return [ti.render({
+		return [ni.render({
 			cycles: t,
 			today: e.today,
 			selected: n,
 			dates: this.dates,
 			select: (e) => void this.#s(e)
-		}), K.styled("div", "row between small", r.length === 0 ? "Every earlier day of this cycle is recorded." : `Days missing in this cycle: ${a}`, i === void 0 ? null : K.button("Open Missing Day", () => void this.#s(i)))];
+		}), W.styled("div", "row between small", r.length === 0 ? "Every earlier day of this cycle is recorded." : `Days missing in this cycle: ${a}`, i === void 0 ? null : W.button("Open Missing Day", () => void this.#s(i)))];
 	}
 	#d() {
-		let { date: e, cycle: t, overview: n } = this.#a, r = this.dates.long(e), i = t === void 0 ? "Before the first cycle" : `Cycle day ${String(G.between(t.start, e) + 1)}`, a = (t, r, i) => K.button(t, () => void this.#s(G.add(e, i)), {
+		let { date: e, cycle: t, overview: n } = this.#a, r = this.dates.long(e), i = t === void 0 ? "Before the first cycle" : `Cycle day ${String(K.between(t.start, e) + 1)}`, a = (t, r, i) => W.button(t, () => void this.#s(K.add(e, i)), {
 			attributes: { "aria-label": r },
 			properties: { disabled: i > 0 && e >= n.today }
 		});
-		return K.styled("div", "row between", a("‹", "Previous Day", -1), K.styled("div", "centered", K.html("div", {}, e === n.today ? `Today, ${r}` : r), K.styled("div", "muted small", i)), a("›", "Next Day", 1));
+		return W.styled("div", "row between", a("‹", "Previous Day", -1), W.styled("div", "centered", W.html("div", {}, e === n.today ? `Today, ${r}` : r), W.styled("div", "muted small", i)), a("›", "Next Day", 1));
 	}
 	#f() {
-		let { date: e, overview: t } = this.#a, n = K.html("input", {
+		let { date: e, overview: t } = this.#a, n = W.html("input", {
 			properties: {
 				type: "date",
 				value: e,
@@ -1828,7 +1833,7 @@ ri = 2, r = class e extends J {
 				n.value !== "" && this.#s(n.value);
 			} }
 		});
-		return K.styled("div", "row date", n, e === t.today ? null : K.button("Go to Today", () => void this.#s(t.today)));
+		return W.styled("div", "row date", n, e === t.today ? null : W.button("Go to Today", () => void this.#s(t.today)));
 	}
 	#p() {
 		let { date: e, cycle: t } = this.#a;
@@ -1837,14 +1842,14 @@ ri = 2, r = class e extends J {
 			this.#n = e, this.#l();
 		};
 		if (!this.#n) {
-			let e = K.button("Start New Cycle…", () => {
+			let e = W.button("Start New Cycle…", () => {
 				n(!0);
 			});
-			return [K.styled("div", "actions", e)];
+			return [W.styled("div", "actions", e)];
 		}
-		return [K.styled("div", "actions editor", K.html("p", {}, `Make ${this.dates.long(e)} day 1 of a new cycle?`), K.styled("div", "row", K.button("Cancel", () => {
+		return [W.styled("div", "actions editor", W.html("p", {}, `Make ${this.dates.long(e)} day 1 of a new cycle?`), W.styled("div", "row", W.button("Cancel", () => {
 			n(!1);
-		}), K.button("Start Cycle", () => void this.#c(), { properties: { className: "primary" } })))];
+		}), W.button("Start Cycle", () => void this.#c(), { properties: { className: "primary" } })))];
 	}
 }, 
 // src/grid/cycle-text.ts
@@ -1858,14 +1863,14 @@ X = class e {
 			["Final Peak Day", e.final_peak_day],
 			["Days Post Peak", e.days_post_peak]
 		];
-		return K.styled("div", "stats small muted", ...t.map(([e, t]) => K.html("span", {}, `${e}: ${String(t ?? "–")}`)));
+		return W.styled("div", "stats small muted", ...t.map(([e, t]) => W.html("span", {}, `${e}: ${String(t ?? "–")}`)));
 	}
 	static day(t, n, r = []) {
 		return [
 			n.long(t.date),
 			e.stamp(t),
 			...r,
-			...W.words(t)
+			...G.filled(t)
 		];
 	}
 	static stamp({ stamp: e, stamp_reason: t }) {
@@ -1873,18 +1878,18 @@ X = class e {
 	}
 }, 
 // src/grid/cycle-view.ts
-ii = [
+ai = [
 	"Day",
 	"Date",
 	"Stamp",
 	"Mucus",
-	"How Often",
+	"Frequency",
 	"Bleeding",
 	"Pain",
 	"Intercourse",
 	"Peak",
 	"Notes"
-], ai = class {
+], oi = class {
 	#e;
 	#t;
 	#n;
@@ -1892,7 +1897,7 @@ ii = [
 		this.#e = e, this.#t = t, this.#n = n;
 	}
 	render(e, t) {
-		let n = K.styled("div", "grid", K.styled("div", "labels", ...ii.map((e) => K.html("span", {}, e))), ...e.days.map((e) => this.#r(e, e.date === t)));
+		let n = W.styled("div", "grid", W.styled("div", "labels", ...ai.map((e) => W.html("span", {}, e))), ...e.days.map((e) => this.#r(e, e.date === t)));
 		return n.dataset.start = e.start, n;
 	}
 	#r(e, t) {
@@ -1904,7 +1909,7 @@ ii = [
 			e.intercourse,
 			e.peak
 		];
-		return K.html("button", {
+		return W.html("button", {
 			properties: {
 				className: "day",
 				title: i.join("\n")
@@ -1916,11 +1921,11 @@ ii = [
 			on: { click: () => {
 				this.#n(e.date);
 			} }
-		}, K.styled("span", "muted", String(e.cycle_day)), K.html("span", {}, this.#e.short(e.date)), K.styled("span", `code ${n}`, n.endsWith("_baby") ? "👶" : ""), ...a.map((e) => K.styled("span", `code ${r}`, e)), K.html("span", {}, e.notes === "" ? "" : "✎"));
+		}, W.styled("span", "muted", String(e.cycle_day)), W.html("span", {}, this.#e.short(e.date)), W.styled("span", `code ${n}`, n.endsWith("_baby") ? "👶" : ""), ...a.map((e) => W.styled("span", `code ${r}`, e)), W.html("span", {}, e.notes === "" ? "" : "✎"));
 	}
 }, 
 // src/grid/stamp-view.ts
-oi = class e {
+si = class e {
 	#e;
 	#t;
 	#n;
@@ -1928,15 +1933,15 @@ oi = class e {
 		this.#e = e, this.#t = t, this.#n = n;
 	}
 	render(e, t, n) {
-		let r = new Map(e.days.map((e) => [e.date, e])), i = Math.max(0, G.between(e.start, t) + 1);
-		return K.styled("div", "stamps", ...Array.from({ length: i }, (t, i) => {
-			let a = G.add(e.start, i);
+		let r = new Map(e.days.map((e) => [e.date, e])), i = Math.max(0, K.between(e.start, t) + 1);
+		return W.styled("div", "stamps", ...Array.from({ length: i }, (t, i) => {
+			let a = K.add(e.start, i);
 			return this.#r(a, i + 1, r.get(a), a === n);
 		}));
 	}
 	#r(t, n, r, i) {
 		let a = r === void 0 ? [this.#e.long(t), "not recorded"] : X.day(r, this.#e);
-		return K.html("button", {
+		return W.html("button", {
 			properties: {
 				className: r === void 0 ? "tile empty" : "tile",
 				title: a.join("\n")
@@ -1948,21 +1953,21 @@ oi = class e {
 			on: { click: () => {
 				this.#n(t);
 			} }
-		}, K.html("span", {}, String(n)), K.styled("span", `stamp ${r?.stamp ?? "none"}`, r === void 0 ? t === this.#t ? "" : "!" : e.#i(r)), K.styled("span", "muted", this.#e.short(t)));
+		}, W.html("span", {}, String(n)), W.styled("span", `stamp ${r?.stamp ?? "none"}`, r === void 0 ? t === this.#t ? "" : "!" : e.#i(r)), W.styled("span", "muted", this.#e.short(t)));
 	}
 	static #i(e) {
 		return `${e.stamp?.endsWith("_baby") === !0 ? "👶" : ""}${e.peak}${e.notes === "" ? "" : "✎"}`;
 	}
 }, 
 // src/grid/grid-card.ts
-si = {
+ci = {
 	stamps: "Stamps",
 	codes: "All Codes"
-}, ci = 8, li = {
+}, li = 8, ui = {
 	missing: "nothing recorded from this day until the next entry",
 	no_mucus_record: "light bleeding without a mucus record; the rules ask for both",
 	peak_without_mucus: "marked Peak without peak-type mucus"
-}, ui = class extends J {
+}, di = class extends J {
 	defaultTitle = "Chart";
 	#e = "stamps";
 	#t = "";
@@ -1985,63 +1990,63 @@ si = {
 		this.#t = e.today, this.#r = e.review, this.#i = e.colors, this.#a = t, await this.#o?.refresh(), this.#l();
 	}
 	async #s(e) {
-		this.#o?.isDirty !== !0 && (this.#o?.date === e ? this.#c() : (this.#o = new dr(this), await this.#o.open(e), this.#l()));
+		this.#o?.isDirty !== !0 && (this.#o?.date === e ? this.#c() : (this.#o = new ei(this), await this.#o.open(e), this.#l()));
 	}
 	#c() {
 		this.#o = void 0, this.#l();
 	}
 	#l() {
 		let e = new Map(this.#f.map((e) => [e.dataset.start, e.scrollLeft])), { cycles: t } = this.#a;
-		this.body.replaceChildren(K.styled("div", "row between", this.heading(), this.#u()), ...t.map((e, n) => this.#d(e, t[n - 1])), ...this.#p(), ...this.#h(), ...this.#g());
+		this.body.replaceChildren(W.styled("div", "row between", this.heading(), this.#u()), ...t.map((e, n) => this.#d(e, t[n - 1])), ...this.#p(), ...this.#h(), or.render(...this.#g()));
 		for (let [t, n] of this.#f.entries()) n.scrollLeft = e.get(n.dataset.start) ?? (t === 0 ? n.scrollWidth : 0);
 	}
 	#u() {
-		return K.styled("div", "row", ...["stamps", "codes"].map((e) => K.button(si[e], () => {
+		return W.styled("div", "row", ...["stamps", "codes"].map((e) => W.button(ci[e], () => {
 			this.#e = e, this.#l();
 		}, { attributes: { "aria-pressed": String(e === this.#e) } })));
 	}
 	#d(e, t) {
-		let n = this.#o?.date, r = t === void 0 ? this.#t : G.add(t.start, -1), i = (e) => void this.#s(e), a = this.#e === "stamps" ? new oi(this.dates, this.#t, i).render(e, r, n) : new ai(this.dates, this.#i, i).render(e, n), o = n !== void 0 && n >= e.start && n <= r;
-		return K.styled("section", "cycle", K.html("strong", {}, this.dates.long(e.start)), X.stats(e), a, o ? this.#m() : null);
+		let n = this.#o?.date, r = t === void 0 ? this.#t : K.add(t.start, -1), i = (e) => void this.#s(e), a = this.#e === "stamps" ? new si(this.dates, this.#t, i).render(e, r, n) : new oi(this.dates, this.#i, i).render(e, n), o = n !== void 0 && n >= e.start && n <= r;
+		return W.styled("section", "cycle", W.html("strong", {}, this.dates.long(e.start)), X.stats(e), a, o ? this.#m() : null);
 	}
 	get #f() {
 		return [...this.body.querySelectorAll(".grid")];
 	}
 	#p() {
 		let { total: e, cycles: t } = this.#a;
-		if (e === 0) return [K.html("p", {}, "No cycles yet. Start one on the Daily Entry card.")];
+		if (e === 0) return [W.html("p", {}, "No cycles yet. Start one on the Daily Entry card.")];
 		let n = e - t.length;
-		return n <= 0 ? [] : [K.button(`Show Older Cycles (${String(n)})`, () => {
-			this.#n += ci, this.reload();
+		return n <= 0 ? [] : [W.button(`Show Older Cycles (${String(n)})`, () => {
+			this.#n += li, this.reload();
 		}, { properties: { className: "more" } })];
 	}
 	#m() {
-		return this.#o === void 0 ? null : K.styled("div", "editor", K.styled("div", "row between", K.html("strong", {}, this.dates.long(this.#o.date)), K.button("Close", () => {
+		return this.#o === void 0 ? null : W.styled("div", "editor", W.styled("div", "row between", W.html("strong", {}, this.dates.long(this.#o.date)), W.button("Close", () => {
 			this.#c();
 		})), this.#o.root);
 	}
 	#h() {
 		if (this.#r.length === 0) return [];
 		let e = String(this.#r.length);
-		return [K.html("details", {}, K.html("summary", {}, `Check These Entries (${e})`), K.styled("p", "muted small", "Unknown codes, missing days, and records that the rules do not expect. Nothing is changed for you."), ...this.#r.map((e) => K.styled("p", "small", `${this.dates.long(e.date)}: `, li[e.field] ?? `${W.label(e.field)} “${e.value}”`)))];
+		return [W.html("details", {}, W.html("summary", {}, `Check These Entries (${e})`), W.styled("p", "muted small", "Unknown codes, missing days, and records that the rules do not expect. Nothing is changed for you."), ...this.#r.map((e) => W.styled("p", "small", `${this.dates.long(e.date)}: `, ui[e.field] ?? `${G.label(e.field)} “${e.value}”`)))];
 	}
 	#g() {
-		let e = (e) => K.styled("div", "legend", ...e.map(([e, t]) => K.styled("span", `badge ${e}`, e.endsWith("_baby") ? `👶 ${t}` : t)));
+		let e = (e) => W.styled("div", "legend", ...e.map(([e, t]) => W.styled("span", `badge ${e}`, e.endsWith("_baby") ? `👶 ${t}` : t)));
 		return [
 			e(Object.entries(U).map(([e, { name: t, meaning: n }]) => [e, `${t}: ${n}`])),
 			...this.#i === "stamps" ? [] : [e(Object.entries(rr))],
-			K.styled("p", "muted small", "Stamps follow the published charting rules and your options. They do not replace your practitioner.")
+			W.styled("p", "muted small", "Stamps follow the published charting rules and your options. They do not replace your practitioner.")
 		];
 	}
 }, 
 // src/trends/line-chart.ts
-Z = 1e3, di = 90, ea = 6, ta = 9, na = /* @__PURE__ */ new Map([["ArrowLeft", -1], ["ArrowRight", 1]]), ra = class e {
+Z = 1e3, ea = 90, ta = 6, na = 9, ra = /* @__PURE__ */ new Map([["ArrowLeft", -1], ["ArrowRight", 1]]), ia = class e {
 	#e;
 	#t;
 	#n;
-	#r = K.svg("line", {
+	#r = W.svg("line", {
 		y1: "4%",
-		y2: `${String(di)}%`,
+		y2: `${String(ea)}%`,
 		class: "cursor",
 		visibility: "hidden"
 	});
@@ -2055,33 +2060,33 @@ Z = 1e3, di = 90, ea = 6, ta = 9, na = /* @__PURE__ */ new Map([["ArrowLeft", -1
 		})), this.#n = n, this.#i = t.length;
 	}
 	render(t) {
-		let n = this.#t.flatMap(({ cycle: e }) => t.map(({ key: t }) => e[t] ?? 0)), r = Math.max(10, Math.ceil(Math.max(0, ...n) / 10) * 10), i = K.svg("svg", {
+		let n = this.#t.flatMap(({ cycle: e }) => t.map(({ key: t }) => e[t] ?? 0)), r = Math.max(10, Math.ceil(Math.max(0, ...n) / 10) * 10), i = W.svg("svg", {
 			class: "lines",
 			tabindex: 0,
 			role: "application",
 			"aria-label": "Cycle numbers over time. Use the arrow keys to move between cycles.",
-			style: `min-width: ${String(this.#t.length * ta)}px`
+			style: `min-width: ${String(this.#t.length * na)}px`
 		}, ...e.#a(r), ...this.#o(), this.#r, ...this.#s(t, r), ...this.#c(t, r));
 		return i.addEventListener("pointermove", (e) => {
 			this.#u(e, i);
 		}), i.addEventListener("pointerdown", (e) => {
 			this.#u(e, i);
 		}), i.addEventListener("keydown", (e) => {
-			let t = na.get(e.key);
+			let t = ra.get(e.key);
 			t !== void 0 && (e.preventDefault(), this.#d(this.#i + t));
-		}), K.styled("div", "scroll", K.styled("div", "plot wide", i));
+		}), W.styled("div", "scroll", W.styled("div", "plot wide", i));
 	}
 	static #a(t) {
 		let n = t > 50 ? 20 : 10;
 		return Array.from({ length: Math.floor(t / n) + 1 }, (e, t) => t * n).flatMap((n) => {
 			let r = `${String(e.#l(n, t))}%`;
-			return [K.svg("line", {
+			return [W.svg("line", {
 				x1: 0,
 				x2: "100%",
 				y1: r,
 				y2: r,
 				stroke: "var(--divider-color)"
-			}), K.svg("text", {
+			}), W.svg("text", {
 				x: 0,
 				y: r,
 				dy: -3
@@ -2089,8 +2094,8 @@ Z = 1e3, di = 90, ea = 6, ta = 9, na = /* @__PURE__ */ new Map([["ArrowLeft", -1
 		});
 	}
 	#o() {
-		let e = Math.ceil(this.#t.length / ea);
-		return this.#t.flatMap(({ cycle: t, x: n }, r) => r % e === 0 ? [K.svg("text", {
+		let e = Math.ceil(this.#t.length / ta);
+		return this.#t.flatMap(({ cycle: t, x: n }, r) => r % e === 0 ? [W.svg("text", {
 			x: `${String(n)}%`,
 			y: "98%",
 			"text-anchor": "middle"
@@ -2106,12 +2111,12 @@ Z = 1e3, di = 90, ea = 6, ta = 9, na = /* @__PURE__ */ new Map([["ArrowLeft", -1
 				let o = i[t];
 				o === null ? r.push([]) : r.at(-1)?.push(`${String(Z / 100 * a)},${String(e.#l(o, n) * (Z / 100))}`);
 			}
-			return r.filter((e) => e.length > 1).map((e) => K.svg("polyline", {
+			return r.filter((e) => e.length > 1).map((e) => W.svg("polyline", {
 				points: e.join(" "),
 				class: t
 			}));
 		});
-		return [K.svg("svg", {
+		return [W.svg("svg", {
 			viewBox: `0 0 ${String(Z)} ${String(Z)}`,
 			preserveAspectRatio: "none",
 			width: "100%",
@@ -2121,7 +2126,7 @@ Z = 1e3, di = 90, ea = 6, ta = 9, na = /* @__PURE__ */ new Map([["ArrowLeft", -1
 	#c(t, n) {
 		return t.flatMap(({ key: t }) => this.#t.flatMap(({ cycle: r, x: i }) => {
 			let a = r[t];
-			return a === null ? [] : [K.svg("circle", {
+			return a === null ? [] : [W.svg("circle", {
 				cx: `${String(i)}%`,
 				cy: `${String(e.#l(a, n))}%`,
 				r: 2.5,
@@ -2130,7 +2135,7 @@ Z = 1e3, di = 90, ea = 6, ta = 9, na = /* @__PURE__ */ new Map([["ArrowLeft", -1
 		}));
 	}
 	static #l(e, t) {
-		return di - 86 * e / t;
+		return ea - 86 * e / t;
 	}
 	#u(e, t) {
 		let n = t.getBoundingClientRect(), r = (e.clientX - n.left) / n.width * 100, i = this.#t.map(({ x: e }) => Math.abs(e - r));
@@ -2176,7 +2181,7 @@ Q = [
 	}
 ], 
 // src/card-registry.ts
-ia = [
+aa = [
 	{
 		type: "fertility-chart-entry",
 		element: r,
@@ -2185,7 +2190,7 @@ ia = [
 	},
 	{
 		type: "fertility-chart-grid",
-		element: ui,
+		element: di,
 		name: "Fertility Chart: Chart",
 		description: "Every cycle, day by day, with editing."
 	},
@@ -2202,18 +2207,18 @@ ia = [
 			}
 			#r() {
 				let e = this.#e.filter((e) => e.length > 0).slice(0, this.#t);
-				this.body.replaceChildren(this.heading(), this.#i(), ...e.length === 0 ? [K.html("p", {}, "No cycles yet")] : this.#a(e), ...e.length === 0 ? [] : [this.#s(), this.#c(e)]);
+				this.body.replaceChildren(this.heading(), this.#i(), ...e.length === 0 ? [W.html("p", {}, "No cycles yet")] : this.#a(e), ...e.length === 0 ? [] : [this.#s(), this.#c(e)]);
 				let t = this.body.querySelector(".scroll");
 				t !== null && (t.scrollLeft = t.scrollWidth);
 			}
 			#i() {
-				return K.styled("div", "row", ...Q.map(([e, t]) => K.button(t, () => {
+				return W.styled("div", "row", ...Q.map(([e, t]) => W.button(t, () => {
 					this.#t = e, this.#r();
 				}, { attributes: { "aria-pressed": String(this.#t === e) } })));
 			}
 			#a(e) {
-				let t = $.filter(({ key: e }) => !this.#n.has(e)), n = K.styled("p", "tip small", "Point at a cycle for its numbers");
-				return n.ariaLive = "polite", [new ra(this.dates, e.toReversed(), (e) => {
+				let t = $.filter(({ key: e }) => !this.#n.has(e)), n = W.styled("p", "tip small", "Point at a cycle for its numbers");
+				return n.ariaLive = "polite", [new ia(this.dates, e.toReversed(), (e) => {
 					n.textContent = this.#o(e, t);
 				}).render(t), n];
 			}
@@ -2222,19 +2227,19 @@ ia = [
 				return `${this.dates.long(e.start)}: ${[...n, ...r].join(", ")}`;
 			}
 			#s() {
-				return K.styled("div", "row small", ...$.map(({ key: e, label: t }) => {
-					let n = K.button(t, () => {
+				return W.styled("div", "row small", ...$.map(({ key: e, label: t }) => {
+					let n = W.button(t, () => {
 						this.#n.delete(e) || this.#n.add(e), this.#r();
 					}, {
 						properties: { className: `series ${e}` },
 						attributes: { "aria-pressed": String(!this.#n.has(e)) }
 					});
-					return n.prepend(K.styled("span", "swatch")), n;
+					return n.prepend(W.styled("span", "swatch")), n;
 				}));
 			}
 			#c(e) {
-				let t = (e, t) => K.html("tr", {}, ...t.map((t) => K.html(e, {}, String(t ?? "–"))));
-				return K.html("details", {}, K.html("summary", {}, "Show Table"), K.styled("div", "scroll", K.html("table", {}, t("th", ["Start", ...$.map(({ label: e }) => e)]), ...e.map((e) => t("td", [this.dates.format(e.start, {
+				let t = (e, t) => W.html("tr", {}, ...t.map((t) => W.html(e, {}, String(t ?? "–"))));
+				return W.html("details", {}, W.html("summary", {}, "Show Table"), W.styled("div", "scroll", W.html("table", {}, t("th", ["Start", ...$.map(({ label: e }) => e)]), ...e.map((e) => t("td", [this.dates.format(e.start, {
 					year: "numeric",
 					month: "short",
 					day: "numeric"
@@ -2249,7 +2254,7 @@ ia = [
 (class {
 	static register() {
 		let e = window.customCards ??= [];
-		for (let { type: t, element: n, name: r, description: i } of ia) customElements.get(t) === void 0 && (customElements.define(t, n), e.push({
+		for (let { type: t, element: n, name: r, description: i } of aa) customElements.get(t) === void 0 && (customElements.define(t, n), e.push({
 			type: t,
 			name: r,
 			description: i,

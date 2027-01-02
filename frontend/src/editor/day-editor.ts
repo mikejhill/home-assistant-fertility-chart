@@ -1,7 +1,7 @@
 /** @file The form for one day. Unsaved changes survive updates from elsewhere. */
 
 import { Failure } from "../card/index.ts";
-import { FIELDS, Fields } from "../chart/index.ts";
+import { CodeGuide, FIELDS, Fields } from "../chart/index.ts";
 import type { ChartClient, Observation, Revision } from "../chart/index.ts";
 import type { DateText } from "../shared/dates.ts";
 import { Elements } from "../shared/elements.ts";
@@ -89,7 +89,6 @@ export class DayEditor {
 
     // Buttons that depend on whether there are changes
     const quick = this.#quickSave();
-    const summary = Elements.styled("p", "summary small muted");
     const save = Elements.button(
       this.#busy ? "Saving…" : "Save",
       () => void this.#save(draft.changes),
@@ -111,9 +110,6 @@ export class DayEditor {
       save.disabled = undo.disabled = !draft.isDirty || this.#busy;
       quick.hidden = !draft.isNew || draft.isDirty;
       clear.hidden = draft.isNew || draft.isDirty || this.#isClearing;
-      const words = Fields.words(draft.current);
-      summary.textContent =
-        words.length === 0 ? "Nothing recorded yet." : words.join(" · ");
     };
     update();
 
@@ -123,19 +119,19 @@ export class DayEditor {
       Elements.styled(
         "div",
         "save",
-        summary,
         Elements.styled("div", "row", save, undo, clear),
       ),
       ...(this.#isClearing ? [this.#clearConfirmation()] : []),
       ...error,
       ...this.#versions(),
+      CodeGuide.render(),
     );
   }
 
   /** Return the button that records a dry day with one tap. */
   #quickSave(): HTMLButtonElement {
     const changes = { type: "0", frequency: "AD" };
-    return Elements.button("Dry, All Day", () => void this.#save(changes), {
+    return Elements.button("0 AD", () => void this.#save(changes), {
       properties: { className: "primary quick", disabled: this.#busy },
     });
   }
@@ -218,7 +214,7 @@ export class DayEditor {
     ];
   }
 
-  /** Return one saved version in words, with a way back to an earlier one. */
+  /** Return one saved version, with a way back to an earlier one. */
   #version(
     { recorded_at: moment, observation }: Revision,
     isCurrent: boolean,
@@ -228,7 +224,7 @@ export class DayEditor {
       "span",
       {},
       Elements.styled("span", "muted", `${when}: `),
-      observation === null ? "Cleared" : Fields.words(observation).join(" · "),
+      observation === null ? "Cleared" : Fields.filled(observation).join(" · "),
     );
     const use =
       observation === null || isCurrent

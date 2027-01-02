@@ -1,4 +1,4 @@
-/** @file Says in words what a cycle and its days show. */
+/** @file Says what a cycle and its days show. */
 
 import { Fields, STAMP_REASONS, STAMPS } from "../chart/index.ts";
 import type { ChartDay, Cycle } from "../chart/index.ts";
@@ -36,7 +36,7 @@ export class CycleText {
       dates.long(day.date),
       CycleText.stamp(day),
       ...extra,
-      ...Fields.words(day),
+      ...Fields.filled(day),
     ];
   }
 

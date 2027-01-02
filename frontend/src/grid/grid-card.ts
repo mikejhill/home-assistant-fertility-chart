@@ -1,7 +1,7 @@
 /** @file The Chart card: every cycle, day by day, with editing. */
 
 import { ChartCard } from "../card/index.ts";
-import { DAY_TYPES, Fields, STAMPS } from "../chart/index.ts";
+import { CodeGuide, DAY_TYPES, Fields, STAMPS } from "../chart/index.ts";
 import type { Cycle, CyclePage, Overview } from "../chart/index.ts";
 import { DayEditor } from "../editor/index.ts";
 import { Dates } from "../shared/dates.ts";
@@ -93,7 +93,7 @@ export class GridCard extends ChartCard {
       ...cycles.map((cycle, index) => this.#cycle(cycle, cycles[index - 1])),
       ...this.#more(),
       ...this.#toCheck(),
-      ...this.#legends(),
+      CodeGuide.render(...this.#legends()),
     );
 
     // Keep each cycle where it was; the current cycle opens on its last day

@@ -23,7 +23,7 @@ Card tests are in `frontend/tests/`, the outlook's are in `tests/chart/`, and th
 | UX-15 | The trends chart shows six numbers of each cycle over time, and any line can be hidden. | P5 | `trends-card.test.ts`: draws the six numbers of each cycle as lines; hides and shows a line |
 | UX-16 | A changed rule recalculates the chart and keeps every record. | P2 | `test_config_flow.py`: test_options_change_the_rules |
 | UX-17 | The last two weeks show which days are recorded, and a missing day is one tap away. | P5 | `entry-card.test.ts`: shows which recent days are done and opens a missing one |
-| UX-18 | Every button and entry is shown in plain words, with its code. | P7 | `entry-card.test.ts`: shows terms with their codes, and mucus details only for mucus |
+| UX-18 | Buttons and entries show codes only, and a guide explains every code. | P7 | `entry-card.test.ts`: shows codes only, and mucus letters only for mucus; explains every code in a guide that starts closed |
 | UX-19 | Clearing a day asks first, and an earlier version can be brought back. | P1 | `entry-card.test.ts`: asks before clearing a day, and can bring it back; puts an earlier version in the form without saving it |
 | UX-20 | The chart opens as stamps that fit the screen, and every code is one tap away. | P5, P7 | `grid-card.test.ts`: shows every day as a stamp, and the days that are missing |
 | UX-21 | The menses estimate names its basis, and fertility is never called infertile when a missing day could matter. | P3 | `entry-card.test.ts`: says what the chart means for today; `test_outlook.py`: test_rules |

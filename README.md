@@ -22,7 +22,7 @@ use the current cycle in your automations. Everything stays on your own system.
 
 ## What You Get
 
-- **Daily Entry card:** buttons in plain words with their codes, one tap for a dry day, and two weeks at a glance that show which days are missing.
+- **Daily Entry card:** a button for every code, one tap for "0 AD", a guide to what the codes mean, and two weeks at a glance that show which days are missing.
 - **Chart card:** every cycle as stamps that fit a phone, or as a table of every code. Cycles have no length limit.
 - **Cycle Trends card:** six numbers of every cycle as lines over time, and as a table.
 - **Sensors:** cycle day, cycle start, day type, stamp, final peak day, days post peak, logged today, missing days, fertility, expected menses, and concerns.

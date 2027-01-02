@@ -34,10 +34,10 @@ export const STYLE = `
   .field-head input { width: 96px; min-height: 0; padding: 4px 10px; text-align: right; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .parts { margin-top: 8px; padding-left: 10px; border-left: 2px solid var(--divider-color); }
-  .chip-code { margin-left: 6px; font-size: .75rem; opacity: .7; }
   .actions { margin-top: 16px; }
-  .quick { width: 100%; min-height: 52px; }
-  .summary { margin: 0 0 8px; }
+  .quick { width: 100%; }
+  .guide-field { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 8px; }
+  .guide-field strong { flex-basis: 100%; font-weight: 500; }
   .version { margin: 8px 0; flex-wrap: nowrap; }
   .strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 8px; }
   .strip-day, .tile {

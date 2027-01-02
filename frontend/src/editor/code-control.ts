@@ -43,9 +43,17 @@ export class CodeControl {
     });
     this.#codes = field.codes.map((code) => this.#codeButton(code));
     this.#parts = field.parts.map((part) => this.#partButton(part));
-    this.#partsRow = CodeControl.#row("chips parts", this.#parts);
+    this.#partsRow = CodeControl.#row(
+      "chips parts",
+      this.#hasOwnRow ? this.#parts : [],
+    );
     this.root = this.#layOut();
     this.#mark();
+  }
+
+  /** Whether the letters belong to some codes only. */
+  get #hasOwnRow(): boolean {
+    return this.#field.partsFollow !== undefined;
   }
 
   /** Return the button for a base code. */
@@ -64,7 +72,7 @@ export class CodeControl {
     };
   }
 
-  /** Return a button that shows a term with its code and rewrites the text. */
+  /** Return a button that shows a code, explains it on hover, and rewrites the text. */
   #button(
     term: string,
     code: string,
@@ -73,8 +81,7 @@ export class CodeControl {
     return Elements.html(
       "button",
       {
-        properties: { type: "button" },
-        attributes: { "aria-label": term },
+        properties: { type: "button", title: term },
         on: {
           click: () => {
             this.#input.value = press(this.#text);
@@ -82,8 +89,7 @@ export class CodeControl {
           },
         },
       },
-      term,
-      term === code ? null : Elements.styled("span", "chip-code", code),
+      code,
     );
   }
 
@@ -112,12 +118,10 @@ export class CodeControl {
     const text = this.#text;
     for (const { element, isChosen } of [...this.#codes, ...this.#parts])
       element.setAttribute("aria-pressed", String(isChosen(text)));
-    const { partsFollow, parts } = this.#field;
+    const { partsFollow } = this.#field;
     this.#partsRow.hidden =
-      parts.length === 0 ||
-      (partsFollow !== undefined &&
-        text.parts.size === 0 &&
-        !partsFollow.includes(text.base));
+      partsFollow === undefined ||
+      (text.parts.size === 0 && !partsFollow.includes(text.base));
   }
 
   /** Arrange the box and the buttons. */
@@ -132,7 +136,11 @@ export class CodeControl {
         Elements.html("span", {}, label),
         this.#input,
       ),
-      CodeControl.#row("chips", this.#codes),
+      CodeControl.#row(
+        "chips",
+        // Letters that fit every code need no row of their own
+        this.#hasOwnRow ? this.#codes : [...this.#codes, ...this.#parts],
+      ),
       this.#partsRow,
     );
     root.role = "group";
