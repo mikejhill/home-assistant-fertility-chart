@@ -1,12 +1,12 @@
 // node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js
-function e(e) {
+function C(e) {
 	let t = Object.values(e).filter((e) => typeof e == "number");
 	return Object.entries(e).filter(([e, n]) => t.indexOf(+e) === -1).map(([e, t]) => t);
 }
-function t(e, t) {
+function re(e, t) {
 	return typeof t == "bigint" ? t.toString() : t;
 }
-var n = class {
+var oe = class {
 	constructor(e) {
 		this._getter = e, this._value = void 0;
 	}
@@ -15,7 +15,7 @@ var n = class {
 		return e !== void 0 && (this._value = e(), this._getter = void 0), this._value;
 	}
 };
-function r(e, t, n) {
+function Y(e, t, n) {
 	Object.defineProperty(e, t, {
 		value: n,
 		writable: !0,
@@ -33,32 +33,16 @@ function a(e, t, n) {
 	Object.defineProperty(e, t, {
 		get() {
 			let e = n();
-			return r(this, t, e), e;
+			return Y(this, t, e), e;
 		},
 		enumerable: !0,
 		configurable: !0
 	});
 }
 function o(e, t, n) {
-	t in e ? r(e, t, n) : e[t] = n;
+	t in e ? Y(e, t, n) : e[t] = n;
 }
-function s(e, t, n, r) {
-	let s = i(t);
-	for (let i of n) {
-		let n = Object.getOwnPropertyDescriptor(s, i);
-		n.enumerable && (n.get ? a(e, i, () => {
-			let e = t._zod.def.shape[i];
-			return r ? r(e, i) : e;
-		}) : o(e, i, r ? r(n.value, i) : n.value));
-	}
-}
-function c(e, t) {
-	for (let n of Reflect.ownKeys(t)) {
-		let r = Object.getOwnPropertyDescriptor(t, n);
-		r.enumerable && (r.get ? a(e, n, () => t[n]) : o(e, n, r.value));
-	}
-}
-function l(...e) {
+function s(...e) {
 	let t = {};
 	for (let n of e) {
 		let e = Object.getOwnPropertyDescriptors(n);
@@ -66,27 +50,20 @@ function l(...e) {
 	}
 	return Object.defineProperties({}, t);
 }
-var u = "captureStackTrace" in Error ? Error.captureStackTrace : (...e) => {};
-function d(e) {
+var c = "captureStackTrace" in Error ? Error.captureStackTrace : (...e) => {};
+function l(e) {
 	return typeof e == "object" && !!e && !Array.isArray(e);
 }
-function f(e) {
-	if (d(e) === !1) return !1;
-	let t = e.constructor;
-	if (t === void 0 || typeof t != "function") return !0;
-	let n = t.prototype;
-	return d(n) !== !1 && Object.prototype.hasOwnProperty.call(n, "isPrototypeOf") !== !1;
-}
-var p = /* @__PURE__*/ new Set([
+var u = /* @__PURE__*/ new Set([
 	"string",
 	"number",
 	"symbol"
 ]);
-function m(e, t, n) {
+function d(e, t, n) {
 	let r = new e._zod.constr(t ?? e._zod.def);
 	return (!t || n?.parent) && (r._zod.parent = e), r;
 }
-function h(e) {
+function f(e) {
 	let t = e;
 	if (!t) return {};
 	if (typeof t == "string") return { error: () => t };
@@ -99,38 +76,26 @@ function h(e) {
 		error: () => t.error
 	} : t;
 }
-function ee(e, t) {
-	if (!f(t)) throw Error("Invalid input to extend: expected a plain object");
-	let n = e._zod.def.checks;
-	if (n && n.length > 0) {
-		let n = i(e);
-		for (let e of Reflect.ownKeys(t)) if (Object.getOwnPropertyDescriptor(n, e) !== void 0) throw Error("Cannot overwrite keys on object schemas containing refinements. Use `.safeExtend()` instead.");
-	}
-	return m(e, l(e._zod.def, { shape: function(e, t) {
-		let n = {};
-		return s(n, e, Reflect.ownKeys(i(e))), c(n, t), n;
-	}(e, t) }));
-}
-function g(e, t = 0) {
+function p(e, t = 0) {
 	if (e.aborted === !0) return !0;
 	for (let n = t; n < e.issues.length; n++) if (e.issues[n]?.continue !== !0) return !0;
 	return !1;
 }
-function te(e, t = 0) {
+function m(e, t = 0) {
 	if (e.aborted === !0) return !0;
 	for (let n = t; n < e.issues.length; n++) if (e.issues[n]?.continue === !1) return !0;
 	return !1;
 }
-function ne(e, t) {
+function h(e, t) {
 	return t.map((t) => {
 		var n;
 		return (n = t).path ?? (n.path = []), t.path.unshift(e), t;
 	});
 }
-function _(e) {
+function g(e) {
 	return typeof e == "string" ? e : e?.message;
 }
-function v(e) {
+function ee(e) {
 	let t = [];
 	for (let n of e ?? []) {
 		let e = n._zod.def;
@@ -140,28 +105,19 @@ function v(e) {
 	}
 	return t;
 }
-function y(e, t, n) {
+function _(e, t, n) {
 	var r;
 	for (let i = t; i < e.length; i++) (r = e[i]).schema ?? (r.schema = n);
 }
-function b(e, t, n) {
+function v(e, t, n) {
 	var r;
 	let i = e.inst?._zod?.traits;
 	i?.has("$ZodType") && (i.has("$ZodCheck") ? (r = e).schema ?? (r.schema = e.inst) : e.schema = e.inst);
-	let a = e.schema === e.inst ? void 0 : e.schema?._zod.def?.error, o = e.message ? e.message : _(e.inst?._zod.def?.error?.(e)) ?? _(a?.(e)) ?? _(t?.error?.(e)) ?? _(n.customError?.(e)) ?? _(n.localeError?.(e)) ?? "Invalid input", s = {};
+	let a = e.schema === e.inst ? void 0 : e.schema?._zod.def?.error, o = e.message ? e.message : g(e.inst?._zod.def?.error?.(e)) ?? g(a?.(e)) ?? g(t?.error?.(e)) ?? g(n.customError?.(e)) ?? g(n.localeError?.(e)) ?? "Invalid input", s = {};
 	for (let t of Object.keys(e)) t !== "inst" && t !== "schema" && t !== "continue" && t !== "input" && t !== "__proto__" && (s[t] = e[t]);
 	return s.path ??= [], s.message = o, t?.reportInput && (s.input = e.input), s;
 }
-function re(e, t) {
-	for (let n in t) {
-		let r = Object.getOwnPropertyDescriptor(t, n);
-		r.get ? Object.defineProperty(e, n, {
-			...r,
-			enumerable: !1
-		}) : ie(e, n, r.value);
-	}
-}
-function x(e, t, n, r = !0) {
+function y(e, t, n, r = !0) {
 	return Object.defineProperty(e, t, {
 		configurable: !0,
 		writable: !0,
@@ -169,40 +125,40 @@ function x(e, t, n, r = !0) {
 		value: n
 	}), n;
 }
-function ie(e, t, n) {
+function te(e, t, n) {
 	Object.defineProperty(e, t, {
 		configurable: !0,
 		get() {
-			return this == null ? n : x(this, t, n.bind(this));
+			return this == null ? n : y(this, t, n.bind(this));
 		},
 		set(e) {
-			x(this, t, e);
+			y(this, t, e);
 		}
 	});
 }
-var S, C = !1, ae = {
+var b, x = !1, ne = {
 	configurable: !0,
 	get() {
-		C = !0;
+		x = !0;
 	}
 };
-function w(e, t, n) {
+function S(e, t, n) {
 	let r = Object.getPrototypeOf(e._zod);
-	t in r && S !== e._zod ? S = void 0 : (S = e._zod, Object.defineProperty(r, t, {
+	t in r && b !== e._zod ? b = void 0 : (b = e._zod, Object.defineProperty(r, t, {
 		configurable: !0,
 		get() {
-			Object.defineProperty(this, t, ae);
-			let e = C;
-			C = !1;
+			Object.defineProperty(this, t, ne);
+			let e = x;
+			x = !1;
 			try {
 				let r = n(this);
-				return C ? delete this[t] : Object.defineProperty(this, t, {
+				return x ? delete this[t] : Object.defineProperty(this, t, {
 					configurable: !0,
 					writable: !0,
 					value: r
-				}), C ||= e, r;
+				}), x ||= e, r;
 			} catch (n) {
-				throw delete this[t], C ||= e, n;
+				throw delete this[t], x ||= e, n;
 			}
 		},
 		set(e) {
@@ -214,58 +170,13 @@ function w(e, t, n) {
 		}
 	}));
 }
-function oe(e, t, n, r) {
-	let i = function(e, t) {
-		let n = Object.getPrototypeOf(e);
-		return t in n ? void 0 : n;
-	}(e, t);
-	i && Object.defineProperty(i, t, {
-		configurable: !0,
-		get() {
-			let e = {
-				configurable: !0,
-				writable: !0,
-				enumerable: r,
-				value: void 0
-			};
-			return Object.defineProperty(this, t, e), e.value = n(this), Object.defineProperty(this, t, e), e.value;
-		},
-		set(e) {
-			Object.defineProperty(this, t, {
-				configurable: !0,
-				writable: !0,
-				enumerable: r,
-				value: e
-			});
-		}
-	});
-}
 // node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/core.js
-var se, T = {
+var e, w = {
 	value: void 0,
 	enumerable: !1
-}, ce = "captureStackTrace" in Error ? Error : null;
-function le(e) {
-	let t = ce;
-	if (t) {
-		let n = t.stackTraceLimit;
-		if (typeof n == "number") {
-			try {
-				t.stackTraceLimit = 0;
-			} catch {
-				return ce = null, new e();
-			}
-			try {
-				return new e();
-			} finally {
-				t.stackTraceLimit = n;
-			}
-		}
-	}
-	return new e();
-}
-/* @__NO_SIDE_EFFECTS__ */
-function E(e, t, n, r) {
+}, T = "captureStackTrace" in Error ? Error : null;
+/*@__NO_SIDE_EFFECTS__*/
+function t(e, t, n, r) {
 	function i(e) {
 		this.def = e, this.constr = u, this.traits = /* @__PURE__ */ new Set();
 	}
@@ -273,27 +184,52 @@ function E(e, t, n, r) {
 	let a = n, o = a && /* @__PURE__ */ new WeakSet();
 	function s(n, r) {
 		if (!n._zod) {
-			T.value = new i(r);
+			w.value = new i(r);
 			try {
-				Object.defineProperty(n, "_zod", T);
+				Object.defineProperty(n, "_zod", w);
 			} finally {
-				T.value = void 0;
+				w.value = void 0;
 			}
 		} else if (n._zod.traits.has(e)) return;
 		if (n._zod.traits.add(e), t(n, r), o) {
 			let e = Object.getPrototypeOf(n), t = n._zod.constr.prototype, r = e;
 			for (; r && r !== t;) r = Object.getPrototypeOf(r);
 			let i = r ?? e;
-			o.has(i) || (o.add(i), re(i, a));
+			o.has(i) || (o.add(i), function(e, t) {
+				for (let n in t) {
+					let r = Object.getOwnPropertyDescriptor(t, n);
+					r.get ? Object.defineProperty(e, n, {
+						...r,
+						enumerable: !1
+					}) : te(e, n, r.value);
+				}
+			}(i, a));
 		}
 		let s = u.prototype;
 		for (let e in s) Object.prototype.hasOwnProperty.call(s, e) && (e in n || (n[e] = s[e].bind(n)));
 	}
 	let c = r?.Parent ?? Object;
 	class l extends c {}
-	Object.defineProperty(l, "name", { value: e });
 	function u(e) {
-		let t = r?.Parent ? le(l) : this;
+		let t = r?.Parent ? function(e) {
+			let t = T;
+			if (t) {
+				let n = t.stackTraceLimit;
+				if (typeof n == "number") {
+					try {
+						t.stackTraceLimit = 0;
+					} catch {
+						return T = null, new e();
+					}
+					try {
+						return new e();
+					} finally {
+						t.stackTraceLimit = n;
+					}
+				}
+			}
+			return new e();
+		}(l) : this;
 		s(t, e);
 		let n = t._zod.deferred;
 		if (n) {
@@ -303,37 +239,37 @@ function E(e, t, n, r) {
 		let i = globalThis.__zod_globalConfig?.postProcessor;
 		return i && i(t), t;
 	}
-	return Object.defineProperty(u, "init", { value: s }), Object.defineProperty(u, Symbol.hasInstance, { value: (t) => r?.Parent && t instanceof r.Parent ? !0 : t?._zod?.traits?.has(e) }), Object.defineProperty(u, "name", { value: e }), u;
+	return Object.defineProperty(l, "name", { value: e }), Object.defineProperty(u, "init", { value: s }), Object.defineProperty(u, Symbol.hasInstance, { value: (t) => r?.Parent && t instanceof r.Parent ? !0 : t?._zod?.traits?.has(e) }), Object.defineProperty(u, "name", { value: e }), u;
 }
-var D = class extends Error {
+var E = class extends Error {
 	constructor() {
 		super("Encountered Promise during synchronous parse. Use .parseAsync() instead.");
 	}
 };
-(se = globalThis).__zod_globalConfig ?? (se.__zod_globalConfig = {});
-var O = globalThis.__zod_globalConfig;
-function k(e) {
-	return e && Object.assign(O, e), O;
+(e = globalThis).__zod_globalConfig ?? (e.__zod_globalConfig = {});
+var D = globalThis.__zod_globalConfig;
+function O(e) {
+	return e && Object.assign(D, e), D;
 }
-var ue = {
+var ie = {
 	get: 
 	// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/errors.js
 	function() {
 		let e = this._zod;
-		return e.message ??= JSON.stringify(e.def, t, 2), e.message;
+		return e.message ??= JSON.stringify(e.def, re, 2), e.message;
 	},
 	set: function(e) {
 		this._zod.message = e;
 	},
 	enumerable: !0,
 	configurable: !0
-}, A = {
+}, k = {
 	value: void 0,
 	enumerable: !1
-}, de = /* @__PURE__ */ new WeakSet([Object.prototype, Error.prototype]), j = /* @__PURE__ */ E("$ZodError", (e, t) => {
-	e.name = "$ZodError", A.value = t, Object.defineProperty(e, "issues", A), A.value = void 0, Object.defineProperty(e, "message", ue);
+}, ae = /* @__PURE__ */ new WeakSet([Object.prototype, Error.prototype]), n = /* @__PURE__ */ t("$ZodError", (e, t) => {
+	e.name = "$ZodError", k.value = t, Object.defineProperty(e, "issues", k), k.value = void 0, Object.defineProperty(e, "message", ie);
 	let n = Object.getPrototypeOf(e);
-	de.has(n) || (de.add(n), Object.defineProperty(n, "toString", {
+	ae.has(n) || (ae.add(n), Object.defineProperty(n, "toString", {
 		configurable: !0,
 		enumerable: !1,
 		get() {
@@ -352,7 +288,7 @@ var ue = {
 			});
 		}
 	}));
-}, void 0, { Parent: Error }), et = /* @__PURE__*/ ((e) => {
+}, void 0, { Parent: Error }), se = /* @__PURE__*/ ((e) => {
 	let t = (n, r, i, a) => {
 		let o = i ? {
 			...i,
@@ -361,15 +297,15 @@ var ue = {
 			value: r,
 			issues: []
 		}, o);
-		if (s instanceof Promise) throw new D();
+		if (s instanceof Promise) throw new E();
 		if (s.issues.length) {
-			let n = new ((a?.Err) ?? e)(s.issues.map((e) => b(e, o, k())));
-			throw u(n, a?.callee ?? t), n;
+			let n = new ((a?.Err) ?? e)(s.issues.map((e) => v(e, o, O())));
+			throw c(n, a?.callee ?? t), n;
 		}
 		return s.value;
 	};
 	return t;
-})(j), tt = /* @__PURE__*/ ((e) => {
+})(n), ce = /* @__PURE__*/ ((e) => {
 	let t = async (n, r, i, a) => {
 		let o = i ? {
 			...i,
@@ -379,13 +315,13 @@ var ue = {
 			issues: []
 		}, o);
 		if (s instanceof Promise && (s = await s), s.issues.length) {
-			let n = new ((a?.Err) ?? e)(s.issues.map((e) => b(e, o, k())));
-			throw u(n, a?.callee ?? t), n;
+			let n = new ((a?.Err) ?? e)(s.issues.map((e) => v(e, o, O())));
+			throw c(n, a?.callee ?? t), n;
 		}
 		return s.value;
 	};
 	return t;
-})(j), nt = /* @__PURE__*/ ((e) => (t, n, r) => {
+})(n), le = /* @__PURE__*/ ((e) => (t, n, r) => {
 	let i = r ? {
 		...r,
 		async: !1
@@ -393,25 +329,25 @@ var ue = {
 		value: n,
 		issues: []
 	}, i);
-	if (a instanceof Promise) throw new D();
-	return a.issues.length ? rt(e, a.issues, i) : {
+	if (a instanceof Promise) throw new E();
+	return a.issues.length ? ue(e, a.issues, i) : {
 		success: !0,
 		data: a.value
 	};
-})(j);
-function rt(e, t, n) {
+})(n);
+function ue(e, t, n) {
 	let r;
 	return {
 		success: !1,
 		get error() {
-			return r || (r = new e(t.map((e) => b(e, n, k()))), n = t = void 0), r;
+			return r || (r = new e(t.map((e) => v(e, n, O()))), n = t = void 0), r;
 		},
 		set error(e) {
 			r = e, n = t = void 0;
 		}
 	};
 }
-var it = /* @__PURE__*/ ((e) => async (t, n, r) => {
+var de = /* @__PURE__*/ ((e) => async (t, n, r) => {
 	let i = r ? {
 		...r,
 		async: !0
@@ -419,17 +355,23 @@ var it = /* @__PURE__*/ ((e) => async (t, n, r) => {
 		value: n,
 		issues: []
 	}, i);
-	return a instanceof Promise && (a = await a), a.issues.length ? rt(e, a.issues, i) : {
+	return a instanceof Promise && (a = await a), a.issues.length ? ue(e, a.issues, i) : {
 		success: !0,
 		data: a.value
 	};
-})(j), at = /^[\s\S]{0,}$/, ot = /^-?\d+(?:\.\d+)?$/, st = /^(?:true|false)$/i, ct = {
+})(n), 
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js
+et = /^[\s\S]{0,}$/, tt = /^-?\d+(?:\.\d+)?$/, nt = /^(?:true|false)$/i, 
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/versions.js
+rt = {
 	major: 4,
 	minor: 6,
 	patch: 7
-}, M = /*@__PURE__*/ E("$ZodType", (e, t) => {
+}, 
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js
+A = /*@__PURE__*/ t("$ZodType", (e, t) => {
 	var n;
-	e ??= {}, e._zod.def = t, e._zod.bag = e._zod.bag || {}, e._zod.version = ct;
+	e ??= {}, e._zod.def = t, e._zod.bag = e._zod.bag || {}, e._zod.version = rt;
 	let r = e._zod.def.checks, i = e._zod.traits.has("$ZodCheck") ? [e, ...r ?? []] : r?.length ? [...r] : [];
 	for (let t of i) for (let n of t._zod.onattach) n(e);
 	if (i.length === 0) (n = e._zod).deferred ?? (n.deferred = []), e._zod.deferred?.push(() => {
@@ -438,27 +380,27 @@ var it = /* @__PURE__*/ ((e) => async (t, n, r) => {
 	else {
 		let t = (t, n, r) => {
 			if (t.memo) return t;
-			let i = g(t), a;
+			let i = p(t), a;
 			for (let o of n) {
 				if (o._zod.def.when) {
-					if (te(t) || !o._zod.def.when(t)) continue;
+					if (m(t) || !o._zod.def.when(t)) continue;
 				} else if (i) continue;
 				let n = t.issues.length, s = o._zod.check(t);
-				if (s instanceof Promise && r?.async === !1) throw new D();
+				if (s instanceof Promise && r?.async === !1) throw new E();
 				if (a || s instanceof Promise) a = (a ?? Promise.resolve()).then(async () => {
-					await s, t.issues.length !== n && (y(t.issues, n, e), i ||= g(t, n));
+					await s, t.issues.length !== n && (_(t.issues, n, e), i ||= p(t, n));
 				});
 				else {
 					if (t.issues.length === n) continue;
-					y(t.issues, n, e), i ||= g(t, n);
+					_(t.issues, n, e), i ||= p(t, n);
 				}
 			}
 			return a ? a.then(() => t) : t;
 		}, n = (n, r, a) => {
-			if (g(n)) return n.aborted = !0, n;
+			if (p(n)) return n.aborted = !0, n;
 			let o = t(r, i, a);
 			if (o instanceof Promise) {
-				if (a.async === !1) throw new D();
+				if (a.async === !1) throw new E();
 				return o.then((t) => e._zod.parse(t, a));
 			}
 			return e._zod.parse(o, a);
@@ -477,7 +419,7 @@ var it = /* @__PURE__*/ ((e) => async (t, n, r) => {
 			}
 			let o = e._zod.parse(r, a);
 			if (o instanceof Promise) {
-				if (a.async === !1) throw new D();
+				if (a.async === !1) throw new E();
 				return o.then((e) => t(e, i, a));
 			}
 			return t(o, i, a);
@@ -486,39 +428,38 @@ var it = /* @__PURE__*/ ((e) => async (t, n, r) => {
 }, {
 	get "~standard"() {
 		return function(e, t, n) {
-			return x(e, t, n, !1);
-		}(this, "~standard", ut(this));
+			return y(e, t, n, !1);
+		}(this, "~standard", function(e) {
+			return {
+				validate: (t) => {
+					let n = { async: !1 };
+					try {
+						let r = e._zod.run({
+							value: t,
+							issues: []
+						}, n);
+						if (!(r instanceof Promise)) return it(r, n);
+					} catch {}
+					return at(e, t);
+				},
+				vendor: "zod",
+				version: 1
+			};
+		}(this));
 	},
 	set "~standard"(e) {
-		x(this, "~standard", e);
+		y(this, "~standard", e);
 	}
-}), N = (e, t) => e.issues.length ? { issues: e.issues.map((e) => b(e, t, k())) } : { value: e.value };
-async function lt(e, t) {
+}), it = (e, t) => e.issues.length ? { issues: e.issues.map((e) => v(e, t, O())) } : { value: e.value };
+async function at(e, t) {
 	let n = { async: !0 };
-	return N(await e._zod.run({
+	return it(await e._zod.run({
 		value: t,
 		issues: []
 	}, n), n);
 }
-function ut(e) {
-	return {
-		validate: (t) => {
-			let n = { async: !1 };
-			try {
-				let r = e._zod.run({
-					value: t,
-					issues: []
-				}, n);
-				if (!(r instanceof Promise)) return N(r, n);
-			} catch {}
-			return lt(e, t);
-		},
-		vendor: "zod",
-		version: 1
-	};
-}
-var dt = /*@__PURE__*/ E("$ZodString", (e, t) => {
-	M.init(e, t), e._zod.pattern = t.pattern ?? at, e._zod.parse = (n, r) => {
+var ot = /*@__PURE__*/ t("$ZodString", (e, t) => {
+	A.init(e, t), e._zod.pattern = t.pattern ?? et, e._zod.parse = (n, r) => {
 		if (t.coerce) try {
 			n.value = String(n.value);
 		} catch {}
@@ -529,8 +470,8 @@ var dt = /*@__PURE__*/ E("$ZodString", (e, t) => {
 			inst: e
 		}), n;
 	};
-}), en = /*@__PURE__*/ E("$ZodNumber", (e, t) => {
-	M.init(e, t), e._zod.pattern = ot, e._zod.parse = (n, r) => {
+}), st = /*@__PURE__*/ t("$ZodNumber", (e, t) => {
+	A.init(e, t), e._zod.pattern = tt, e._zod.parse = (n, r) => {
 		if (t.coerce) try {
 			n.value = Number(n.value);
 		} catch {}
@@ -545,8 +486,8 @@ var dt = /*@__PURE__*/ E("$ZodString", (e, t) => {
 			...a ? { received: a } : {}
 		}), n;
 	};
-}), tn = /*@__PURE__*/ E("$ZodBoolean", (e, t) => {
-	M.init(e, t), e._zod.pattern = st, e._zod.parse = (n, r) => {
+}), ct = /*@__PURE__*/ t("$ZodBoolean", (e, t) => {
+	A.init(e, t), e._zod.pattern = nt, e._zod.parse = (n, r) => {
 		if (t.coerce) try {
 			n.value = !!n.value;
 		} catch {}
@@ -558,29 +499,13 @@ var dt = /*@__PURE__*/ E("$ZodString", (e, t) => {
 			inst: e
 		}), n;
 	};
-});
-function nn(e, t) {
-	let n = v(e._zod.def.checks);
-	if (!n.length) return;
-	let r = Math.min(...n.map((e) => e[0])), i = e._zod.parse;
-	e._zod.parse = (n, a) => {
-		let o = t(n.value);
-		if (o > r && !a?.skipChecks && a?.direction !== "backward") {
-			for (let [t, r] of v(e._zod.def.checks)) if (o > t && r._zod.def.when(n)) {
-				let t = n.issues.length;
-				return r._zod.check(n), n.issues[t].continue = !1, y(n.issues, t, e), n;
-			}
-		}
-		return i(n, a);
-	};
+}), lt = (e) => Array.isArray(e) ? e.length : -1;
+function j(e, t, n) {
+	e.issues.length && t.issues.push(...h(n, e.issues)), t.value[n] = e.value;
 }
-var rn = (e) => Array.isArray(e) ? e.length : -1;
-function an(e, t, n) {
-	e.issues.length && t.issues.push(...ne(n, e.issues)), t.value[n] = e.value;
-}
-var on = /*@__PURE__*/ E("$ZodArray", (e, t) => {
-	M.init(e, t);
-	let n = O.memoizer;
+var ut = /*@__PURE__*/ t("$ZodArray", (e, t) => {
+	A.init(e, t);
+	let n = D.memoizer;
 	n?.attach(e), e._zod.parse = (r, i) => {
 		let a = r.value;
 		if (!Array.isArray(a)) return r.issues.push({
@@ -596,18 +521,32 @@ var on = /*@__PURE__*/ E("$ZodArray", (e, t) => {
 				value: n,
 				issues: []
 			}, i);
-			if (c instanceof Promise) o.push(c.then((t) => an(t, r, e)));
-			else if (an(c, r, e), s && c.issues.length !== 0 && g(c)) break;
+			if (c instanceof Promise) o.push(c.then((t) => j(t, r, e)));
+			else if (j(c, r, e), s && c.issues.length !== 0 && p(c)) break;
 		}
 		return o.length ? Promise.all(o).then(() => r) : r;
-	}, nn(e, rn);
+	}, function(e, t) {
+		let n = ee(e._zod.def.checks);
+		if (!n.length) return;
+		let r = Math.min(...n.map((e) => e[0])), i = e._zod.parse;
+		e._zod.parse = (n, a) => {
+			let o = t(n.value);
+			if (o > r && !a?.skipChecks && a?.direction !== "backward") {
+				for (let [t, r] of ee(e._zod.def.checks)) if (o > t && r._zod.def.when(n)) {
+					let t = n.issues.length;
+					return r._zod.check(n), n.issues[t].continue = !1, _(n.issues, t, e), n;
+				}
+			}
+			return i(n, a);
+		};
+	}(e, lt);
 });
-function P(e, t, n, r, i, a) {
+function M(e, t, n, r, i, a) {
 	let o = n in r, s = a === "optional";
 	if (o || !s || i !== "optional") {
 		if (e.issues.length) {
 			if (i !== void 0 && s && !o) return;
-			t.issues.push(...ne(n, e.issues));
+			t.issues.push(...h(n, e.issues));
 		}
 		!o && i === void 0 ? e.issues.length || t.issues.push({
 			code: "invalid_type",
@@ -617,153 +556,150 @@ function P(e, t, n, r, i, a) {
 		}) : e.value === void 0 ? (o || i === "defaulted" && !s) && (t.value[n] = void 0) : t.value[n] = e.value;
 	}
 }
-var sn = [];
-function cn(e) {
-	let t = Object.keys(e.shape), n = Object.getOwnPropertySymbols(e.shape), r = n.length ? n : sn, i = r.length ? [...t, ...r] : t;
-	for (let t of i) if (!e.shape?.[t]?._zod?.traits?.has("$ZodType")) throw Error(`Invalid element at key "${String(t)}": expected a Zod schema`);
-	let a = function(e) {
-		return Object.keys(e).filter((t) => e[t]._zod.optin !== void 0 && e[t]._zod.optout === "optional");
-	}(e.shape);
-	return {
-		...e,
-		allKeys: i,
-		symbolKeys: r,
-		keySet: new Set(t),
-		numKeys: t.length,
-		optionalKeys: new Set(a)
-	};
-}
-function ln(e, t, n, r, i, a, o) {
-	let s = [], c = i.keySet, l = i.catchall._zod, u = l.def.type, d = l.optin, f = l.optout, p = 0;
-	for (let i in t) {
-		if (o && n.issues.length !== p) {
-			if (g(n, p)) break;
-			p = n.issues.length;
-		}
-		if (c.has(i)) continue;
-		if (i === "__proto__") {
-			u === "never" && s.push(i);
-			continue;
-		}
-		if (u === "never") {
-			s.push(i);
-			continue;
-		}
-		let a = l.run({
-			value: t[i],
-			issues: []
-		}, r);
-		a instanceof Promise ? e.push(a.then((e) => P(e, n, i, t, d, f))) : P(a, n, i, t, d, f);
-	}
-	return s.length && n.issues.push({
-		code: "unrecognized_keys",
-		keys: s,
-		input: t,
-		inst: a,
-		continue: !0
-	}), e.length ? Promise.all(e).then(() => n) : n;
-}
-var un = /*@__PURE__*/ E("$ZodObject", (e, t) => {
-	M.init(e, t);
-	let i = Object.getOwnPropertyDescriptor(t, "shape"), a = i?.get ? i.get.raw : t.shape ?? {};
-	if (a) {
+var dt = [], en = /*@__PURE__*/ t("$ZodObject", (e, t) => {
+	A.init(e, t);
+	let n = Object.getOwnPropertyDescriptor(t, "shape"), r = n?.get ? n.get.raw : t.shape ?? {};
+	if (r) {
 		let e = () => {
-			let n = { ...a };
+			let n = { ...r };
 			return Object.defineProperty(t, "shape", { value: n }), e.raw = n, n;
 		};
-		e.raw = a, Object.defineProperty(t, "shape", { get: e });
+		e.raw = r, Object.defineProperty(t, "shape", { get: e });
 	}
-	let o = function(e) {
-		return new n(e);
-	}(() => cn(t));
-	w(e, "propValues", (e) => {
+	let i = function(e) {
+		return new oe(e);
+	}(() => function(e) {
+		let t = Object.keys(e.shape), n = Object.getOwnPropertySymbols(e.shape), r = n.length ? n : dt, i = r.length ? [...t, ...r] : t;
+		for (let t of i) if (!e.shape?.[t]?._zod?.traits?.has("$ZodType")) throw Error(`Invalid element at key "${String(t)}": expected a Zod schema`);
+		let a = function(e) {
+			return Object.keys(e).filter((t) => e[t]._zod.optin !== void 0 && e[t]._zod.optout === "optional");
+		}(e.shape);
+		return {
+			...e,
+			allKeys: i,
+			symbolKeys: r,
+			keySet: new Set(t),
+			numKeys: t.length,
+			optionalKeys: new Set(a)
+		};
+	}(t));
+	S(e, "propValues", (e) => {
 		let t = e.def.shape, n = {};
 		for (let e in t) {
-			let i = t[e]._zod;
-			if (i.values) {
-				Object.prototype.hasOwnProperty.call(n, e) || r(n, e, /* @__PURE__ */ new Set());
-				for (let t of i.values) n[e].add(t);
-				i.optin !== void 0 && n[e].add(void 0);
+			let r = t[e]._zod;
+			if (r.values) {
+				Object.prototype.hasOwnProperty.call(n, e) || Y(n, e, /* @__PURE__ */ new Set());
+				for (let t of r.values) n[e].add(t);
+				r.optin !== void 0 && n[e].add(void 0);
 			}
 		}
 		return n;
 	});
-	let s = d, c = t.catchall, l, u = O.memoizer;
-	u?.attach(e), e._zod.parse = (t, n) => {
-		l ??= o.value;
+	let a = l, o = t.catchall, s, c = D.memoizer;
+	c?.attach(e), e._zod.parse = (t, n) => {
+		s ??= i.value;
 		let r = t.value;
-		if (!s(r)) return t.issues.push({
+		if (!a(r)) return t.issues.push({
 			expected: "object",
 			code: "invalid_type",
 			input: r,
 			inst: e
 		}), t;
-		t.value = u ? u.alloc(e, t, {}, n) : {};
-		let i = [], a = l.shape, d = n?.abortEarly, f = t.issues.length;
-		for (let e of l.allKeys) {
+		t.value = c ? c.alloc(e, t, {}, n) : {};
+		let l = [], u = s.shape, d = n?.abortEarly, f = t.issues.length;
+		for (let e of s.allKeys) {
 			if (d && t.issues.length !== f) {
-				if (g(t, f)) break;
+				if (p(t, f)) break;
 				f = t.issues.length;
 			}
 			if (e === "__proto__") continue;
-			let o = a[e], s = o._zod.optin, c = o._zod.optout, l = o._zod.run({
+			let i = u[e], a = i._zod.optin, o = i._zod.optout, s = i._zod.run({
 				value: r[e],
 				issues: []
 			}, n);
-			l instanceof Promise ? i.push(l.then((n) => P(n, t, e, r, s, c))) : P(l, t, e, r, s, c);
+			s instanceof Promise ? l.push(s.then((n) => M(n, t, e, r, a, o))) : M(s, t, e, r, a, o);
 		}
-		return c ? ln(i, r, t, n, o.value, e, d === !0) : i.length ? Promise.all(i).then(() => t) : t;
+		return o ? function(e, t, n, r, i, a, o) {
+			let s = [], c = i.keySet, l = i.catchall._zod, u = l.def.type, d = l.optin, f = l.optout, m = 0;
+			for (let i in t) {
+				if (o && n.issues.length !== m) {
+					if (p(n, m)) break;
+					m = n.issues.length;
+				}
+				if (c.has(i)) continue;
+				if (i === "__proto__") {
+					u === "never" && s.push(i);
+					continue;
+				}
+				if (u === "never") {
+					s.push(i);
+					continue;
+				}
+				let a = l.run({
+					value: t[i],
+					issues: []
+				}, r);
+				a instanceof Promise ? e.push(a.then((e) => M(e, n, i, t, d, f))) : M(a, n, i, t, d, f);
+			}
+			return s.length && n.issues.push({
+				code: "unrecognized_keys",
+				keys: s,
+				input: t,
+				inst: a,
+				continue: !0
+			}), e.length ? Promise.all(e).then(() => n) : n;
+		}(l, r, t, n, i.value, e, d === !0) : l.length ? Promise.all(l).then(() => t) : t;
 	};
-}), dn = /*@__PURE__*/ E("$ZodEnum", (t, n) => {
-	M.init(t, n);
-	let r = e(n.entries), i = new Set(r);
-	t._zod.values = i, w(t, "pattern", (t) => {
-		let n = e(t.def.entries).filter((e) => p.has(typeof e));
-		return RegExp(n.length ? `^(${n.map((e) => e.toString().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})$` : "^[^\\s\\S]$");
-	}), t._zod.parse = (e, n) => {
-		let a = e.value;
-		return i.has(a) || e.issues.push({
+}), tn = /*@__PURE__*/ t("$ZodEnum", (e, t) => {
+	A.init(e, t);
+	let n = C(t.entries), r = new Set(n);
+	e._zod.values = r, S(e, "pattern", (e) => {
+		let t = C(e.def.entries).filter((e) => u.has(typeof e));
+		return RegExp(t.length ? `^(${t.map((e) => e.toString().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})$` : "^[^\\s\\S]$");
+	}), e._zod.parse = (t, i) => {
+		let a = t.value;
+		return r.has(a) || t.issues.push({
 			code: "invalid_value",
-			values: r,
+			values: n,
 			input: a,
-			inst: t
-		}), e;
+			inst: e
+		}), t;
 	};
-}), er = /*@__PURE__*/ E("$ZodNullable", (e, t) => {
-	M.init(e, t), w(e, "optin", (e) => e.def.innerType._zod.optin), w(e, "optout", (e) => e.def.innerType._zod.optout), w(e, "pattern", (e) => {
+}), nn = /*@__PURE__*/ t("$ZodNullable", (e, t) => {
+	A.init(e, t), S(e, "optin", (e) => e.def.innerType._zod.optin), S(e, "optout", (e) => e.def.innerType._zod.optout), S(e, "pattern", (e) => {
 		let t = e.def.innerType._zod.pattern;
 		return t ? RegExp(`^(${function(e) {
 			let t = +!!e.startsWith("^"), n = e.endsWith("$") ? e.length - 1 : e.length;
 			return e.slice(t, n);
 		}(t.source)}|null)$`) : void 0;
-	}), w(e, "values", (e) => e.def.innerType._zod.values ? /* @__PURE__ */ new Set([...e.def.innerType._zod.values, null]) : void 0), e._zod.parse = (e, n) => e.value === null ? e : t.innerType._zod.run(e, n);
+	}), S(e, "values", (e) => e.def.innerType._zod.values ? /* @__PURE__ */ new Set([...e.def.innerType._zod.values, null]) : void 0), e._zod.parse = (e, n) => e.value === null ? e : t.innerType._zod.run(e, n);
 });
 // node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/api.js
-function tr(e) {
+function N(e) {
 	return e.checks &&= [...e.checks], e;
 }
 // node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/mini/schemas.js
-var F = /*@__PURE__*/ E("ZodMiniType", (e, t) => {
+var P = /*@__PURE__*/ t("ZodMiniType", (e, t) => {
 	if (!e._zod) throw Error("Uninitialized schema in ZodMiniType.");
-	M.init(e, t), e.def = t, e.type = t.type;
+	A.init(e, t), e.def = t, e.type = t.type;
 }, {
 	get with() {
 		return this.check;
 	},
 	set with(e) {
-		x(this, "with", e);
+		y(this, "with", e);
 	},
 	parse(e, t) {
-		return et(this, e, t, { callee: this.parse });
+		return se(this, e, t, { callee: this.parse });
 	},
 	parseAsync(e, t) {
-		return tt(this, e, t, { callee: this.parseAsync });
+		return ce(this, e, t, { callee: this.parseAsync });
 	},
 	safeParse(e, t) {
-		return nt(this, e, t);
+		return le(this, e, t);
 	},
 	safeParseAsync(e, t) {
-		return it(this, e, t);
+		return de(this, e, t);
 	},
 	check(...e) {
 		let t = this.def;
@@ -777,7 +713,7 @@ var F = /*@__PURE__*/ E("ZodMiniType", (e, t) => {
 		}, { parent: !0 });
 	},
 	clone(e, t) {
-		return m(this, e, t);
+		return d(this, e, t);
 	},
 	brand() {
 		return this;
@@ -788,93 +724,136 @@ var F = /*@__PURE__*/ E("ZodMiniType", (e, t) => {
 	apply(e, ...t) {
 		return t.length === 0 ? e(this) : e(this, ...t);
 	}
-}), nr = /*@__PURE__*/ E("ZodMiniString", (e, t) => {
-	dt.init(e, t), F.init(e, t);
+}), rn = /*@__PURE__*/ t("ZodMiniString", (e, t) => {
+	ot.init(e, t), P.init(e, t);
+});
+// @__NO_SIDE_EFFECTS__
+function F(e) {
+	return /* @__PURE__ */ function(e, t) {
+		return new e(N({
+			type: "string",
+			...f(t)
+		}));
+	}(rn, e);
+}
+var an = /*@__PURE__*/ t("ZodMiniNumber", (e, t) => {
+	st.init(e, t), P.init(e, t);
 });
 // @__NO_SIDE_EFFECTS__
 function I(e) {
 	return /* @__PURE__ */ function(e, t) {
-		return new e(tr({
-			type: "string",
-			...h(t)
-		}));
-	}(nr, e);
-}
-var rr = /*@__PURE__*/ E("ZodMiniNumber", (e, t) => {
-	en.init(e, t), F.init(e, t);
-});
-// @__NO_SIDE_EFFECTS__
-function L(e) {
-	return /* @__PURE__ */ function(e, t) {
-		return new e(tr({
+		return new e(N({
 			type: "number",
 			checks: [],
-			...h(t)
+			...f(t)
 		}));
-	}(rr, e);
+	}(an, e);
 }
-var ir = /*@__PURE__*/ E("ZodMiniBoolean", (e, t) => {
-	tn.init(e, t), F.init(e, t);
+var on = /*@__PURE__*/ t("ZodMiniBoolean", (e, t) => {
+	ct.init(e, t), P.init(e, t);
+}), sn = /*@__PURE__*/ t("ZodMiniArray", (e, t) => {
+	ut.init(e, t), P.init(e, t);
 });
 // @__NO_SIDE_EFFECTS__
-function ar(e) {
-	return /* @__PURE__ */ function(e, t) {
-		return new e({
-			type: "boolean",
-			...h(t)
-		});
-	}(ir, e);
+function L(e, t) {
+	return new sn({
+		type: "array",
+		element: e,
+		...f(t)
+	});
 }
-var or = /*@__PURE__*/ E("ZodMiniArray", (e, t) => {
-	on.init(e, t), F.init(e, t);
+var cn = /*@__PURE__*/ t("ZodMiniObject", (e, t) => {
+	en.init(e, t), P.init(e, t), function(e, t, n, r) {
+		let i = function(e, t) {
+			let n = Object.getPrototypeOf(e);
+			return t in n ? void 0 : n;
+		}(e, t);
+		i && Object.defineProperty(i, t, {
+			configurable: !0,
+			get() {
+				let e = {
+					configurable: !0,
+					writable: !0,
+					enumerable: r,
+					value: void 0
+				};
+				return Object.defineProperty(this, t, e), e.value = n(this), Object.defineProperty(this, t, e), e.value;
+			},
+			set(e) {
+				Object.defineProperty(this, t, {
+					configurable: !0,
+					writable: !0,
+					enumerable: r,
+					value: e
+				});
+			}
+		});
+	}(e, "shape", (e) => e._zod.def.shape, !1);
 });
 // @__NO_SIDE_EFFECTS__
 function R(e, t) {
-	return new or({
-		type: "array",
-		element: e,
-		...h(t)
+	return new cn({
+		type: "object",
+		shape: e ?? {},
+		...f(t)
 	});
 }
-var sr = /*@__PURE__*/ E("ZodMiniObject", (e, t) => {
-	un.init(e, t), F.init(e, t), oe(e, "shape", (e) => e._zod.def.shape, !1);
+// @__NO_SIDE_EFFECTS__
+function ln(e, t) {
+	return function(e, t) {
+		if (!function(e) {
+			if (l(e) === !1) return !1;
+			let t = e.constructor;
+			if (t === void 0 || typeof t != "function") return !0;
+			let n = t.prototype;
+			return l(n) !== !1 && Object.prototype.hasOwnProperty.call(n, "isPrototypeOf") !== !1;
+		}(t)) throw Error("Invalid input to extend: expected a plain object");
+		let n = e._zod.def.checks;
+		if (n && n.length > 0) {
+			let n = i(e);
+			for (let e of Reflect.ownKeys(t)) if (Object.getOwnPropertyDescriptor(n, e) !== void 0) throw Error("Cannot overwrite keys on object schemas containing refinements. Use `.safeExtend()` instead.");
+		}
+		return d(e, s(e._zod.def, { shape: function(e, t) {
+			let n = {};
+			return function(e, t, n, r) {
+				let s = i(t);
+				for (let r of n) {
+					let n = Object.getOwnPropertyDescriptor(s, r);
+					n.enumerable && (n.get ? a(e, r, () => t._zod.def.shape[r]) : o(e, r, n.value));
+				}
+			}(n, e, Reflect.ownKeys(i(e))), function(e, t) {
+				for (let n of Reflect.ownKeys(t)) {
+					let r = Object.getOwnPropertyDescriptor(t, n);
+					r.enumerable && (r.get ? a(e, n, () => t[n]) : o(e, n, r.value));
+				}
+			}(n, t), n;
+		}(e, t) }));
+	}(e, t);
+}
+var un = /*@__PURE__*/ t("ZodMiniEnum", (e, t) => {
+	tn.init(e, t), P.init(e, t), e.options = [...e._zod.values];
 });
 // @__NO_SIDE_EFFECTS__
 function z(e, t) {
-	return new sr({
-		type: "object",
-		shape: e ?? {},
-		...h(t)
-	});
-}
-// @__NO_SIDE_EFFECTS__
-function cr(e, t) {
-	return ee(e, t);
-}
-var lr = /*@__PURE__*/ E("ZodMiniEnum", (e, t) => {
-	dn.init(e, t), F.init(e, t), e.options = [...e._zod.values];
-});
-// @__NO_SIDE_EFFECTS__
-function B(e, t) {
-	return new lr({
+	return new un({
 		type: "enum",
 		entries: Array.isArray(e) ? Object.fromEntries(e.map((e) => [e, e])) : e,
-		...h(t)
+		...f(t)
 	});
 }
-var ur = /*@__PURE__*/ E("ZodMiniNullable", (e, t) => {
-	er.init(e, t), F.init(e, t);
+var dn = /*@__PURE__*/ t("ZodMiniNullable", (e, t) => {
+	nn.init(e, t), P.init(e, t);
 });
 // @__NO_SIDE_EFFECTS__
-function V(e) {
-	return new ur({
+function B(e) {
+	return new dn({
 		type: "nullable",
 		innerType: e
 	});
 }
 // src/chart/models.ts
-var H = class e {
-	static dayType = /* @__PURE__ */ B([
+var V = class e {
+	static dayType = /* @__PURE__ */ z([
 		"peak",
 		"menses",
 		"yellow_plus",
@@ -884,7 +863,7 @@ var H = class e {
 		"other_mucus",
 		"normal"
 	]);
-	static stamp = /* @__PURE__ */ B([
+	static stamp = /* @__PURE__ */ z([
 		"red",
 		"green",
 		"green_baby",
@@ -892,7 +871,7 @@ var H = class e {
 		"yellow",
 		"yellow_baby"
 	]);
-	static reason = /* @__PURE__ */ B([
+	static reason = /* @__PURE__ */ z([
 		"flow",
 		"other_bleeding",
 		"dry",
@@ -906,88 +885,97 @@ var H = class e {
 		"count_bleeding",
 		"count_marked"
 	]);
-	static observation = /* @__PURE__ */ z({
-		type: /* @__PURE__ */ I(),
-		frequency: /* @__PURE__ */ I(),
-		menses: /* @__PURE__ */ I(),
-		pain: /* @__PURE__ */ I(),
-		intercourse: /* @__PURE__ */ I(),
-		peak: /* @__PURE__ */ I(),
-		notes: /* @__PURE__ */ I()
+	static observation = /* @__PURE__ */ R({
+		type: /* @__PURE__ */ F(),
+		frequency: /* @__PURE__ */ F(),
+		menses: /* @__PURE__ */ F(),
+		pain: /* @__PURE__ */ F(),
+		intercourse: /* @__PURE__ */ F(),
+		peak: /* @__PURE__ */ F(),
+		notes: /* @__PURE__ */ F()
 	});
-	static day = /* @__PURE__ */ cr(e.observation, {
-		date: /* @__PURE__ */ I(),
-		cycle_day: /* @__PURE__ */ L(),
-		day_type: /* @__PURE__ */ V(e.dayType),
-		stamp: /* @__PURE__ */ V(e.stamp),
-		stamp_reason: /* @__PURE__ */ V(e.reason)
+	static day = /* @__PURE__ */ ln(e.observation, {
+		date: /* @__PURE__ */ F(),
+		cycle_day: /* @__PURE__ */ I(),
+		day_type: /* @__PURE__ */ B(e.dayType),
+		stamp: /* @__PURE__ */ B(e.stamp),
+		stamp_reason: /* @__PURE__ */ B(e.reason)
 	});
-	static summary = /* @__PURE__ */ z({
-		start: /* @__PURE__ */ I(),
-		length: /* @__PURE__ */ L(),
-		menses_days: /* @__PURE__ */ L(),
-		intercourse_count: /* @__PURE__ */ L(),
-		peak_days: /* @__PURE__ */ L(),
-		final_peak_day: /* @__PURE__ */ V(/* @__PURE__ */ L()),
-		days_post_peak: /* @__PURE__ */ V(/* @__PURE__ */ L())
+	static summary = /* @__PURE__ */ R({
+		start: /* @__PURE__ */ F(),
+		length: /* @__PURE__ */ I(),
+		menses_days: /* @__PURE__ */ I(),
+		intercourse_count: /* @__PURE__ */ I(),
+		peak_days: /* @__PURE__ */ I(),
+		final_peak_day: /* @__PURE__ */ B(/* @__PURE__ */ I()),
+		days_post_peak: /* @__PURE__ */ B(/* @__PURE__ */ I())
 	});
-	static cycle = /* @__PURE__ */ cr(e.summary, { days: /* @__PURE__ */ R(e.day) });
-	static revision = /* @__PURE__ */ z({
-		recorded_at: /* @__PURE__ */ I(),
-		observation: /* @__PURE__ */ V(e.observation)
+	static cycle = /* @__PURE__ */ ln(e.summary, { days: /* @__PURE__ */ L(e.day) });
+	static revision = /* @__PURE__ */ R({
+		recorded_at: /* @__PURE__ */ F(),
+		observation: /* @__PURE__ */ B(e.observation)
 	});
-	static outlook = /* @__PURE__ */ z({
-		fertility: /* @__PURE__ */ V(/* @__PURE__ */ B([
+	static outlook = /* @__PURE__ */ R({
+		fertility: /* @__PURE__ */ B(/* @__PURE__ */ z([
 			"fertile",
 			"infertile_at_end_of_day",
 			"marked_yellow",
 			"unclear"
 		])),
-		fertility_text: /* @__PURE__ */ V(/* @__PURE__ */ I()),
-		missing_days: /* @__PURE__ */ R(/* @__PURE__ */ I()),
-		menses: /* @__PURE__ */ V(/* @__PURE__ */ z({
-			earliest: /* @__PURE__ */ I(),
-			latest: /* @__PURE__ */ I(),
-			from_peak: /* @__PURE__ */ ar(),
-			cycles: /* @__PURE__ */ L()
+		fertility_text: /* @__PURE__ */ B(/* @__PURE__ */ F()),
+		missing_days: /* @__PURE__ */ L(/* @__PURE__ */ F()),
+		menses: /* @__PURE__ */ B(/* @__PURE__ */ R({
+			earliest: /* @__PURE__ */ F(),
+			latest: /* @__PURE__ */ F(),
+			from_peak: /* @__PURE__ */ function(e) {
+				return /* @__PURE__ */ function(e, t) {
+					return new e({
+						type: "boolean",
+						...f(t)
+					});
+				}(on, e);
+			}(),
+			cycles: /* @__PURE__ */ I()
 		})),
-		concerns: /* @__PURE__ */ R(/* @__PURE__ */ z({
-			key: /* @__PURE__ */ I(),
-			text: /* @__PURE__ */ I()
+		concerns: /* @__PURE__ */ L(/* @__PURE__ */ R({
+			key: /* @__PURE__ */ F(),
+			text: /* @__PURE__ */ F()
 		}))
 	});
-	static overview = /* @__PURE__ */ z({
-		today: /* @__PURE__ */ I(),
+	static overview = /* @__PURE__ */ R({
+		today: /* @__PURE__ */ F(),
 		outlook: e.outlook,
-		colors: /* @__PURE__ */ B(["stamps", "day_types"]),
-		cycles: /* @__PURE__ */ R(e.summary),
-		review: /* @__PURE__ */ R(/* @__PURE__ */ z({
-			date: /* @__PURE__ */ I(),
-			field: /* @__PURE__ */ I(),
-			value: /* @__PURE__ */ I()
+		colors: /* @__PURE__ */ z(["stamps", "day_types"]),
+		cycles: /* @__PURE__ */ L(e.summary),
+		review: /* @__PURE__ */ L(/* @__PURE__ */ R({
+			date: /* @__PURE__ */ F(),
+			field: /* @__PURE__ */ F(),
+			value: /* @__PURE__ */ F()
 		}))
 	});
-	static cyclePage = /* @__PURE__ */ z({
-		total: /* @__PURE__ */ L(),
-		cycles: /* @__PURE__ */ R(e.cycle)
+	static cyclePage = /* @__PURE__ */ R({
+		total: /* @__PURE__ */ I(),
+		cycles: /* @__PURE__ */ L(e.cycle)
 	});
-	static dayRecord = /* @__PURE__ */ z({
+	static dayRecord = /* @__PURE__ */ R({
 		observation: e.observation,
-		history: /* @__PURE__ */ R(e.revision)
+		history: /* @__PURE__ */ L(e.revision)
 	});
-}, dr = 50, ei = class {
+}, 
+// src/chart/chart-client.ts
+er = 50, tr = class {
 	#e;
 	#t;
 	constructor(e, t) {
 		this.#e = e, this.#t = t;
 	}
 	async overview() {
-		return H.overview.parse(await this.#n("overview"));
+		return V.overview.parse(await this.#n("overview"));
 	}
 	async newestCycles(e) {
 		let t = [], n = 1e400;
 		for (; t.length < Math.min(e, n);) {
-			let r = Math.min(dr, e - t.length), i = H.cyclePage.parse(await this.#n("cycles", {
+			let r = Math.min(er, e - t.length), i = V.cyclePage.parse(await this.#n("cycles", {
 				offset: t.length,
 				limit: r
 			}));
@@ -999,7 +987,7 @@ var H = class e {
 		};
 	}
 	async day(e) {
-		return H.dayRecord.parse(await this.#n("day", { date: e }));
+		return V.dayRecord.parse(await this.#n("day", { date: e }));
 	}
 	async saveDay(e, t) {
 		await this.#n("save_day", {
@@ -1023,7 +1011,9 @@ var H = class e {
 			...t
 		};
 	}
-}, ti = class e {
+}, 
+// src/chart/code-text.ts
+nr = class e {
 	base;
 	parts;
 	#e;
@@ -1048,7 +1038,9 @@ var H = class e {
 	#t(e, t) {
 		return e + this.#e.parts.map(({ code: e }) => e).filter((e) => t.has(e)).join("");
 	}
-}, U = [
+}, 
+// src/chart/fields.ts
+H = [
 	{
 		key: "type",
 		label: "Mucus",
@@ -1257,7 +1249,7 @@ var H = class e {
 		],
 		parts: []
 	}
-], ni = {
+], rr = {
 	peak: "Peak",
 	menses: "Menses",
 	yellow_plus: "Yellow+",
@@ -1266,7 +1258,7 @@ var H = class e {
 	peak_type: "Peak Type",
 	other_mucus: "Other Mucus",
 	normal: "Normal"
-}, W = {
+}, U = {
 	red: {
 		name: "Red",
 		meaning: "Bleeding"
@@ -1291,7 +1283,7 @@ var H = class e {
 		name: "Yellow Baby",
 		meaning: "Marked Y, in a Count"
 	}
-}, ri = {
+}, ir = {
 	flow: "flow that begins the cycle",
 	other_bleeding: "bleeding outside the flow, which starts a count",
 	dry: "dry",
@@ -1304,30 +1296,34 @@ var H = class e {
 	count_mucus: "in a count after three or more mucus days",
 	count_bleeding: "in a count after unusual bleeding",
 	count_marked: "in the count that you marked"
-}, G = class e {
+}, 
+// src/chart/words.ts
+W = class e {
 	static words(t) {
-		let n = U.filter((e) => t[e.key] !== "").map((n) => `${n.label}: ${e.#e(n, t[n.key])}`);
+		let n = H.filter((e) => t[e.key] !== "").map((n) => `${n.label}: ${e.#e(n, t[n.key])}`);
 		return t.notes === "" ? n : [...n, `Notes: ${t.notes}`];
 	}
 	static label(e) {
-		return U.find((t) => t.key === e)?.label ?? e;
+		return H.find((t) => t.key === e)?.label ?? e;
 	}
 	static #e(e, t) {
-		let n = ti.split(e, t), r = [...e.codes.filter(({ code: e }) => e === n.base), ...e.parts.filter(({ code: e }) => n.parts.has(e))].map(({ term: e }) => e);
+		let n = nr.split(e, t), r = [...e.codes.filter(({ code: e }) => e === n.base), ...e.parts.filter(({ code: e }) => n.parts.has(e))].map(({ term: e }) => e);
 		return r.length === 0 ? `“${t}”` : r.join(", ");
 	}
-}, ii = 864e5, K = class {
+}, 
+// src/shared/dates.ts
+ar = 864e5, G = class {
 	static add(e, t) {
-		return new Date(Date.parse(e) + t * ii).toISOString().slice(0, 10);
+		return new Date(Date.parse(e) + t * ar).toISOString().slice(0, 10);
 	}
 	static local(e) {
 		let t = e.getTimezoneOffset() * 6e4;
 		return new Date(e.getTime() - t).toISOString().slice(0, 10);
 	}
 	static between(e, t) {
-		return (Date.parse(t) - Date.parse(e)) / ii;
+		return (Date.parse(t) - Date.parse(e)) / ar;
 	}
-}, ai = class {
+}, or = class {
 	#e;
 	#t;
 	#n = /* @__PURE__ */ new Map();
@@ -1364,7 +1360,9 @@ var H = class e {
 			...n === void 0 ? {} : { timeZone: n }
 		}).format(new Date(e));
 	}
-}, oi = "http://www.w3.org/2000/svg", q = class e {
+}, 
+// src/shared/elements.ts
+sr = "http://www.w3.org/2000/svg", K = class e {
 	static html(t, n = {}, ...r) {
 		let i = document.createElement(t);
 		return Object.assign(i, n.properties), e.#e(i, n, r), i;
@@ -1383,7 +1381,7 @@ var H = class e {
 		}, t);
 	}
 	static svg(t, n = {}, ...r) {
-		let i = document.createElementNS(oi, t);
+		let i = document.createElementNS(sr, t);
 		for (let [e, t] of Object.entries(n)) i.setAttribute(e, String(t));
 		return e.#t(i, r), i;
 	}
@@ -1395,8 +1393,10 @@ var H = class e {
 	static #t(e, t) {
 		e.append(...t.filter((e) => e !== null));
 	}
-}, J = class e {
-	static #e = /* @__PURE__ */ z({ message: /* @__PURE__ */ I() });
+}, 
+// src/card/failure.ts
+q = class e {
+	static #e = /* @__PURE__ */ R({ message: /* @__PURE__ */ F() });
 	static message(t) {
 		let n = e.#e.safeParse(t);
 		return n.success ? n.data.message : "The chart cannot be loaded";
@@ -1405,7 +1405,11 @@ var H = class e {
 		let t = document.createElement("p");
 		return t.className = "error", t.setAttribute("role", "alert"), t.textContent = e, t;
 	}
-}, si = "\n  :host { display: block; }\n  ha-card { padding: 16px; }\n  h2 { font-size: 1.15rem; font-weight: 500; margin: 0 0 12px; }\n  button, input, textarea { font: inherit; color: var(--primary-text-color); }\n  button {\n    min-height: 40px; min-width: 40px; padding: 0 12px; border-radius: 10px; cursor: pointer;\n    border: 1px solid var(--divider-color); background: var(--card-background-color);\n  }\n  button:focus-visible, input:focus-visible, textarea:focus-visible, .day:focus-visible {\n    outline: 2px solid var(--primary-color); outline-offset: 1px;\n  }\n  button[aria-pressed=\"true\"], button.primary {\n    background: var(--primary-color); border-color: var(--primary-color);\n    color: var(--text-primary-color, #fff);\n  }\n  [hidden] { display: none !important; }\n  button:disabled { opacity: .5; cursor: default; }\n  input, textarea {\n    box-sizing: border-box; border: 1px solid var(--divider-color); border-radius: 10px;\n    background: var(--card-background-color); padding: 8px 10px;\n  }\n  textarea { width: 100%; min-height: 60px; resize: vertical; }\n  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }\n  .between { justify-content: space-between; }\n  .muted { color: var(--secondary-text-color); }\n  .small { font-size: .85rem; }\n  .error { color: var(--error-color); margin: 8px 0 0; }\n  .field { margin-top: 14px; }\n  .field-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }\n  .field-head input { width: 96px; min-height: 0; padding: 4px 10px; text-align: right; }\n  .chips { display: flex; flex-wrap: wrap; gap: 6px; }\n  .parts { margin-top: 8px; padding-left: 10px; border-left: 2px solid var(--divider-color); }\n  .chip-code { margin-left: 6px; font-size: .75rem; opacity: .7; }\n  .actions { margin-top: 16px; }\n  .quick { width: 100%; min-height: 52px; }\n  .summary { margin: 0 0 8px; }\n  .version { margin: 8px 0; flex-wrap: nowrap; }\n  .strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 8px; }\n  .strip-day, .tile {\n    display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0;\n    min-width: 0; font-size: .75rem; white-space: nowrap;\n  }\n  .strip-day[aria-pressed=\"true\"], .tile[aria-pressed=\"true\"] {\n    background: none; color: inherit; box-shadow: 0 0 0 2px var(--primary-color);\n  }\n  .mark, .stamp {\n    display: grid; place-items: center; color: #000; font-weight: 600;\n    border-radius: 6px; box-shadow: inset 0 0 0 1px var(--divider-color);\n  }\n  .mark { width: 26px; height: 26px; }\n  .stamp { width: 100%; height: 34px; font-size: .9rem; }\n  .mark.none, .stamp.none { color: var(--primary-text-color); }\n  .missing, .tile.empty { border-style: dashed; }\n  .missing .mark, .tile.empty .stamp { color: var(--error-color); box-shadow: none; }\n  .stamps { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }\n  .tile { padding: 4px; }\n  .outlook { display: grid; gap: 4px; margin: 12px 0; padding: 10px 12px; border-radius: 10px; background: var(--secondary-background-color); }\n  .save {\n    position: sticky; bottom: 0; padding: 10px 0; z-index: 2;\n    background: var(--ha-card-background, var(--card-background-color));\n  }\n  .plot { display: flex; }\n  .plot { margin-top: 12px; }\n  .wide { min-width: 100%; padding: 0 12px; box-sizing: border-box; }\n  details { margin-top: 14px; }\n  summary { cursor: pointer; min-height: 32px; line-height: 32px; }\n  .badge { border-radius: 8px; padding: 2px 10px; color: #000; font-size: .85rem; }\n  .red { background: #e06666; }\n  .green, .green_baby { background: #34a853; }\n  .white_baby { background: #ffffff; }\n  .badge.white_baby { box-shadow: inset 0 0 0 1px var(--divider-color); }\n  .peak { background: #00ffff; }\n  .menses { background: #e06666; }\n  .yellow, .yellow_baby, .yellow_plus { background: #ffff00; }\n  .peak_plus { background: #b6d7a8; }\n  .peak_type { background: #cdffff; }\n  .other_mucus { background: #ffffff; }\n  .badge.other_mucus { box-shadow: inset 0 0 0 1px var(--divider-color); }\n  .normal { background: #34a853; }\n  .none { background: transparent; color: var(--primary-text-color); }\n  .cycle { margin-top: 18px; }\n  .stats { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 2px 0 6px; }\n  .grid { display: flex; overflow-x: auto; padding-bottom: 6px; }\n  .labels, .day { display: grid; grid-template-rows: repeat(10, 22px); font-size: .75rem; }\n  .labels {\n    position: sticky; left: 0; z-index: 1; padding-right: 8px;\n    background: var(--ha-card-background, var(--card-background-color));\n    color: var(--secondary-text-color); align-items: center; white-space: nowrap;\n  }\n  .day {\n    min-width: 42px; min-height: 0; padding: 0; border-radius: 0; border: 0;\n    border-right: 1px solid var(--divider-color); align-items: center; justify-items: center;\n  }\n  .day > span { white-space: nowrap; }\n  .day .code { color: #000; width: 100%; height: 100%; line-height: 22px; }\n  .day .code.none { color: var(--primary-text-color); }\n  .day[aria-pressed=\"true\"] { box-shadow: inset 0 0 0 2px var(--primary-color); background: none; color: inherit; }\n  .editor { border: 1px solid var(--divider-color); border-radius: 12px; padding: 12px; margin-top: 8px; }\n  .legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }\n  table { border-collapse: collapse; width: 100%; font-size: .85rem; }\n  th, td { text-align: right; padding: 4px 8px; border-bottom: 1px solid var(--divider-color); }\n  th:first-child, td:first-child { text-align: left; }\n  .scroll { overflow-x: auto; }\n  svg text { fill: var(--secondary-text-color); font-size: 11px; }\n  .length { --series: light-dark(#257de0, #3987e5); }\n  .menses_days { --series: light-dark(#ec4647, #e34948); }\n  .intercourse_count { --series: light-dark(#f2a600, #c98500); }\n  .peak_days { --series: light-dark(#008a17, #008300); }\n  .final_peak_day { --series: light-dark(#6a4ce2, #9085e9); }\n  .days_post_peak { --series: light-dark(#00b894, #199e70); }\n  .series { display: flex; align-items: center; gap: 6px; min-height: 40px; }\n  button.series[aria-pressed=\"true\"] {\n    background: var(--card-background-color); border-color: var(--series);\n    color: var(--primary-text-color);\n  }\n  button.series[aria-pressed=\"false\"] { opacity: .5; }\n  .swatch { width: 14px; height: 4px; border-radius: 2px; background: var(--series); }\n  .lines { flex: 1; height: 260px; overflow: visible; }\n  .lines:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }\n  .lines polyline { fill: none; stroke: var(--series); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }\n  .lines circle { fill: var(--series); }\n  .cursor { stroke: var(--secondary-text-color); stroke-dasharray: 3 3; }\n  .form { margin-top: 12px; }\n  .centered { text-align: center; }\n  .date { justify-content: center; margin-top: 8px; }\n  .more { margin-top: 16px; }\n  .editor > p:first-child { margin-top: 0; }\n  .tip { min-height: 2.8em; }\n", Y = class extends HTMLElement {
+}, 
+// src/card/style.ts
+cr = "\n  :host { display: block; }\n  ha-card { padding: 16px; }\n  h2 { font-size: 1.15rem; font-weight: 500; margin: 0 0 12px; }\n  button, input, textarea { font: inherit; color: var(--primary-text-color); }\n  button {\n    min-height: 40px; min-width: 40px; padding: 0 12px; border-radius: 10px; cursor: pointer;\n    border: 1px solid var(--divider-color); background: var(--card-background-color);\n  }\n  button:focus-visible, input:focus-visible, textarea:focus-visible, .day:focus-visible {\n    outline: 2px solid var(--primary-color); outline-offset: 1px;\n  }\n  button[aria-pressed=\"true\"], button.primary {\n    background: var(--primary-color); border-color: var(--primary-color);\n    color: var(--text-primary-color, #fff);\n  }\n  [hidden] { display: none !important; }\n  button:disabled { opacity: .5; cursor: default; }\n  input, textarea {\n    box-sizing: border-box; border: 1px solid var(--divider-color); border-radius: 10px;\n    background: var(--card-background-color); padding: 8px 10px;\n  }\n  textarea { width: 100%; min-height: 60px; resize: vertical; }\n  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }\n  .between { justify-content: space-between; }\n  .muted { color: var(--secondary-text-color); }\n  .small { font-size: .85rem; }\n  .error { color: var(--error-color); margin: 8px 0 0; }\n  .field { margin-top: 14px; }\n  .field-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }\n  .field-head input { width: 96px; min-height: 0; padding: 4px 10px; text-align: right; }\n  .chips { display: flex; flex-wrap: wrap; gap: 6px; }\n  .parts { margin-top: 8px; padding-left: 10px; border-left: 2px solid var(--divider-color); }\n  .chip-code { margin-left: 6px; font-size: .75rem; opacity: .7; }\n  .actions { margin-top: 16px; }\n  .quick { width: 100%; min-height: 52px; }\n  .summary { margin: 0 0 8px; }\n  .version { margin: 8px 0; flex-wrap: nowrap; }\n  .strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 8px; }\n  .strip-day, .tile {\n    display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0;\n    min-width: 0; font-size: .75rem; white-space: nowrap;\n  }\n  .strip-day[aria-pressed=\"true\"], .tile[aria-pressed=\"true\"] {\n    background: none; color: inherit; box-shadow: 0 0 0 2px var(--primary-color);\n  }\n  .mark, .stamp {\n    display: grid; place-items: center; color: #000; font-weight: 600;\n    border-radius: 6px; box-shadow: inset 0 0 0 1px var(--divider-color);\n  }\n  .mark { width: 26px; height: 26px; }\n  .stamp { width: 100%; height: 34px; font-size: .9rem; }\n  .mark.none, .stamp.none { color: var(--primary-text-color); }\n  .missing, .tile.empty { border-style: dashed; }\n  .missing .mark, .tile.empty .stamp { color: var(--error-color); box-shadow: none; }\n  .stamps { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }\n  .tile { padding: 4px; }\n  .outlook { display: grid; gap: 4px; margin: 12px 0; padding: 10px 12px; border-radius: 10px; background: var(--secondary-background-color); }\n  .save {\n    position: sticky; bottom: 0; padding: 10px 0; z-index: 2;\n    background: var(--ha-card-background, var(--card-background-color));\n  }\n  .plot { display: flex; }\n  .plot { margin-top: 12px; }\n  .wide { min-width: 100%; padding: 0 12px; box-sizing: border-box; }\n  details { margin-top: 14px; }\n  summary { cursor: pointer; min-height: 32px; line-height: 32px; }\n  .badge { border-radius: 8px; padding: 2px 10px; color: #000; font-size: .85rem; }\n  .red { background: #e06666; }\n  .green, .green_baby { background: #34a853; }\n  .white_baby { background: #ffffff; }\n  .badge.white_baby { box-shadow: inset 0 0 0 1px var(--divider-color); }\n  .peak { background: #00ffff; }\n  .menses { background: #e06666; }\n  .yellow, .yellow_baby, .yellow_plus { background: #ffff00; }\n  .peak_plus { background: #b6d7a8; }\n  .peak_type { background: #cdffff; }\n  .other_mucus { background: #ffffff; }\n  .badge.other_mucus { box-shadow: inset 0 0 0 1px var(--divider-color); }\n  .normal { background: #34a853; }\n  .none { background: transparent; color: var(--primary-text-color); }\n  .cycle { margin-top: 18px; }\n  .stats { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 2px 0 6px; }\n  .grid { display: flex; overflow-x: auto; padding-bottom: 6px; }\n  .labels, .day { display: grid; grid-template-rows: repeat(10, 22px); font-size: .75rem; }\n  .labels {\n    position: sticky; left: 0; z-index: 1; padding-right: 8px;\n    background: var(--ha-card-background, var(--card-background-color));\n    color: var(--secondary-text-color); align-items: center; white-space: nowrap;\n  }\n  .day {\n    min-width: 42px; min-height: 0; padding: 0; border-radius: 0; border: 0;\n    border-right: 1px solid var(--divider-color); align-items: center; justify-items: center;\n  }\n  .day > span { white-space: nowrap; }\n  .day .code { color: #000; width: 100%; height: 100%; line-height: 22px; }\n  .day .code.none { color: var(--primary-text-color); }\n  .day[aria-pressed=\"true\"] { box-shadow: inset 0 0 0 2px var(--primary-color); background: none; color: inherit; }\n  .editor { border: 1px solid var(--divider-color); border-radius: 12px; padding: 12px; margin-top: 8px; }\n  .legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }\n  table { border-collapse: collapse; width: 100%; font-size: .85rem; }\n  th, td { text-align: right; padding: 4px 8px; border-bottom: 1px solid var(--divider-color); }\n  th:first-child, td:first-child { text-align: left; }\n  .scroll { overflow-x: auto; }\n  svg text { fill: var(--secondary-text-color); font-size: 11px; }\n  .length { --series: light-dark(#257de0, #3987e5); }\n  .menses_days { --series: light-dark(#ec4647, #e34948); }\n  .intercourse_count { --series: light-dark(#f2a600, #c98500); }\n  .peak_days { --series: light-dark(#008a17, #008300); }\n  .final_peak_day { --series: light-dark(#6a4ce2, #9085e9); }\n  .days_post_peak { --series: light-dark(#00b894, #199e70); }\n  .series { display: flex; align-items: center; gap: 6px; min-height: 40px; }\n  button.series[aria-pressed=\"true\"] {\n    background: var(--card-background-color); border-color: var(--series);\n    color: var(--primary-text-color);\n  }\n  button.series[aria-pressed=\"false\"] { opacity: .5; }\n  .swatch { width: 14px; height: 4px; border-radius: 2px; background: var(--series); }\n  .lines { flex: 1; height: 260px; overflow: visible; }\n  .lines:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }\n  .lines polyline { fill: none; stroke: var(--series); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }\n  .lines circle { fill: var(--series); }\n  .cursor { stroke: var(--secondary-text-color); stroke-dasharray: 3 3; }\n  .form { margin-top: 12px; }\n  .centered { text-align: center; }\n  .date { justify-content: center; margin-top: 8px; }\n  .more { margin-top: 16px; }\n  .editor > p:first-child { margin-top: 0; }\n  .tip { min-height: 2.8em; }\n", 
+// src/card/chart-card.ts
+J = class extends HTMLElement {
 	body = document.createElement("ha-card");
 	#e = {};
 	#t;
@@ -1413,7 +1417,7 @@ var H = class e {
 	#r;
 	constructor() {
 		super();
-		let e = q.html("style", {}, si);
+		let e = K.html("style", {}, cr);
 		this.attachShadow({ mode: "open" }).append(e, this.body);
 	}
 	static getConfigForm() {
@@ -1453,10 +1457,10 @@ var H = class e {
 		return this.#t;
 	}
 	get client() {
-		return new ei(this.hass, this.#e.entry_id);
+		return new tr(this.hass, this.#e.entry_id);
 	}
 	get dates() {
-		return new ai(this.hass);
+		return new or(this.hass);
 	}
 	connectedCallback() {
 		this.#t !== void 0 && !this.#n && this.#i();
@@ -1468,13 +1472,13 @@ var H = class e {
 		try {
 			await this.load();
 		} catch (e) {
-			this.body.replaceChildren(this.heading(), J.element(J.message(e)), q.button("Try Again", () => {
+			this.body.replaceChildren(this.heading(), q.element(q.message(e)), K.button("Try Again", () => {
 				this.#i();
 			}));
 		}
 	}
 	heading() {
-		return q.html("h2", {}, this.#e.title ?? this.defaultTitle);
+		return K.html("h2", {}, this.#e.title ?? this.defaultTitle);
 	}
 	#i() {
 		this.#a(), this.#n = !0, this.#r = this.client.subscribe(() => void this.reload()), this.#r.catch(() => void 0), this.reload();
@@ -1482,7 +1486,9 @@ var H = class e {
 	#a() {
 		this.#n = !1, this.#r?.then((e) => e()).catch(() => void 0), this.#r = void 0;
 	}
-}, ci = class e {
+}, 
+// src/editor/code-control.ts
+lr = class e {
 	root;
 	#e;
 	#t;
@@ -1491,7 +1497,7 @@ var H = class e {
 	#i;
 	#a;
 	constructor(t, n, r) {
-		this.#e = t, this.#a = r, this.#t = q.html("input", {
+		this.#e = t, this.#a = r, this.#t = K.html("input", {
 			properties: {
 				value: n,
 				maxLength: 100,
@@ -1517,19 +1523,19 @@ var H = class e {
 		};
 	}
 	#c(e, t, n) {
-		return q.html("button", {
+		return K.html("button", {
 			properties: { type: "button" },
 			attributes: { "aria-label": e },
 			on: { click: () => {
 				this.#t.value = n(this.#u), this.#d();
 			} }
-		}, e, e === t ? null : q.styled("span", "chip-code", t));
+		}, e, e === t ? null : K.styled("span", "chip-code", t));
 	}
 	static #l(e, t) {
-		return q.styled("div", e, ...t.map((e) => e.element));
+		return K.styled("div", e, ...t.map((e) => e.element));
 	}
 	get #u() {
-		return ti.split(this.#e, this.#t.value);
+		return nr.split(this.#e, this.#t.value);
 	}
 	#d() {
 		this.#f(), this.#a(this.#t.value);
@@ -1541,10 +1547,12 @@ var H = class e {
 		this.#i.hidden = n.length === 0 || t !== void 0 && e.parts.size === 0 && !t.includes(e.base);
 	}
 	#p() {
-		let { label: t } = this.#e, n = q.styled("div", "field", q.styled("div", "field-head", q.html("span", {}, t), this.#t), e.#l("chips", this.#n), this.#i);
+		let { label: t } = this.#e, n = K.styled("div", "field", K.styled("div", "field-head", K.html("span", {}, t), this.#t), e.#l("chips", this.#n), this.#i);
 		return n.role = "group", n.ariaLabel = t, n;
 	}
-}, li = class {
+}, 
+// src/editor/draft.ts
+ur = class {
 	#e;
 	#t;
 	constructor(e) {
@@ -1575,7 +1583,9 @@ var H = class e {
 	undo() {
 		this.#t = this.#e;
 	}
-}, ui = class e {
+}, 
+// src/editor/day-editor.ts
+dr = class e {
 	root = document.createElement("div");
 	#e;
 	#t = "";
@@ -1598,10 +1608,10 @@ var H = class e {
 		try {
 			let t = await this.#e.client.day(e);
 			if (this.#t !== e) return;
-			this.#n = new li(t.observation), this.#r = t.history;
+			this.#n = new ur(t.observation), this.#r = t.history;
 		} catch (t) {
 			if (this.#t !== e) return;
-			this.#n = void 0, this.#i = J.message(t);
+			this.#n = void 0, this.#i = q.message(t);
 		}
 		this.#c();
 	}
@@ -1613,32 +1623,32 @@ var H = class e {
 		try {
 			await this.#e.client.saveDay(this.#t, e), this.#a = !1, await this.open(this.#t);
 		} catch (e) {
-			this.#a = !1, this.#i = J.message(e), this.#c();
+			this.#a = !1, this.#i = q.message(e), this.#c();
 		}
 	}
 	#c() {
-		let t = this.#n, n = this.#i === "" ? [] : [J.element(this.#i)];
+		let t = this.#n, n = this.#i === "" ? [] : [q.element(this.#i)];
 		if (t === void 0) {
 			this.root.replaceChildren(...n);
 			return;
 		}
-		let r = this.#l(), i = q.styled("p", "summary small muted"), a = q.button(this.#a ? "Saving…" : "Save", () => void this.#s(t.changes), { properties: { className: "primary" } }), o = q.button("Undo Changes", () => {
+		let r = this.#l(), i = K.styled("p", "summary small muted"), a = K.button(this.#a ? "Saving…" : "Save", () => void this.#s(t.changes), { properties: { className: "primary" } }), o = K.button("Undo Changes", () => {
 			t.undo(), this.#c();
-		}), s = q.button("Clear Day…", () => {
+		}), s = K.button("Clear Day…", () => {
 			this.#o = !0, this.#c();
 		}, { properties: { disabled: this.#a } }), c = () => {
 			a.disabled = o.disabled = !t.isDirty || this.#a, r.hidden = !t.isNew || t.isDirty, s.hidden = t.isNew || t.isDirty || this.#o;
-			let e = G.words(t.current);
+			let e = W.words(t.current);
 			i.textContent = e.length === 0 ? "Nothing recorded yet." : e.join(" · ");
 		};
-		c(), this.root.replaceChildren(r, ...e.#f(t, c), q.styled("div", "save", i, q.styled("div", "row", a, o, s)), ...this.#o ? [this.#u()] : [], ...n, ...this.#p());
+		c(), this.root.replaceChildren(r, ...e.#f(t, c), K.styled("div", "save", i, K.styled("div", "row", a, o, s)), ...this.#o ? [this.#u()] : [], ...n, ...this.#p());
 	}
 	#l() {
 		let e = {
 			type: "0",
 			frequency: "AD"
 		};
-		return q.button("Dry, All Day", () => void this.#s(e), { properties: {
+		return K.button("Dry, All Day", () => void this.#s(e), { properties: {
 			className: "primary quick",
 			disabled: this.#a
 		} });
@@ -1653,9 +1663,9 @@ var H = class e {
 			peak: "",
 			notes: ""
 		};
-		return q.styled("div", "actions editor", q.html("p", {}, `Clear everything recorded for ${this.#e.dates.long(this.#t)}? You can bring it back from Saved Versions.`), q.styled("div", "row", q.button("Cancel", () => {
+		return K.styled("div", "actions editor", K.html("p", {}, `Clear everything recorded for ${this.#e.dates.long(this.#t)}? You can bring it back from Saved Versions.`), K.styled("div", "row", K.button("Cancel", () => {
 			this.#o = !1, this.#c();
-		}), q.button("Clear Day", () => void this.#s(e), { properties: {
+		}), K.button("Clear Day", () => void this.#s(e), { properties: {
 			className: "primary",
 			disabled: this.#a
 		} })));
@@ -1664,7 +1674,7 @@ var H = class e {
 		this.#n?.replace(e), this.#o = !1, this.#c();
 	}
 	static #f(e, t) {
-		let n = q.html("textarea", {
+		let n = K.html("textarea", {
 			properties: {
 				value: e.current.notes,
 				maxLength: 4e3
@@ -1674,29 +1684,31 @@ var H = class e {
 				e.set("notes", n.value), t();
 			} }
 		});
-		return [...U.map((n) => new ci(n, e.current[n.key], (r) => {
+		return [...H.map((n) => new lr(n, e.current[n.key], (r) => {
 			e.set(n.key, r), t();
-		}).root), q.styled("div", "field", q.styled("div", "field-head", "Notes"), n)];
+		}).root), K.styled("div", "field", K.styled("div", "field-head", "Notes"), n)];
 	}
 	#p() {
 		if (this.#r.length === 0) return [];
 		let e = String(this.#r.length);
-		return [q.html("details", {}, q.styled("summary", "muted small", `Saved Versions (${e})`), ...this.#r.map((e, t) => this.#m(e, t === 0)))];
+		return [K.html("details", {}, K.styled("summary", "muted small", `Saved Versions (${e})`), ...this.#r.map((e, t) => this.#m(e, t === 0)))];
 	}
 	#m({ recorded_at: e, observation: t }, n) {
-		let r = this.#e.dates.moment(e), i = q.html("span", {}, q.styled("span", "muted", `${r}: `), t === null ? "Cleared" : G.words(t).join(" · ")), a = t === null || n ? null : q.button("Use This Version", () => {
+		let r = this.#e.dates.moment(e), i = K.html("span", {}, K.styled("span", "muted", `${r}: `), t === null ? "Cleared" : W.words(t).join(" · ")), a = t === null || n ? null : K.button("Use This Version", () => {
 			this.#d(t);
 		}, { attributes: { "aria-label": `Use the Version of ${r}` } });
-		return q.styled("div", "row between small version", i, a);
+		return K.styled("div", "row between small version", i, a);
 	}
-}, di = 14, ea = class e {
+}, 
+// src/entry/day-strip.ts
+ei = 14, ti = class e {
 	static render(t) {
-		let n = new Map(t.cycles.flatMap((e) => e.days).map((e) => [e.date, e])), r = t.cycles.at(-1)?.start ?? t.today, i = Array.from({ length: di }, (e, n) => K.add(t.today, n + 1 - di)).filter((e) => e >= r), a = q.styled("div", "strip", ...i.map((r) => e.#e(t, r, n.get(r))));
+		let n = new Map(t.cycles.flatMap((e) => e.days).map((e) => [e.date, e])), r = t.cycles.at(-1)?.start ?? t.today, i = Array.from({ length: ei }, (e, n) => G.add(t.today, n + 1 - ei)).filter((e) => e >= r), a = K.styled("div", "strip", ...i.map((r) => e.#e(t, r, n.get(r))));
 		return a.role = "group", a.ariaLabel = "Recent Days", a;
 	}
 	static #e(e, t, n) {
-		let { dates: r, selected: i, today: a } = e, o = n === void 0 ? t === a ? "open" : "missing" : "done", s = n?.stamp ?? "none", c = s === "none" ? [] : [W[s].meaning.toLowerCase()], l = o === "done" ? "recorded" : "not recorded";
-		return q.html("button", {
+		let { dates: r, selected: i, today: a } = e, o = n === void 0 ? t === a ? "open" : "missing" : "done", s = n?.stamp ?? "none", c = s === "none" ? [] : [U[s].meaning.toLowerCase()], l = o === "done" ? "recorded" : "not recorded";
+		return K.html("button", {
 			properties: { className: `strip-day ${o}` },
 			attributes: {
 				"aria-label": [
@@ -1709,18 +1721,20 @@ var H = class e {
 			on: { click: () => {
 				e.select(t);
 			} }
-		}, q.styled("span", "muted", r.format(t, { weekday: "narrow" })), q.styled("span", `mark ${s}`, {
+		}, K.styled("span", "muted", r.format(t, { weekday: "narrow" })), K.styled("span", `mark ${s}`, {
 			done: "✓",
 			missing: "!",
 			open: ""
-		}[o]), q.html("span", {}, r.format(t, { day: "numeric" })));
+		}[o]), K.html("span", {}, r.format(t, { day: "numeric" })));
 	}
-}, ta = class e {
+}, 
+// src/entry/outlook-panel.ts
+ni = class e {
 	static render(t, n) {
-		return t.fertility_text === null ? [] : [q.styled("div", "outlook", e.#e("Today", t.fertility_text), e.#e("Next Menses", e.#t(t, n)), ...t.concerns.map(({ text: t }) => e.#e("Ask About", t)))];
+		return t.fertility_text === null ? [] : [K.styled("div", "outlook", e.#e("Today", t.fertility_text), e.#e("Next Menses", e.#t(t, n)), ...t.concerns.map(({ text: t }) => e.#e("Ask About", t)))];
 	}
 	static #e(e, t) {
-		return q.html("div", {}, q.styled("span", "muted", `${e}: `), t);
+		return K.html("div", {}, K.styled("span", "muted", `${e}: `), t);
 	}
 	static #t({ menses: e }, t) {
 		if (e === null) return "no estimate before three finished cycles";
@@ -1731,21 +1745,23 @@ var H = class e {
 		});
 		return `${e.earliest === e.latest ? n(e.earliest) : `${n(e.earliest)} to ${n(e.latest)}`} (estimate from the ${e.from_peak ? "time after Peak" : "length"} of ${String(e.cycles)} recent cycles)`;
 	}
-}, na = 2, ra = class e extends Y {
+}, 
+// src/entry/entry-card.ts
+ri = 2, r = class e extends J {
 	defaultTitle = "Daily Entry";
-	#e = new ui(this);
+	#e = new dr(this);
 	#t;
 	#n = !1;
 	#r = "";
 	async load() {
-		let [t, n] = await Promise.all([this.client.overview(), this.client.newestCycles(na)]), r = this.#t, i = r?.date === r?.overview.today && !this.#e.isDirty, a = r === void 0 ? e.#i(t.today) : i ? t.today : r.date;
+		let [t, n] = await Promise.all([this.client.overview(), this.client.newestCycles(ri)]), r = this.#t, i = r?.date === r?.overview.today && !this.#e.isDirty, a = r === void 0 ? e.#i(t.today) : i ? t.today : r.date;
 		this.#o(t, n.cycles, a), this.#e.date === a ? await this.#e.refresh() : await this.#e.open(a), this.#l();
 	}
 	static #i(e) {
 		let t = new URLSearchParams(window.location.search).get("day") ?? "";
 		if (/^\d{4}-\d{2}-\d{2}$/.test(t) && t <= e) return t;
-		let n = K.add(e, -1);
-		return K.local(/* @__PURE__ */ new Date()) === n ? n : e;
+		let n = G.add(e, -1);
+		return G.local(/* @__PURE__ */ new Date()) === n ? n : e;
 	}
 	get #a() {
 		if (this.#t === void 0) throw Error("The chart is not loaded");
@@ -1774,34 +1790,34 @@ var H = class e {
 		try {
 			await this.client.startCycle(this.#a.date), await this.load();
 		} catch (e) {
-			this.#r = J.message(e), this.#l();
+			this.#r = q.message(e), this.#l();
 		}
 	}
 	#l() {
 		let { cycle: e, overview: t } = this.#a;
-		this.body.replaceChildren(this.heading(), ...this.#u(), ...ta.render(t.outlook, this.dates), this.#d(), this.#f(), ...this.#r === "" ? [] : [J.element(this.#r)], e === void 0 ? q.html("p", {}, "Start a cycle to record this day.") : q.styled("div", "form", this.#e.root), ...this.#p()), this.#r = "";
+		this.body.replaceChildren(this.heading(), ...this.#u(), ...ni.render(t.outlook, this.dates), this.#d(), this.#f(), ...this.#r === "" ? [] : [q.element(this.#r)], e === void 0 ? K.html("p", {}, "Start a cycle to record this day.") : K.styled("div", "form", this.#e.root), ...this.#p()), this.#r = "";
 	}
 	#u() {
 		let { overview: e, recent: t, date: n } = this.#a;
 		if (t.length === 0) return [];
 		let r = e.outlook.missing_days, i = r.findLast((e) => e !== n), a = String(r.length);
-		return [ea.render({
+		return [ti.render({
 			cycles: t,
 			today: e.today,
 			selected: n,
 			dates: this.dates,
 			select: (e) => void this.#s(e)
-		}), q.styled("div", "row between small", r.length === 0 ? "Every earlier day of this cycle is recorded." : `Days missing in this cycle: ${a}`, i === void 0 ? null : q.button("Open Missing Day", () => void this.#s(i)))];
+		}), K.styled("div", "row between small", r.length === 0 ? "Every earlier day of this cycle is recorded." : `Days missing in this cycle: ${a}`, i === void 0 ? null : K.button("Open Missing Day", () => void this.#s(i)))];
 	}
 	#d() {
-		let { date: e, cycle: t, overview: n } = this.#a, r = this.dates.long(e), i = t === void 0 ? "Before the first cycle" : `Cycle day ${String(K.between(t.start, e) + 1)}`, a = (t, r, i) => q.button(t, () => void this.#s(K.add(e, i)), {
+		let { date: e, cycle: t, overview: n } = this.#a, r = this.dates.long(e), i = t === void 0 ? "Before the first cycle" : `Cycle day ${String(G.between(t.start, e) + 1)}`, a = (t, r, i) => K.button(t, () => void this.#s(G.add(e, i)), {
 			attributes: { "aria-label": r },
 			properties: { disabled: i > 0 && e >= n.today }
 		});
-		return q.styled("div", "row between", a("‹", "Previous Day", -1), q.styled("div", "centered", q.html("div", {}, e === n.today ? `Today, ${r}` : r), q.styled("div", "muted small", i)), a("›", "Next Day", 1));
+		return K.styled("div", "row between", a("‹", "Previous Day", -1), K.styled("div", "centered", K.html("div", {}, e === n.today ? `Today, ${r}` : r), K.styled("div", "muted small", i)), a("›", "Next Day", 1));
 	}
 	#f() {
-		let { date: e, overview: t } = this.#a, n = q.html("input", {
+		let { date: e, overview: t } = this.#a, n = K.html("input", {
 			properties: {
 				type: "date",
 				value: e,
@@ -1812,7 +1828,7 @@ var H = class e {
 				n.value !== "" && this.#s(n.value);
 			} }
 		});
-		return q.styled("div", "row date", n, e === t.today ? null : q.button("Go to Today", () => void this.#s(t.today)));
+		return K.styled("div", "row date", n, e === t.today ? null : K.button("Go to Today", () => void this.#s(t.today)));
 	}
 	#p() {
 		let { date: e, cycle: t } = this.#a;
@@ -1821,16 +1837,18 @@ var H = class e {
 			this.#n = e, this.#l();
 		};
 		if (!this.#n) {
-			let e = q.button("Start New Cycle…", () => {
+			let e = K.button("Start New Cycle…", () => {
 				n(!0);
 			});
-			return [q.styled("div", "actions", e)];
+			return [K.styled("div", "actions", e)];
 		}
-		return [q.styled("div", "actions editor", q.html("p", {}, `Make ${this.dates.long(e)} day 1 of a new cycle?`), q.styled("div", "row", q.button("Cancel", () => {
+		return [K.styled("div", "actions editor", K.html("p", {}, `Make ${this.dates.long(e)} day 1 of a new cycle?`), K.styled("div", "row", K.button("Cancel", () => {
 			n(!1);
-		}), q.button("Start Cycle", () => void this.#c(), { properties: { className: "primary" } })))];
+		}), K.button("Start Cycle", () => void this.#c(), { properties: { className: "primary" } })))];
 	}
-}, X = class e {
+}, 
+// src/grid/cycle-text.ts
+X = class e {
 	static stats(e) {
 		let t = [
 			["Days", e.length],
@@ -1840,20 +1858,22 @@ var H = class e {
 			["Final Peak Day", e.final_peak_day],
 			["Days Post Peak", e.days_post_peak]
 		];
-		return q.styled("div", "stats small muted", ...t.map(([e, t]) => q.html("span", {}, `${e}: ${String(t ?? "–")}`)));
+		return K.styled("div", "stats small muted", ...t.map(([e, t]) => K.html("span", {}, `${e}: ${String(t ?? "–")}`)));
 	}
 	static day(t, n, r = []) {
 		return [
 			n.long(t.date),
 			e.stamp(t),
 			...r,
-			...G.words(t)
+			...W.words(t)
 		];
 	}
 	static stamp({ stamp: e, stamp_reason: t }) {
-		return e === null || t === null ? "No stamp" : `${W[e].name} stamp (${ri[t]})`;
+		return e === null || t === null ? "No stamp" : `${U[e].name} stamp (${ir[t]})`;
 	}
-}, ia = [
+}, 
+// src/grid/cycle-view.ts
+ii = [
 	"Day",
 	"Date",
 	"Stamp",
@@ -1864,7 +1884,7 @@ var H = class e {
 	"Intercourse",
 	"Peak",
 	"Notes"
-], aa = class {
+], ai = class {
 	#e;
 	#t;
 	#n;
@@ -1872,11 +1892,11 @@ var H = class e {
 		this.#e = e, this.#t = t, this.#n = n;
 	}
 	render(e, t) {
-		let n = q.styled("div", "grid", q.styled("div", "labels", ...ia.map((e) => q.html("span", {}, e))), ...e.days.map((e) => this.#r(e, e.date === t)));
+		let n = K.styled("div", "grid", K.styled("div", "labels", ...ii.map((e) => K.html("span", {}, e))), ...e.days.map((e) => this.#r(e, e.date === t)));
 		return n.dataset.start = e.start, n;
 	}
 	#r(e, t) {
-		let n = e.stamp ?? "none", r = this.#t === "stamps" ? n : e.day_type ?? "none", i = X.day(e, this.#e, this.#t === "stamps" || e.day_type === null ? [] : [ni[e.day_type]]), a = [
+		let n = e.stamp ?? "none", r = this.#t === "stamps" ? n : e.day_type ?? "none", i = X.day(e, this.#e, this.#t === "stamps" || e.day_type === null ? [] : [rr[e.day_type]]), a = [
 			e.type,
 			e.frequency,
 			e.menses,
@@ -1884,7 +1904,7 @@ var H = class e {
 			e.intercourse,
 			e.peak
 		];
-		return q.html("button", {
+		return K.html("button", {
 			properties: {
 				className: "day",
 				title: i.join("\n")
@@ -1896,9 +1916,11 @@ var H = class e {
 			on: { click: () => {
 				this.#n(e.date);
 			} }
-		}, q.styled("span", "muted", String(e.cycle_day)), q.html("span", {}, this.#e.short(e.date)), q.styled("span", `code ${n}`, n.endsWith("_baby") ? "👶" : ""), ...a.map((e) => q.styled("span", `code ${r}`, e)), q.html("span", {}, e.notes === "" ? "" : "✎"));
+		}, K.styled("span", "muted", String(e.cycle_day)), K.html("span", {}, this.#e.short(e.date)), K.styled("span", `code ${n}`, n.endsWith("_baby") ? "👶" : ""), ...a.map((e) => K.styled("span", `code ${r}`, e)), K.html("span", {}, e.notes === "" ? "" : "✎"));
 	}
-}, oa = class e {
+}, 
+// src/grid/stamp-view.ts
+oi = class e {
 	#e;
 	#t;
 	#n;
@@ -1906,15 +1928,15 @@ var H = class e {
 		this.#e = e, this.#t = t, this.#n = n;
 	}
 	render(e, t, n) {
-		let r = new Map(e.days.map((e) => [e.date, e])), i = Math.max(0, K.between(e.start, t) + 1);
-		return q.styled("div", "stamps", ...Array.from({ length: i }, (t, i) => {
-			let a = K.add(e.start, i);
+		let r = new Map(e.days.map((e) => [e.date, e])), i = Math.max(0, G.between(e.start, t) + 1);
+		return K.styled("div", "stamps", ...Array.from({ length: i }, (t, i) => {
+			let a = G.add(e.start, i);
 			return this.#r(a, i + 1, r.get(a), a === n);
 		}));
 	}
 	#r(t, n, r, i) {
 		let a = r === void 0 ? [this.#e.long(t), "not recorded"] : X.day(r, this.#e);
-		return q.html("button", {
+		return K.html("button", {
 			properties: {
 				className: r === void 0 ? "tile empty" : "tile",
 				title: a.join("\n")
@@ -1926,19 +1948,21 @@ var H = class e {
 			on: { click: () => {
 				this.#n(t);
 			} }
-		}, q.html("span", {}, String(n)), q.styled("span", `stamp ${r?.stamp ?? "none"}`, r === void 0 ? t === this.#t ? "" : "!" : e.#i(r)), q.styled("span", "muted", this.#e.short(t)));
+		}, K.html("span", {}, String(n)), K.styled("span", `stamp ${r?.stamp ?? "none"}`, r === void 0 ? t === this.#t ? "" : "!" : e.#i(r)), K.styled("span", "muted", this.#e.short(t)));
 	}
 	static #i(e) {
 		return `${e.stamp?.endsWith("_baby") === !0 ? "👶" : ""}${e.peak}${e.notes === "" ? "" : "✎"}`;
 	}
-}, sa = {
+}, 
+// src/grid/grid-card.ts
+si = {
 	stamps: "Stamps",
 	codes: "All Codes"
-}, ca = 8, la = {
+}, ci = 8, li = {
 	missing: "nothing recorded from this day until the next entry",
 	no_mucus_record: "light bleeding without a mucus record; the rules ask for both",
 	peak_without_mucus: "marked Peak without peak-type mucus"
-}, ua = class extends Y {
+}, ui = class extends J {
 	defaultTitle = "Chart";
 	#e = "stamps";
 	#t = "";
@@ -1961,61 +1985,63 @@ var H = class e {
 		this.#t = e.today, this.#r = e.review, this.#i = e.colors, this.#a = t, await this.#o?.refresh(), this.#l();
 	}
 	async #s(e) {
-		this.#o?.isDirty !== !0 && (this.#o?.date === e ? this.#c() : (this.#o = new ui(this), await this.#o.open(e), this.#l()));
+		this.#o?.isDirty !== !0 && (this.#o?.date === e ? this.#c() : (this.#o = new dr(this), await this.#o.open(e), this.#l()));
 	}
 	#c() {
 		this.#o = void 0, this.#l();
 	}
 	#l() {
 		let e = new Map(this.#f.map((e) => [e.dataset.start, e.scrollLeft])), { cycles: t } = this.#a;
-		this.body.replaceChildren(q.styled("div", "row between", this.heading(), this.#u()), ...t.map((e, n) => this.#d(e, t[n - 1])), ...this.#p(), ...this.#h(), ...this.#g());
+		this.body.replaceChildren(K.styled("div", "row between", this.heading(), this.#u()), ...t.map((e, n) => this.#d(e, t[n - 1])), ...this.#p(), ...this.#h(), ...this.#g());
 		for (let [t, n] of this.#f.entries()) n.scrollLeft = e.get(n.dataset.start) ?? (t === 0 ? n.scrollWidth : 0);
 	}
 	#u() {
-		return q.styled("div", "row", ...["stamps", "codes"].map((e) => q.button(sa[e], () => {
+		return K.styled("div", "row", ...["stamps", "codes"].map((e) => K.button(si[e], () => {
 			this.#e = e, this.#l();
 		}, { attributes: { "aria-pressed": String(e === this.#e) } })));
 	}
 	#d(e, t) {
-		let n = this.#o?.date, r = t === void 0 ? this.#t : K.add(t.start, -1), i = (e) => void this.#s(e), a = this.#e === "stamps" ? new oa(this.dates, this.#t, i).render(e, r, n) : new aa(this.dates, this.#i, i).render(e, n), o = n !== void 0 && n >= e.start && n <= r;
-		return q.styled("section", "cycle", q.html("strong", {}, this.dates.long(e.start)), X.stats(e), a, o ? this.#m() : null);
+		let n = this.#o?.date, r = t === void 0 ? this.#t : G.add(t.start, -1), i = (e) => void this.#s(e), a = this.#e === "stamps" ? new oi(this.dates, this.#t, i).render(e, r, n) : new ai(this.dates, this.#i, i).render(e, n), o = n !== void 0 && n >= e.start && n <= r;
+		return K.styled("section", "cycle", K.html("strong", {}, this.dates.long(e.start)), X.stats(e), a, o ? this.#m() : null);
 	}
 	get #f() {
 		return [...this.body.querySelectorAll(".grid")];
 	}
 	#p() {
 		let { total: e, cycles: t } = this.#a;
-		if (e === 0) return [q.html("p", {}, "No cycles yet. Start one on the Daily Entry card.")];
+		if (e === 0) return [K.html("p", {}, "No cycles yet. Start one on the Daily Entry card.")];
 		let n = e - t.length;
-		return n <= 0 ? [] : [q.button(`Show Older Cycles (${String(n)})`, () => {
-			this.#n += ca, this.reload();
+		return n <= 0 ? [] : [K.button(`Show Older Cycles (${String(n)})`, () => {
+			this.#n += ci, this.reload();
 		}, { properties: { className: "more" } })];
 	}
 	#m() {
-		return this.#o === void 0 ? null : q.styled("div", "editor", q.styled("div", "row between", q.html("strong", {}, this.dates.long(this.#o.date)), q.button("Close", () => {
+		return this.#o === void 0 ? null : K.styled("div", "editor", K.styled("div", "row between", K.html("strong", {}, this.dates.long(this.#o.date)), K.button("Close", () => {
 			this.#c();
 		})), this.#o.root);
 	}
 	#h() {
 		if (this.#r.length === 0) return [];
 		let e = String(this.#r.length);
-		return [q.html("details", {}, q.html("summary", {}, `Check These Entries (${e})`), q.styled("p", "muted small", "Unknown codes, missing days, and records that the rules do not expect. Nothing is changed for you."), ...this.#r.map((e) => q.styled("p", "small", `${this.dates.long(e.date)}: `, la[e.field] ?? `${G.label(e.field)} “${e.value}”`)))];
+		return [K.html("details", {}, K.html("summary", {}, `Check These Entries (${e})`), K.styled("p", "muted small", "Unknown codes, missing days, and records that the rules do not expect. Nothing is changed for you."), ...this.#r.map((e) => K.styled("p", "small", `${this.dates.long(e.date)}: `, li[e.field] ?? `${W.label(e.field)} “${e.value}”`)))];
 	}
 	#g() {
-		let e = (e) => q.styled("div", "legend", ...e.map(([e, t]) => q.styled("span", `badge ${e}`, e.endsWith("_baby") ? `👶 ${t}` : t)));
+		let e = (e) => K.styled("div", "legend", ...e.map(([e, t]) => K.styled("span", `badge ${e}`, e.endsWith("_baby") ? `👶 ${t}` : t)));
 		return [
-			e(Object.entries(W).map(([e, { name: t, meaning: n }]) => [e, `${t}: ${n}`])),
-			...this.#i === "stamps" ? [] : [e(Object.entries(ni))],
-			q.styled("p", "muted small", "Stamps follow the published charting rules and your options. They do not replace your practitioner.")
+			e(Object.entries(U).map(([e, { name: t, meaning: n }]) => [e, `${t}: ${n}`])),
+			...this.#i === "stamps" ? [] : [e(Object.entries(rr))],
+			K.styled("p", "muted small", "Stamps follow the published charting rules and your options. They do not replace your practitioner.")
 		];
 	}
-}, Z = 1e3, da = 90, eo = 6, to = 9, no = /* @__PURE__ */ new Map([["ArrowLeft", -1], ["ArrowRight", 1]]), ro = class e {
+}, 
+// src/trends/line-chart.ts
+Z = 1e3, di = 90, ea = 6, ta = 9, na = /* @__PURE__ */ new Map([["ArrowLeft", -1], ["ArrowRight", 1]]), ra = class e {
 	#e;
 	#t;
 	#n;
-	#r = q.svg("line", {
+	#r = K.svg("line", {
 		y1: "4%",
-		y2: `${String(da)}%`,
+		y2: `${String(di)}%`,
 		class: "cursor",
 		visibility: "hidden"
 	});
@@ -2029,33 +2055,33 @@ var H = class e {
 		})), this.#n = n, this.#i = t.length;
 	}
 	render(t) {
-		let n = this.#t.flatMap(({ cycle: e }) => t.map(({ key: t }) => e[t] ?? 0)), r = Math.max(10, Math.ceil(Math.max(0, ...n) / 10) * 10), i = q.svg("svg", {
+		let n = this.#t.flatMap(({ cycle: e }) => t.map(({ key: t }) => e[t] ?? 0)), r = Math.max(10, Math.ceil(Math.max(0, ...n) / 10) * 10), i = K.svg("svg", {
 			class: "lines",
 			tabindex: 0,
 			role: "application",
 			"aria-label": "Cycle numbers over time. Use the arrow keys to move between cycles.",
-			style: `min-width: ${String(this.#t.length * to)}px`
+			style: `min-width: ${String(this.#t.length * ta)}px`
 		}, ...e.#a(r), ...this.#o(), this.#r, ...this.#s(t, r), ...this.#c(t, r));
 		return i.addEventListener("pointermove", (e) => {
 			this.#u(e, i);
 		}), i.addEventListener("pointerdown", (e) => {
 			this.#u(e, i);
 		}), i.addEventListener("keydown", (e) => {
-			let t = no.get(e.key);
+			let t = na.get(e.key);
 			t !== void 0 && (e.preventDefault(), this.#d(this.#i + t));
-		}), q.styled("div", "scroll", q.styled("div", "plot wide", i));
+		}), K.styled("div", "scroll", K.styled("div", "plot wide", i));
 	}
 	static #a(t) {
 		let n = t > 50 ? 20 : 10;
 		return Array.from({ length: Math.floor(t / n) + 1 }, (e, t) => t * n).flatMap((n) => {
 			let r = `${String(e.#l(n, t))}%`;
-			return [q.svg("line", {
+			return [K.svg("line", {
 				x1: 0,
 				x2: "100%",
 				y1: r,
 				y2: r,
 				stroke: "var(--divider-color)"
-			}), q.svg("text", {
+			}), K.svg("text", {
 				x: 0,
 				y: r,
 				dy: -3
@@ -2063,8 +2089,8 @@ var H = class e {
 		});
 	}
 	#o() {
-		let e = Math.ceil(this.#t.length / eo);
-		return this.#t.flatMap(({ cycle: t, x: n }, r) => r % e === 0 ? [q.svg("text", {
+		let e = Math.ceil(this.#t.length / ea);
+		return this.#t.flatMap(({ cycle: t, x: n }, r) => r % e === 0 ? [K.svg("text", {
 			x: `${String(n)}%`,
 			y: "98%",
 			"text-anchor": "middle"
@@ -2080,12 +2106,12 @@ var H = class e {
 				let o = i[t];
 				o === null ? r.push([]) : r.at(-1)?.push(`${String(Z / 100 * a)},${String(e.#l(o, n) * (Z / 100))}`);
 			}
-			return r.filter((e) => e.length > 1).map((e) => q.svg("polyline", {
+			return r.filter((e) => e.length > 1).map((e) => K.svg("polyline", {
 				points: e.join(" "),
 				class: t
 			}));
 		});
-		return [q.svg("svg", {
+		return [K.svg("svg", {
 			viewBox: `0 0 ${String(Z)} ${String(Z)}`,
 			preserveAspectRatio: "none",
 			width: "100%",
@@ -2095,7 +2121,7 @@ var H = class e {
 	#c(t, n) {
 		return t.flatMap(({ key: t }) => this.#t.flatMap(({ cycle: r, x: i }) => {
 			let a = r[t];
-			return a === null ? [] : [q.svg("circle", {
+			return a === null ? [] : [K.svg("circle", {
 				cx: `${String(i)}%`,
 				cy: `${String(e.#l(a, n))}%`,
 				r: 2.5,
@@ -2104,7 +2130,7 @@ var H = class e {
 		}));
 	}
 	static #l(e, t) {
-		return da - 86 * e / t;
+		return di - 86 * e / t;
 	}
 	#u(e, t) {
 		let n = t.getBoundingClientRect(), r = (e.clientX - n.left) / n.width * 100, i = this.#t.map(({ x: e }) => Math.abs(e - r));
@@ -2117,7 +2143,9 @@ var H = class e {
 		let n = `${String(t.x)}%`;
 		this.#r.setAttribute("x1", n), this.#r.setAttribute("x2", n), this.#r.setAttribute("visibility", "visible"), this.#n(t.cycle);
 	}
-}, Q = [
+}, 
+// src/trends/trends-card.ts
+Q = [
 	[12, "Last 12"],
 	[24, "Last 24"],
 	[1e400, "All"]
@@ -2146,22 +2174,24 @@ var H = class e {
 		key: "days_post_peak",
 		label: "Days Post Peak"
 	}
-], io = [
+], 
+// src/card-registry.ts
+ia = [
 	{
 		type: "fertility-chart-entry",
-		element: ra,
+		element: r,
 		name: "Fertility Chart: Daily Entry",
 		description: "Record a day and start cycles."
 	},
 	{
 		type: "fertility-chart-grid",
-		element: ua,
+		element: ui,
 		name: "Fertility Chart: Chart",
 		description: "Every cycle, day by day, with editing."
 	},
 	{
 		type: "fertility-chart-trends",
-		element: class extends Y {
+		element: class extends J {
 			defaultTitle = "Cycle Trends";
 			#e = [];
 			#t = Q[0][0];
@@ -2172,18 +2202,18 @@ var H = class e {
 			}
 			#r() {
 				let e = this.#e.filter((e) => e.length > 0).slice(0, this.#t);
-				this.body.replaceChildren(this.heading(), this.#i(), ...e.length === 0 ? [q.html("p", {}, "No cycles yet")] : this.#a(e), ...e.length === 0 ? [] : [this.#s(), this.#c(e)]);
+				this.body.replaceChildren(this.heading(), this.#i(), ...e.length === 0 ? [K.html("p", {}, "No cycles yet")] : this.#a(e), ...e.length === 0 ? [] : [this.#s(), this.#c(e)]);
 				let t = this.body.querySelector(".scroll");
 				t !== null && (t.scrollLeft = t.scrollWidth);
 			}
 			#i() {
-				return q.styled("div", "row", ...Q.map(([e, t]) => q.button(t, () => {
+				return K.styled("div", "row", ...Q.map(([e, t]) => K.button(t, () => {
 					this.#t = e, this.#r();
 				}, { attributes: { "aria-pressed": String(this.#t === e) } })));
 			}
 			#a(e) {
-				let t = $.filter(({ key: e }) => !this.#n.has(e)), n = q.styled("p", "tip small", "Point at a cycle for its numbers");
-				return n.ariaLive = "polite", [new ro(this.dates, e.toReversed(), (e) => {
+				let t = $.filter(({ key: e }) => !this.#n.has(e)), n = K.styled("p", "tip small", "Point at a cycle for its numbers");
+				return n.ariaLive = "polite", [new ra(this.dates, e.toReversed(), (e) => {
 					n.textContent = this.#o(e, t);
 				}).render(t), n];
 			}
@@ -2192,19 +2222,19 @@ var H = class e {
 				return `${this.dates.long(e.start)}: ${[...n, ...r].join(", ")}`;
 			}
 			#s() {
-				return q.styled("div", "row small", ...$.map(({ key: e, label: t }) => {
-					let n = q.button(t, () => {
+				return K.styled("div", "row small", ...$.map(({ key: e, label: t }) => {
+					let n = K.button(t, () => {
 						this.#n.delete(e) || this.#n.add(e), this.#r();
 					}, {
 						properties: { className: `series ${e}` },
 						attributes: { "aria-pressed": String(!this.#n.has(e)) }
 					});
-					return n.prepend(q.styled("span", "swatch")), n;
+					return n.prepend(K.styled("span", "swatch")), n;
 				}));
 			}
 			#c(e) {
-				let t = (e, t) => q.html("tr", {}, ...t.map((t) => q.html(e, {}, String(t ?? "–"))));
-				return q.html("details", {}, q.html("summary", {}, "Show Table"), q.styled("div", "scroll", q.html("table", {}, t("th", ["Start", ...$.map(({ label: e }) => e)]), ...e.map((e) => t("td", [this.dates.format(e.start, {
+				let t = (e, t) => K.html("tr", {}, ...t.map((t) => K.html(e, {}, String(t ?? "–"))));
+				return K.html("details", {}, K.html("summary", {}, "Show Table"), K.styled("div", "scroll", K.html("table", {}, t("th", ["Start", ...$.map(({ label: e }) => e)]), ...e.map((e) => t("td", [this.dates.format(e.start, {
 					year: "numeric",
 					month: "short",
 					day: "numeric"
@@ -2219,7 +2249,7 @@ var H = class e {
 (class {
 	static register() {
 		let e = window.customCards ??= [];
-		for (let { type: t, element: n, name: r, description: i } of io) customElements.get(t) === void 0 && (customElements.define(t, n), e.push({
+		for (let { type: t, element: n, name: r, description: i } of ia) customElements.get(t) === void 0 && (customElements.define(t, n), e.push({
 			type: t,
 			name: r,
 			description: i,
