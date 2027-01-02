@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable, Coroutine
+from datetime import timedelta
 from typing import Final
 
 import probatio as vol
@@ -17,9 +18,11 @@ from custom_components.fertility_chart.chart import (
     ChartImportError,
     ChartValidationError,
     Observation,
+    QuickEntry,
 )
 from custom_components.fertility_chart.const import DOMAIN
 from custom_components.fertility_chart.coordinator import ChartCoordinator
+from custom_components.fertility_chart.outlook_text import OutlookText
 
 type Action = Callable[[ChartCoordinator, ServiceCall], Awaitable[ServiceResponse]]
 
@@ -37,6 +40,26 @@ class ChartActions:
         if not changes:
             raise ChartValidationError("Give at least one field to record")
         await chart.save_day(call.data.get("date", dt_util.now().date()), changes, source="action")
+
+    @staticmethod
+    async def log_text(chart: ChartCoordinator, call: ServiceCall) -> ServiceResponse:
+        """Record a short typed text, such as a reply to a notification."""
+        fields = QuickEntry.read(call.data["text"])
+        day = call.data.get("date", dt_util.now().date())
+        await chart.save_day(day, fields, source="action")
+        return {"date": day.isoformat(), "recorded": " ".join(fields.values())}
+
+    @staticmethod
+    async def clear_day(chart: ChartCoordinator, call: ServiceCall) -> None:
+        """Empty a day and keep its earlier versions."""
+        await chart.clear_day(call.data["date"], source="action")
+
+    @staticmethod
+    async def get_status(chart: ChartCoordinator, call: ServiceCall) -> ServiceResponse:
+        """Return what the chart says about a day; today by default."""
+        day = call.data.get("date", dt_util.now().date())
+        previous = chart.outlook(day - timedelta(days=1))
+        return OutlookText.status(chart.outlook(day), previous)
 
     @staticmethod
     async def start_cycle(chart: ChartCoordinator, call: ServiceCall) -> None:
@@ -72,6 +95,17 @@ ACTIONS: Final[dict[str, tuple[Action, vol.Schema, SupportsResponse]]] = {
             }
         ),
         SupportsResponse.NONE,
+    ),
+    "log_text": (
+        ChartActions.log_text,
+        vol.Schema({**_ENTRY, vol.Optional("date"): cv.date, vol.Required("text"): cv.string}),
+        SupportsResponse.OPTIONAL,
+    ),
+    "clear_day": (ChartActions.clear_day, vol.Schema({**_ENTRY, **_DATE}), SupportsResponse.NONE),
+    "get_status": (
+        ChartActions.get_status,
+        vol.Schema({**_ENTRY, vol.Optional("date"): cv.date}),
+        SupportsResponse.ONLY,
     ),
     "start_cycle": (
         ChartActions.start_cycle,

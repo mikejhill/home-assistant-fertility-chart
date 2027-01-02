@@ -10,3 +10,4 @@ All records are `proposed` until the owner accepts them.
 | [0002](0002-keep-the-chart-package-independent-of-home-assistant.md) | Keep the chart package independent of Home Assistant |
 | [0003](0003-commit-the-built-card-bundle.md) | Write the cards in TypeScript and commit the bundle |
 | [0004](0004-calculate-stamps-from-published-rules.md) | Calculate stamps from the published rules |
+| [0005](0005-estimate-menses-from-the-users-own-cycles.md) | Estimate menses from the user's own cycles, and never forecast fertility |

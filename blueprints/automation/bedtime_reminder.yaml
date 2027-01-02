@@ -1,0 +1,222 @@
+blueprint:
+  name: "Fertility Chart: Bedtime Reminder"
+  description: >-
+    Asks for today's entry when you go to bed, and lets you answer from the notification. Away from
+    home, or when bedtime is never signaled, it asks at a set hour where you are. After midnight it
+    asks about the evening that just ended. Nothing is sent once the day is recorded.
+  domain: automation
+  author: mikejhill
+  homeassistant:
+    min_version: 2026.10.0
+  input:
+    chart:
+      name: Chart
+      selector:
+        config_entry:
+          integration: fertility_chart
+    phones:
+      name: Phones
+      description: Each phone needs the Home Assistant app.
+      selector:
+        device:
+          multiple: true
+          filter:
+            integration: mobile_app
+    person:
+      name: Person
+      description: Tells the reminder whether you are at home, and roughly which time zone you are in.
+      selector:
+        entity:
+          filter:
+            domain: person
+    bedtime:
+      name: Bedtime Signal
+      description: >-
+        Something that turns on when you go to bed, such as a bedtime script, a switch, or a sleep
+        sensor.
+      default: []
+      selector:
+        entity:
+          multiple: true
+    home_hour:
+      name: Latest Hour at Home
+      description: The reminder comes at this hour when nothing signaled bedtime in the six hours before.
+      default: 23
+      selector:
+        number:
+          min: 18
+          max: 23
+          mode: box
+    away_hour:
+      name: Hour When Away
+      description: The hour, in the time zone where you are.
+      default: 22
+      selector:
+        number:
+          min: 18
+          max: 23
+          mode: box
+    time_zone:
+      name: Phone Time Zone Sensor
+      description: >-
+        Optional: the Home Assistant app's Current Time Zone sensor. Without it, the time zone is
+        estimated from your location and can be an hour off.
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+            integration: mobile_app
+            domain: sensor
+    dashboard:
+      name: Page to Open
+      description: The path of the dashboard with the Daily Entry card.
+      default: /
+      selector:
+        text:
+    snooze:
+      name: Ask Again After
+      default:
+        minutes: 30
+      selector:
+        duration:
+mode: parallel
+max: 10
+variables:
+  chart: !input chart
+  phones: !input phones
+  person: !input person
+  time_zone: !input time_zone
+  home_hour: !input home_hour
+  away_hour: !input away_hour
+  dashboard: !input dashboard
+  # Hours between home and the phone: from its time zone sensor, or from the longitude
+  shift: >-
+    {% set offset = state_attr(time_zone[0], 'utc_offset') if time_zone else none %}
+    {% set east = state_attr(person, 'longitude') %}
+    {% if is_state(person, 'home') %}0
+    {% elif offset is number %}{{ offset / 3600000 - now().utcoffset().total_seconds() / 3600 }}
+    {% elif east is number %}{{ ((east - state_attr('zone.home', 'longitude')) / 15) | round(0) }}
+    {% else %}0{% endif %}
+  # A bedtime script can run twice, and the fixed hour is only for evenings without a bedtime
+  quiet_minutes: "{{ {'bedtime': 30, 'hour': 360}.get(trigger.id, 0) }}"
+  last_asked: "{{ this.attributes.last_triggered | default(none) }}"
+  parts: "{{ trigger.event.data.action.split('|') if trigger.id == 'answer' else [] }}"
+  # A day ends at 04:00, so a late bedtime still asks about the evening before
+  day: >-
+    {{ parts[2] if parts | count == 3
+       else (now() + timedelta(hours=shift | float(0) - 4)).date() | string }}
+triggers:
+  - trigger: state
+    id: bedtime
+    entity_id: !input bedtime
+    to: "on"
+  - trigger: time_pattern
+    id: hour
+    minutes: 0
+  - trigger: event
+    id: answer
+    event_type: mobile_app_notification_action
+conditions:
+  - >-
+    {{ last_asked is none
+       or as_datetime(last_asked) <= now() - timedelta(minutes=quiet_minutes) }}
+  - condition: template
+    value_template: >-
+      {% if trigger.id == 'answer' %}
+        {{ parts | count == 3 and parts[0] in ['FC_DRY', 'FC_TYPE', 'FC_LATER']
+           and parts[1] == chart }}
+      {% elif trigger.id == 'hour' %}
+        {{ (now() + timedelta(hours=shift | float(0))).hour
+           == (home_hour if is_state(person, 'home') else away_hour) | int }}
+      {% else %}
+        {{ is_state(person, 'home') }}
+      {% endif %}
+actions:
+  - variables:
+      problem: ""
+      saved: ""
+  - choose:
+      - conditions: "{{ parts | count == 3 and parts[0] == 'FC_LATER' }}"
+        sequence:
+          - delay: !input snooze
+      - conditions: "{{ parts | count == 3 and parts[0] == 'FC_TYPE' }}"
+        sequence:
+          - action: fertility_chart.log_text
+            continue_on_error: true
+            data:
+              config_entry_id: "{{ chart }}"
+              date: "{{ day }}"
+              text: "{{ trigger.event.data.reply_text | default('', true) }}"
+            response_variable: answer
+          - variables:
+              saved: "{{ answer.recorded if answer is defined else '' }}"
+              problem: >-
+                {{ '' if answer is defined
+                   else 'That could not be read, so nothing was saved. Try 10K x2 or dry all day. ' }}
+  - action: fertility_chart.get_status
+    data:
+      config_entry_id: "{{ chart }}"
+      date: "{{ day }}"
+    response_variable: status
+  - if: "{{ parts | count == 3 and parts[0] == 'FC_DRY' and not status.recorded }}"
+    then:
+      - action: fertility_chart.log_day
+        data:
+          config_entry_id: "{{ chart }}"
+          date: "{{ day }}"
+          type: "0"
+          frequency: AD
+      - variables:
+          saved: Dry, all day
+  # Recorded already, before the reminder or by this answer
+  - variables:
+      is_done: "{{ saved != '' or (status.recorded and problem == '') }}"
+      day_name: "{{ as_datetime(day).strftime('%a, %b %-d') }}"
+      page: "{{ dashboard }}?day={{ day }}"
+  - if: "{{ is_done and trigger.id != 'answer' }}"
+    then:
+      - stop: The day is recorded.
+  - variables:
+      title: >-
+        {{ 'Recorded for ' ~ day_name if is_done
+           else day_name ~ (' · Cycle Day ' ~ status.cycle_day if status.cycle_day else '') }}
+      message: >-
+        {% if is_done %}{{ saved or 'This day was recorded already.' }}
+        {%- else -%}
+        {{ problem }}Nothing is recorded for this day yet.
+        {%- set open = status.missing_days %}
+        {%- if status.previous.stamp_text %} The day before: {{ status.previous.stamp_text | lower }}.
+        {%- endif %}
+        {%- if open %} Also missing this cycle: {{ open | count }}
+        {%- if open | count <= 3 %} ({% for d in open %}{{ as_datetime(d).strftime('%b %-d') }}
+        {{- '' if loop.last else ', ' }}{% endfor %}){% endif %}.{% endif %}
+        {%- if status.fertility == 'fertile' %} Fertile.{% endif %}
+        {%- if status.menses_expected %} Menses expected
+        {{- ' since ' if status.menses.earliest < day else ' from ' }}
+        {{- as_datetime(status.menses.earliest).strftime('%b %-d') }}.{% endif %}
+        {%- for concern in status.concerns %} {{ concern.text }}{% endfor %}
+        {%- endif %}
+      buttons: >-
+        {% set id = '|' ~ chart ~ '|' ~ day %}
+        {{ [] if is_done else [
+          {'action': 'FC_DRY' ~ id, 'title': 'Dry, All Day'},
+          {'action': 'FC_TYPE' ~ id, 'title': 'Type It', 'behavior': 'textInput',
+           'textInputButtonTitle': 'Save', 'textInputPlaceholder': '10K x2, or dry all day'},
+          {'action': 'FC_LATER' ~ id, 'title': 'Later'}] }}
+  - repeat:
+      for_each: "{{ phones }}"
+      sequence:
+        - action: "notify.mobile_app_{{ device_attr(repeat.item, 'name') | slugify }}"
+          continue_on_error: true
+          data:
+            title: "{{ title }}"
+            message: "{{ message }}"
+            data:
+              tag: fertility_chart_reminder
+              channel: Fertility Chart
+              visibility: private
+              timeout: "{{ 120 if is_done else 43200 }}"
+              url: "{{ page }}"
+              clickAction: "{{ page }}"
+              actions: "{{ buttons }}"

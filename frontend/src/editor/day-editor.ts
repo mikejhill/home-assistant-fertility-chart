@@ -23,6 +23,7 @@ export class DayEditor {
   #history: readonly Revision[] = [];
   #error = "";
   #busy = false;
+  #isClearing = false;
 
   constructor(host: EditorHost) {
     this.#host = host;
@@ -42,6 +43,7 @@ export class DayEditor {
   async open(date: string): Promise<void> {
     this.#date = date;
     this.#error = "";
+    this.#isClearing = false;
     try {
       const record = await this.#host.client.day(date);
       if (this.#date !== date) return;
@@ -87,6 +89,7 @@ export class DayEditor {
 
     // Buttons that depend on whether there are changes
     const quick = this.#quickSave();
+    const summary = Elements.styled("p", "summary small muted");
     const save = Elements.button(
       this.#busy ? "Saving…" : "Save",
       () => void this.#save(draft.changes),
@@ -96,16 +99,34 @@ export class DayEditor {
       draft.undo();
       this.#render();
     });
+    const clear = Elements.button(
+      "Clear Day…",
+      () => {
+        this.#isClearing = true;
+        this.#render();
+      },
+      { properties: { disabled: this.#busy } },
+    );
     const update = (): void => {
       save.disabled = undo.disabled = !draft.isDirty || this.#busy;
       quick.hidden = !draft.isNew || draft.isDirty;
+      clear.hidden = draft.isNew || draft.isDirty || this.#isClearing;
+      const words = Fields.words(draft.current);
+      summary.textContent =
+        words.length === 0 ? "Nothing recorded yet." : words.join(" · ");
     };
     update();
 
     this.root.replaceChildren(
       quick,
       ...DayEditor.#controls(draft, update),
-      Elements.styled("div", "row actions save", save, undo),
+      Elements.styled(
+        "div",
+        "save",
+        summary,
+        Elements.styled("div", "row", save, undo, clear),
+      ),
+      ...(this.#isClearing ? [this.#clearConfirmation()] : []),
       ...error,
       ...this.#versions(),
     );
@@ -114,9 +135,42 @@ export class DayEditor {
   /** Return the button that records a dry day with one tap. */
   #quickSave(): HTMLButtonElement {
     const changes = { type: "0", frequency: "AD" };
-    return Elements.button("Save 0, All Day", () => void this.#save(changes), {
-      properties: { className: "primary", disabled: this.#busy },
+    return Elements.button("Dry, All Day", () => void this.#save(changes), {
+      properties: { className: "primary quick", disabled: this.#busy },
     });
+  }
+
+  /** Ask before emptying the day. */
+  #clearConfirmation(): HTMLElement {
+    const empty = { type: "", frequency: "", menses: "", pain: "" };
+    const changes = { ...empty, intercourse: "", peak: "", notes: "" };
+    return Elements.styled(
+      "div",
+      "actions editor",
+      Elements.html(
+        "p",
+        {},
+        `Clear everything recorded for ${this.#host.dates.long(this.#date)}? You can bring it back from Saved Versions.`,
+      ),
+      Elements.styled(
+        "div",
+        "row",
+        Elements.button("Cancel", () => {
+          this.#isClearing = false;
+          this.#render();
+        }),
+        Elements.button("Clear Day", () => void this.#save(changes), {
+          properties: { className: "primary", disabled: this.#busy },
+        }),
+      ),
+    );
+  }
+
+  /** Put an earlier version in the form, where it can be checked and saved. */
+  #use(observation: Observation): void {
+    this.#draft?.replace(observation);
+    this.#isClearing = false;
+    this.#render();
   }
 
   /** Return the controls for every field. */
@@ -157,18 +211,35 @@ export class DayEditor {
         "details",
         {},
         Elements.styled("summary", "muted small", `Saved Versions (${count})`),
-        ...this.#history.map((version) => this.#version(version)),
+        ...this.#history.map((version, index) =>
+          this.#version(version, index === 0),
+        ),
       ),
     ];
   }
 
-  /** Return one saved version as text. */
-  #version({ recorded_at: moment, observation }: Revision): HTMLElement {
-    return Elements.styled(
-      "p",
-      "small",
-      Elements.styled("span", "muted", `${this.#host.dates.moment(moment)}: `),
-      observation === null ? "Cleared" : Fields.filled(observation).join(", "),
+  /** Return one saved version in words, with a way back to an earlier one. */
+  #version(
+    { recorded_at: moment, observation }: Revision,
+    isCurrent: boolean,
+  ): HTMLElement {
+    const when = this.#host.dates.moment(moment);
+    const text = Elements.html(
+      "span",
+      {},
+      Elements.styled("span", "muted", `${when}: `),
+      observation === null ? "Cleared" : Fields.words(observation).join(" · "),
     );
+    const use =
+      observation === null || isCurrent
+        ? null
+        : Elements.button(
+            "Use This Version",
+            () => {
+              this.#use(observation);
+            },
+            { attributes: { "aria-label": `Use the Version of ${when}` } },
+          );
+    return Elements.styled("div", "row between small version", text, use);
   }
 }

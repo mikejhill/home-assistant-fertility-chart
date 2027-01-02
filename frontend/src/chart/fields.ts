@@ -2,61 +2,112 @@
 
 import type { DayType, FieldName, Stamp, StampReason } from "./models.ts";
 
+/** A code and what it stands for. */
+export interface Code {
+  readonly code: string;
+  readonly term: string;
+}
+
 /** A field that is filled in with codes. */
 export interface CodeField {
   readonly key: Exclude<FieldName, "notes">;
   readonly label: string;
   /** Codes that replace each other. */
-  readonly codes: readonly string[];
+  readonly codes: readonly Code[];
   /** Letters that can be added after a code. */
-  readonly parts: readonly string[];
+  readonly parts: readonly Code[];
+  /** The codes that the letters usually follow; every code when left out. */
+  readonly partsFollow?: readonly string[];
 }
 
-/** The code fields in chart order. */
+/** The code fields in chart order. Each one fills in the codes of a paper chart. */
 export const FIELDS: readonly CodeField[] = [
   {
     key: "type",
-    label: "Type",
-    codes: ["0", "2", "2W", "4", "6", "8", "10", "10DL", "10SL", "10WL"],
-    parts: ["B", "G", "P", "R", "Y", "C", "K", "L"],
+    label: "Mucus",
+    codes: [
+      { code: "0", term: "Dry" },
+      { code: "2", term: "Damp" },
+      { code: "2W", term: "Wet" },
+      { code: "4", term: "Shiny" },
+      { code: "6", term: "Sticky" },
+      { code: "8", term: "Tacky" },
+      { code: "10", term: "Stretchy" },
+      { code: "10DL", term: "Damp, Lubricative" },
+      { code: "10SL", term: "Shiny, Lubricative" },
+      { code: "10WL", term: "Wet, Lubricative" },
+    ],
+    parts: [
+      { code: "B", term: "Brown" },
+      { code: "G", term: "Gummy" },
+      { code: "P", term: "Pasty" },
+      { code: "R", term: "Red" },
+      { code: "Y", term: "Yellow" },
+      { code: "C", term: "Cloudy" },
+      { code: "K", term: "Clear" },
+      { code: "L", term: "Lubricative" },
+    ],
+    partsFollow: ["6", "8", "10"],
   },
   {
     key: "frequency",
-    label: "Frequency",
-    codes: ["x1", "x2", "x3", "AD"],
+    label: "How Often",
+    codes: [
+      { code: "x1", term: "Once" },
+      { code: "x2", term: "Twice" },
+      { code: "x3", term: "Three Times" },
+      { code: "AD", term: "All Day" },
+    ],
     parts: [],
   },
   {
     key: "menses",
-    label: "Menses",
-    codes: ["H", "M", "L", "VL"],
-    parts: ["B"],
+    label: "Bleeding",
+    codes: [
+      { code: "H", term: "Heavy" },
+      { code: "M", term: "Moderate" },
+      { code: "L", term: "Light" },
+      { code: "VL", term: "Very Light" },
+    ],
+    parts: [{ code: "B", term: "Brown" }],
   },
-  { key: "pain", label: "Abdominal Pain", codes: ["RAP", "LAP"], parts: [] },
+  {
+    key: "pain",
+    label: "Abdominal Pain",
+    codes: [
+      { code: "RAP", term: "Right Side" },
+      { code: "LAP", term: "Left Side" },
+    ],
+    parts: [],
+  },
   {
     key: "intercourse",
     label: "Intercourse",
-    codes: ["I", "(I)", "[I]", "[(I)]"],
+    codes: [
+      { code: "I", term: "Yes" },
+      // No published source says what the brackets mean, so they stay as they are.
+      { code: "(I)", term: "(I)" },
+      { code: "[I]", term: "[I]" },
+      { code: "[(I)]", term: "[(I)]" },
+    ],
     parts: [],
   },
   {
     key: "peak",
-    label: "Peak",
-    codes: ["P", "1", "2", "3", "Y", "Y1", "Y2", "Y3"],
+    label: "Peak and Count",
+    codes: [
+      { code: "P", term: "Peak Day" },
+      { code: "1", term: "Count 1" },
+      { code: "2", term: "Count 2" },
+      { code: "3", term: "Count 3" },
+      { code: "Y", term: "Yellow" },
+      { code: "Y1", term: "Yellow, Count 1" },
+      { code: "Y2", term: "Yellow, Count 2" },
+      { code: "Y3", term: "Yellow, Count 3" },
+    ],
     parts: [],
   },
 ];
-
-/** Every field's name, in chart order. */
-const FIELD_LABELS: Readonly<Record<FieldName, string>> = {
-  type: "Type",
-  frequency: "Frequency",
-  menses: "Menses",
-  pain: "Abdominal Pain",
-  intercourse: "Intercourse",
-  peak: "Peak",
-  notes: "Notes",
-};
 
 /** Every day type's name, in the order of the rules. */
 export const DAY_TYPES: Readonly<Record<DayType, string>> = {
@@ -97,20 +148,3 @@ export const STAMP_REASONS: Readonly<Record<StampReason, string>> = {
   count_bleeding: "in a count after unusual bleeding",
   count_marked: "in the count that you marked",
 };
-
-/** Lists what a day holds. */
-export class Fields {
-  /** Return the name and text of every field that is filled in, in chart order. */
-  static filled(
-    observation: Readonly<Record<FieldName, string>>,
-  ): readonly string[] {
-    return [...FIELDS.map((field) => field.key), "notes" as const]
-      .filter((key) => observation[key] !== "")
-      .map((key) => `${FIELD_LABELS[key]} ${observation[key]}`);
-  }
-
-  /** Return a field's label, or its name when it is unknown. */
-  static label(name: string): string {
-    return new Map(Object.entries(FIELD_LABELS)).get(name) ?? name;
-  }
-}

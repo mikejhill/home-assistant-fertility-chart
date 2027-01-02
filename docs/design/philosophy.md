@@ -16,7 +16,7 @@ Text is stored as typed, even when the chart does not know the code. Everything 
 
 ### P3. Never Guess About Health
 
-A rule comes from a published source or from the user, and the documentation says which. What the software cannot determine, it says it cannot determine. This rules out predictions and advice.
+A rule comes from a published source or from the user, and the documentation says which. What the software cannot determine, it says it cannot determine. An estimate says that it is one and what it rests on. This rules out forecasts of fertile days, and advice.
 
 ### P4. Private by Default
 
@@ -30,6 +30,10 @@ The common entry is one tap, and any code is a few. A mistake is a correction aw
 
 The chart is an ordinary SQLite file with a CSV copy beside it. This rules out formats that only this project can read.
 
+### P7. Plain Words First
+
+The chart speaks in words that a person new to charting understands, with the code beside them for those who know it. This rules out codes without their meaning.
+
 ## Prior Art
 
 | Alternative | What this project takes from it | Why it is not enough |
@@ -40,6 +44,7 @@ The chart is an ordinary SQLite file with a CSV copy beside it. This rules out f
 
 ## Out of Scope
 
-- Predicting ovulation, periods, or fertile days. Stamps describe recorded days by [published rules](../charting-rules.md); they say nothing about days to come.
+- Predicting ovulation or fertile days. Stamps and fertility describe recorded days by [published rules](../charting-rules.md). Only menses are estimated, from the user's own cycles ([ADR-0005](../decisions/0005-estimate-menses-from-the-users-own-cycles.md)).
+- Diagnosing. A concern names something to ask about.
 - Replacing instruction from a trained practitioner.
 - Storing or syncing charts outside the user's Home Assistant.

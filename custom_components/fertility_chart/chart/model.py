@@ -55,6 +55,25 @@ class StampReason(StrEnum):
     COUNT_MARKED = "count_marked"
 
 
+class Fertility(StrEnum):
+    """What the published rules say about a day."""
+
+    FERTILE = "fertile"
+    INFERTILE_AT_END_OF_DAY = "infertile_at_end_of_day"
+    MARKED_YELLOW = "marked_yellow"
+    UNCLEAR = "unclear"
+
+
+class Concern(StrEnum):
+    """Something to raise with a practitioner or doctor."""
+
+    LONG_MENSES = "long_menses"
+    OTHER_BLEEDING = "other_bleeding"
+    LATE_MENSES = "late_menses"
+    LONG_CYCLE = "long_cycle"
+    SHORT_CYCLE = "short_cycle"
+
+
 @dataclass(frozen=True, slots=True)
 class DayStamp:
     """A stamp and the rule that led to it."""
@@ -135,6 +154,39 @@ class Cycle:
     peak_days: int
     final_peak_day: int | None
     days_post_peak: int | None
+
+
+@dataclass(frozen=True, slots=True)
+class MensesEstimate:
+    """When the next menses would begin if this cycle were like recent ones."""
+
+    earliest: date
+    latest: date
+    from_peak: bool
+    cycles: int
+
+
+@dataclass(frozen=True, slots=True)
+class Outlook:
+    """What the chart says about one day. Before the first cycle it says nothing."""
+
+    day: date
+    cycle_start: date | None = None
+    entry: ChartDay | None = None
+    missing_days: tuple[date, ...] = ()
+    fertility: Fertility | None = None
+    menses: MensesEstimate | None = None
+    concerns: tuple[Concern, ...] = ()
+
+    @property
+    def cycle_day(self) -> int | None:
+        """Return the day's number in its cycle."""
+        return None if self.cycle_start is None else (self.day - self.cycle_start).days + 1
+
+    @property
+    def is_menses_expected(self) -> bool | None:
+        """Return whether menses could begin by now, or None without an estimate."""
+        return None if self.menses is None else self.day >= self.menses.earliest
 
 
 @dataclass(frozen=True, slots=True)

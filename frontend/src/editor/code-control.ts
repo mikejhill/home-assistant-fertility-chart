@@ -1,7 +1,7 @@
 /** @file One field of the form: a text box and a button for every code. */
 
 import { CodeText } from "../chart/index.ts";
-import type { CodeField } from "../chart/index.ts";
+import type { Code, CodeField } from "../chart/index.ts";
 import { Elements } from "../shared/elements.ts";
 
 /** A code button and whether the field's text includes its code. */
@@ -15,7 +15,9 @@ export class CodeControl {
   readonly root: HTMLElement;
   readonly #field: CodeField;
   readonly #input: HTMLInputElement;
-  readonly #buttons: readonly CodeButton[];
+  readonly #codes: readonly CodeButton[];
+  readonly #parts: readonly CodeButton[];
+  readonly #partsRow: HTMLElement;
   readonly #changed: (value: string) => void;
 
   constructor(
@@ -39,39 +41,58 @@ export class CodeControl {
         },
       },
     });
-    this.#buttons = [
-      ...field.codes.map((code) => this.#codeButton(code)),
-      ...field.parts.map((part) => this.#partButton(part)),
-    ];
+    this.#codes = field.codes.map((code) => this.#codeButton(code));
+    this.#parts = field.parts.map((part) => this.#partButton(part));
+    this.#partsRow = CodeControl.#row("chips parts", this.#parts);
     this.root = this.#layOut();
     this.#mark();
   }
 
   /** Return the button for a base code. */
-  #codeButton(code: string): CodeButton {
+  #codeButton({ code, term }: Code): CodeButton {
     return {
-      element: this.#button(code, (text) => text.withBase(code)),
+      element: this.#button(term, code, (text) => text.withBase(code)),
       isChosen: (text) => text.base === code,
     };
   }
 
   /** Return the button for an added letter. */
-  #partButton(part: string): CodeButton {
+  #partButton({ code: part, term }: Code): CodeButton {
     return {
-      element: this.#button(`+${part}`, (text) => text.withPart(part)),
+      element: this.#button(term, part, (text) => text.withPart(part)),
       isChosen: (text) => text.parts.has(part),
     };
   }
 
-  /** Return a button that rewrites the text. */
-  #button(label: string, press: (text: CodeText) => string): HTMLButtonElement {
-    return Elements.button(
-      label,
-      () => {
-        this.#input.value = press(this.#text);
-        this.#update();
+  /** Return a button that shows a term with its code and rewrites the text. */
+  #button(
+    term: string,
+    code: string,
+    press: (text: CodeText) => string,
+  ): HTMLButtonElement {
+    return Elements.html(
+      "button",
+      {
+        properties: { type: "button" },
+        attributes: { "aria-label": term },
+        on: {
+          click: () => {
+            this.#input.value = press(this.#text);
+            this.#update();
+          },
+        },
       },
-      { properties: { type: "button" } },
+      term,
+      term === code ? null : Elements.styled("span", "chip-code", code),
+    );
+  }
+
+  /** Return a row of buttons. */
+  static #row(className: string, buttons: readonly CodeButton[]): HTMLElement {
+    return Elements.styled(
+      "div",
+      className,
+      ...buttons.map((button) => button.element),
     );
   }
 
@@ -86,10 +107,17 @@ export class CodeControl {
     this.#changed(this.#input.value);
   }
 
-  /** Show which buttons the text includes. */
+  /** Show which buttons the text includes, and the letters only where they belong. */
   #mark(): void {
-    for (const { element, isChosen } of this.#buttons)
-      element.setAttribute("aria-pressed", String(isChosen(this.#text)));
+    const text = this.#text;
+    for (const { element, isChosen } of [...this.#codes, ...this.#parts])
+      element.setAttribute("aria-pressed", String(isChosen(text)));
+    const { partsFollow, parts } = this.#field;
+    this.#partsRow.hidden =
+      parts.length === 0 ||
+      (partsFollow !== undefined &&
+        text.parts.size === 0 &&
+        !partsFollow.includes(text.base));
   }
 
   /** Arrange the box and the buttons. */
@@ -104,11 +132,8 @@ export class CodeControl {
         Elements.html("span", {}, label),
         this.#input,
       ),
-      Elements.styled(
-        "div",
-        "chips",
-        ...this.#buttons.map((button) => button.element),
-      ),
+      CodeControl.#row("chips", this.#codes),
+      this.#partsRow,
     );
     root.role = "group";
     root.ariaLabel = label;

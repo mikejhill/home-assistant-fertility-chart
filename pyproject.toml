@@ -48,7 +48,7 @@ include_external_packages = true
 name = "Chart modules depend only on the modules below them"
 type = "layers"
 containers = ["custom_components.fertility_chart.chart"]
-layers = ["csv_format | cycles | store", "stamps", "rules", "model", "exceptions"]
+layers = ["csv_format | cycles | outlook | quick_entry | store", "stamps", "rules", "model", "exceptions"]
 exhaustive = true
 
 [[tool.importlinter.contracts]]
@@ -70,6 +70,8 @@ source_modules = [
     "custom_components.fertility_chart.chart.cycles",
     "custom_components.fertility_chart.chart.exceptions",
     "custom_components.fertility_chart.chart.model",
+    "custom_components.fertility_chart.chart.outlook",
+    "custom_components.fertility_chart.chart.quick_entry",
     "custom_components.fertility_chart.chart.rules",
     "custom_components.fertility_chart.chart.stamps",
 ]
@@ -83,6 +85,8 @@ protected_modules = [
     "custom_components.fertility_chart.chart.cycles",
     "custom_components.fertility_chart.chart.exceptions",
     "custom_components.fertility_chart.chart.model",
+    "custom_components.fertility_chart.chart.outlook",
+    "custom_components.fertility_chart.chart.quick_entry",
     "custom_components.fertility_chart.chart.rules",
     "custom_components.fertility_chart.chart.stamps",
     "custom_components.fertility_chart.chart.store",

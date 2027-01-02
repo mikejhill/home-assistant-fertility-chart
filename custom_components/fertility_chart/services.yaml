@@ -19,6 +19,25 @@ log_day:
       selector:
         text:
           multiline: true
+log_text:
+  fields:
+    config_entry_id: *entry
+    date: *date
+    text:
+      required: true
+      selector:
+        text:
+clear_day:
+  fields:
+    config_entry_id: *entry
+    date: &required_date
+      required: true
+      selector:
+        date:
+get_status:
+  fields:
+    config_entry_id: *entry
+    date: *date
 start_cycle:
   fields:
     config_entry_id: *entry
@@ -26,10 +45,7 @@ start_cycle:
 remove_cycle_start:
   fields:
     config_entry_id: *entry
-    date:
-      required: true
-      selector:
-        date:
+    date: *required_date
 import_chart:
   fields:
     config_entry_id: *entry

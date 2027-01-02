@@ -248,3 +248,103 @@ class TestAccess:
             await Actions.call(hass, "start_cycle", {})
 
         assert chart.data.cycles == ()
+
+
+class TestQuickActions:
+    """Actions made for notifications."""
+
+    async def test_typed_text_is_recorded(
+        self, hass: HomeAssistant, chart: ChartCoordinator
+    ) -> None:
+        """A reply fills its fields and answers with the codes."""
+        await Actions.call(hass, "start_cycle", {"date": "2024-01-01"})
+
+        response = await Actions.call(
+            hass, "log_text", {"date": "2024-01-19", "text": "stretchy clear twice"}, response=True
+        )
+
+        assert response == {"date": "2024-01-19", "recorded": "10K x2"}
+        assert chart.observation(date(2024, 1, 19)).type == "10K"
+
+    async def test_unknown_text_changes_nothing(
+        self, hass: HomeAssistant, chart: ChartCoordinator
+    ) -> None:
+        """A reply that cannot be read is an error."""
+        await Actions.call(hass, "start_cycle", {"date": "2024-01-01"})
+
+        with pytest.raises(ServiceValidationError):
+            await Actions.call(hass, "log_text", {"text": "dry hello"})
+
+        assert chart.observation(TODAY).is_empty
+
+    async def test_cleared_day_keeps_its_versions(
+        self, hass: HomeAssistant, chart: ChartCoordinator
+    ) -> None:
+        """Clearing adds a version instead of deleting."""
+        await Actions.call(hass, "start_cycle", {"date": "2024-01-01"})
+        await Actions.call(hass, "log_day", {"type": "8", "notes": "x"})
+
+        await Actions.call(hass, "clear_day", {"date": TODAY.isoformat()})
+
+        history = await chart.history(TODAY)
+        assert chart.observation(TODAY).is_empty
+        assert [revision.observation is None for revision in history] == [True, False]
+
+    async def test_status_describes_a_day(
+        self, hass: HomeAssistant, chart: ChartCoordinator
+    ) -> None:
+        """Yesterday can be asked about after midnight. Notes and intercourse stay out."""
+        assert chart.data.current is None
+        await Actions.call(hass, "start_cycle", {"date": "2024-01-17"})
+        await Actions.call(hass, "log_day", {"date": "2024-01-17", "menses": "M", "notes": "priv"})
+        await Actions.call(hass, "log_day", {"date": "2024-01-19", "type": "0", "intercourse": "I"})
+
+        status = await Actions.call(hass, "get_status", {"date": "2024-01-19"}, response=True)
+
+        assert status == {
+            "date": "2024-01-19",
+            "cycle_day": 3,
+            "recorded": True,
+            "stamp": "green",
+            "stamp_text": "Dry",
+            "previous": {
+                "date": "2024-01-18", "recorded": False, "stamp": None, "stamp_text": None,
+            },
+            "fertility": "unclear",
+            "fertility_text": "Not enough recorded to say",
+            "missing_days": ["2024-01-18"],
+            "menses": None,
+            "menses_expected": None,
+            "concerns": [],
+        }  # fmt: skip
+
+    async def test_outlook_entities_follow_the_chart(
+        self, hass: HomeAssistant, chart: ChartCoordinator
+    ) -> None:
+        """Automations can use fertility, menses dates, missing days, and concerns."""
+        for start in ("2023-10-01", "2023-10-29", "2023-11-26", "2023-12-24"):
+            await Actions.call(hass, "start_cycle", {"date": start})
+        await Actions.call(hass, "log_day", {"type": "10K"})
+        await hass.async_block_till_done()
+
+        states = {
+            name: hass.states.get(f"{domain}.test_chart_{name}")
+            for domain, name in (
+                ("sensor", "fertility"),
+                ("sensor", "menses_earliest"),
+                ("sensor", "menses_latest"),
+                ("sensor", "missing_days"),
+                ("sensor", "concerns"),
+                ("binary_sensor", "menses_expected"),
+            )
+        }
+
+        assert {name: state.state for name, state in states.items() if state} == {
+            "fertility": "fertile",
+            "menses_earliest": "2024-01-21",
+            "menses_latest": "2024-01-21",
+            "missing_days": "27",
+            "concerns": "0",
+            "menses_expected": "off",
+        }
+        assert chart.data.outlook.menses is not None
