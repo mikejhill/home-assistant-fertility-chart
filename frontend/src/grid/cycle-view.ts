@@ -11,7 +11,7 @@ const ROWS = [
   "Date",
   "Stamp",
   "Mucus",
-  "How Often",
+  "Frequency",
   "Bleeding",
   "Pain",
   "Intercourse",

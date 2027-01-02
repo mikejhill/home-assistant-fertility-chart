@@ -30,9 +30,9 @@ The common entry is one tap, and any code is a few. A mistake is a correction aw
 
 The chart is an ordinary SQLite file with a CSV copy beside it. This rules out formats that only this project can read.
 
-### P7. Plain Words First
+### P7. Lean, with a Guide
 
-The chart speaks in words that a person new to charting understands, with the code beside them for those who know it. This rules out codes without their meaning.
+The chart speaks in codes, because its users know them and short text is fast. A guide explains every code and stays closed until someone opens it. This rules out spelling codes out on buttons, and codes that the guide does not explain.
 
 ## Prior Art
 

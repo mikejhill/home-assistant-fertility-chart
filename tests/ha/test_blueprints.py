@@ -140,15 +140,12 @@ class TestBedtimeReminder:
 
         (sent,) = home.sent
         assert sent.data["title"] == "Sat, Jan 20 · Cycle Day 6"
-        assert sent.data["message"] == (
-            "Nothing is recorded for this day yet. The day before: mucus. "
-            "Also missing this cycle: 1 (Jan 18). Fertile."
-        )
+        assert sent.data["message"] == ("Not recorded yet. Jan 19: 8. Missing: Jan 18. Fertile.")
         assert sent.data["data"]["visibility"] == "private"
         assert sent.data["data"]["url"] == f"/fertility?day={TODAY}"
         assert [b["title"] for b in sent.data["data"]["actions"]] == [
-            "Dry, All Day",
-            "Type It",
+            "0 AD",
+            "Code",
             "Later",
         ]
 
@@ -239,7 +236,7 @@ class TestBedtimeReminder:
         recorded = home.chart.observation(dt_util.now().date())
         assert (recorded.type, recorded.frequency) == ("0", "AD")
         assert home.sent[-1].data["title"] == "Recorded for Sat, Jan 20"
-        assert home.sent[-1].data["message"] == "Dry, all day"
+        assert home.sent[-1].data["message"] == "0 AD"
         assert home.sent[-1].data["data"]["actions"] == []
 
     async def test_dry_button_keeps_an_entry_made_elsewhere(self, home: Home) -> None:
@@ -271,7 +268,7 @@ class TestBedtimeReminder:
         await home.press("FC_TYPE", "hello")
 
         assert home.chart.observation(dt_util.now().date()).is_empty
-        assert home.sent[-1].data["message"].startswith("That could not be read")
+        assert home.sent[-1].data["message"].startswith("Not saved")
         assert len(home.sent[-1].data["data"]["actions"]) == 3
 
     async def test_later_asks_again(self, home: Home) -> None:

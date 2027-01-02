@@ -153,7 +153,7 @@ actions:
               saved: "{{ answer.recorded if answer is defined else '' }}"
               problem: >-
                 {{ '' if answer is defined
-                   else 'That could not be read, so nothing was saved. Try 10K x2 or dry all day. ' }}
+                   else 'Not saved, because that could not be read. Try 10K x2. ' }}
   - action: fertility_chart.get_status
     data:
       config_entry_id: "{{ chart }}"
@@ -168,7 +168,7 @@ actions:
           type: "0"
           frequency: AD
       - variables:
-          saved: Dry, all day
+          saved: 0 AD
   # Recorded already, before the reminder or by this answer
   - variables:
       is_done: "{{ saved != '' or (status.recorded and problem == '') }}"
@@ -184,13 +184,15 @@ actions:
       message: >-
         {% if is_done %}{{ saved or 'This day was recorded already.' }}
         {%- else -%}
-        {{ problem }}Nothing is recorded for this day yet.
+        {{ problem }}Not recorded yet.
         {%- set open = status.missing_days %}
-        {%- if status.previous.stamp_text %} The day before: {{ status.previous.stamp_text | lower }}.
+        {%- if status.previous.codes %} {{ as_datetime(status.previous.date).strftime('%b %-d') }}:
+        {{- ' ' ~ status.previous.codes }}.
         {%- endif %}
-        {%- if open %} Also missing this cycle: {{ open | count }}
-        {%- if open | count <= 3 %} ({% for d in open %}{{ as_datetime(d).strftime('%b %-d') }}
-        {{- '' if loop.last else ', ' }}{% endfor %}){% endif %}.{% endif %}
+        {%- if open %} Missing:
+        {%- if open | count <= 3 %}{% for d in open %} {{ as_datetime(d).strftime('%b %-d') }}
+        {{- '' if loop.last else ',' }}{% endfor %}{% else %} {{ open | count }} days{% endif %}.
+        {%- endif %}
         {%- if status.fertility == 'fertile' %} Fertile.{% endif %}
         {%- if status.menses_expected %} Menses expected
         {{- ' since ' if status.menses.earliest < day else ' from ' }}
@@ -200,9 +202,9 @@ actions:
       buttons: >-
         {% set id = '|' ~ chart ~ '|' ~ day %}
         {{ [] if is_done else [
-          {'action': 'FC_DRY' ~ id, 'title': 'Dry, All Day'},
-          {'action': 'FC_TYPE' ~ id, 'title': 'Type It', 'behavior': 'textInput',
-           'textInputButtonTitle': 'Save', 'textInputPlaceholder': '10K x2, or dry all day'},
+          {'action': 'FC_DRY' ~ id, 'title': '0 AD'},
+          {'action': 'FC_TYPE' ~ id, 'title': 'Code', 'behavior': 'textInput',
+           'textInputButtonTitle': 'Save', 'textInputPlaceholder': '10K x2'},
           {'action': 'FC_LATER' ~ id, 'title': 'Later'}] }}
   - repeat:
       for_each: "{{ phones }}"

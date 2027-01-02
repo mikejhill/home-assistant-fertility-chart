@@ -73,11 +73,20 @@ class OutlookText:
         }
 
     @staticmethod
+    def _codes(entry: ChartDay | None) -> str:
+        """Return a day's codes on one line, as recorded."""
+        if entry is None:
+            return ""
+        o = entry.observation
+        return " ".join(code for code in (o.type, o.frequency, o.menses, o.pain, o.peak) if code)
+
+    @staticmethod
     def _entry(entry: ChartDay | None) -> dict[str, JsonValueType]:
         """Return whether a day is recorded, and its stamp in words."""
         stamp = entry.stamp.stamp if entry and entry.stamp else None
         return {
             "recorded": entry is not None,
+            "codes": OutlookText._codes(entry),
             "stamp": stamp,
             "stamp_text": None if stamp is None else STAMPS[stamp],
         }

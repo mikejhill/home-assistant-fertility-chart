@@ -50,38 +50,33 @@ describe("Daily Entry card", () => {
   it("records a dry day with one tap, and only on an empty day", async () => {
     const page = await open();
 
-    await page.press("Dry, All Day");
+    await page.press("0 AD");
 
     expect(chart.saved.get("2024-01-20")).toStrictEqual(
       ChartData.fields({ type: "0", frequency: "AD" }),
     );
-    expect(page.buttons("Dry, All Day")).toStrictEqual([]);
+    expect(page.buttons("0 AD")).toStrictEqual([]);
   });
 
   it("composes a code from buttons in chart order", async () => {
     const page = await open();
     const type = page.field("Mucus");
 
-    await page.press("Stretchy", type);
-    await page.press("Lubricative", type);
-    await page.press("Cloudy", type);
-    await page.press("Clear", type);
+    await page.press("10", type);
+    await page.press("L", type);
+    await page.press("C", type);
+    await page.press("K", type);
 
     expect(page.input("Mucus Code").value).toBe("10CKL");
-    expect(page.button("Clear", type).getAttribute("aria-pressed")).toBe(
-      "true",
-    );
-    expect(page.button("Tacky", type).getAttribute("aria-pressed")).toBe(
-      "false",
-    );
+    expect(page.button("K", type).getAttribute("aria-pressed")).toBe("true");
+    expect(page.button("8", type).getAttribute("aria-pressed")).toBe("false");
   });
 
   it("removes a code that is pressed again", async () => {
     const page = await open();
     const type = page.field("Mucus");
 
-    for (const code of ["Stretchy", "Clear", "Clear", "Stretchy"])
-      await page.press(code, type);
+    for (const code of ["10", "K", "K", "10"]) await page.press(code, type);
 
     expect(page.input("Mucus Code").value).toBe("");
   });
@@ -90,7 +85,7 @@ describe("Daily Entry card", () => {
     const page = await open();
     page.type("Mucus Code", "7Q");
 
-    await page.press("Tacky", page.field("Mucus"));
+    await page.press("8", page.field("Mucus"));
 
     expect(page.input("Mucus Code").value).toBe("8");
   });
@@ -179,7 +174,7 @@ describe("Daily Entry card", () => {
     await page.settle();
 
     expect(page.text).toContain("Saved Versions (2)");
-    expect(page.text).toContain("13:05: Mucus: Dry · Peak and Count: Peak Day");
+    expect(page.text).toContain("13:05: Mucus 0 · Peak P");
     expect(page.text).toContain("Cleared");
   });
 
@@ -229,17 +224,25 @@ describe("Daily Entry card", () => {
     expect(page.button("Save").disabled).toBe(false);
   });
 
-  it("shows terms with their codes, and mucus details only for mucus", async () => {
+  it("shows codes only, and mucus letters only for mucus", async () => {
     const page = await open();
     const type = page.field("Mucus");
-    expect(page.button("Stretchy", type).textContent).toBe("Stretchy10");
-    expect(type.querySelector<HTMLElement>(".parts")?.hidden).toBe(true);
+    const letters = type.querySelector<HTMLElement>(".parts");
+    expect(page.button("10", type).title).toBe("Stretchy");
+    expect(letters?.hidden).toBe(true);
 
-    await page.press("Stretchy", type);
-    await page.press("Clear", type);
+    await page.press("10", type);
 
-    expect(type.querySelector<HTMLElement>(".parts")?.hidden).toBe(false);
-    expect(page.texts(".summary")).toStrictEqual(["Mucus: Stretchy, Clear"]);
+    expect(letters?.hidden).toBe(false);
+  });
+
+  it("explains every code in a guide that starts closed", async () => {
+    const page = await open();
+
+    const guide = page.element("details.guide");
+    expect(guide.hasAttribute("open")).toBe(false);
+    expect(guide.textContent).toContain("10 Stretchy");
+    expect(guide.textContent).toContain("(I) Protected[I] Withdrawal");
   });
 
   it("asks before clearing a day, and can bring it back", async () => {
